@@ -1,5 +1,7 @@
 # OCS Skill System 2.0
 
+**English** | [简体中文](README.zh-CN.md)
+
 [**Download ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.0/ocs-skills-2.0.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.0)
 
 OCS Skill System helps a local agent harness plan and review turns in the Operational Combat Series (OCS). Start with a VASSAL save, set the side and permissions, and work from campaign objectives down to individual orders. The harness makes decisions with you. Local scripts read the board, check resources, estimate outcomes and keep the state needed to resume later.
@@ -53,6 +55,10 @@ Use the status from `brief` to choose one command. Keep the private directory in
 | `PACKED` | `python -B $play begin $run` | Start once after checking the setup. |
 | `STARTED` | `python -B $play next $run` | Retrieve the current instruction, including after reopening a chat. |
 | `PAUSED` | `python -B $play resume $run` | Resume only when the player lifts the pause. |
+
+### Opponent handoffs
+
+When the current instruction is `WAIT_HANDOFF`, use `python -B $play next $run --wait 300` to wait up to five minutes. A timeout leaves the pending instruction in place. To import a verified batch from the other side, run `python -B $play receive $run "D:/OCS/inbox/verified-batch"`. Automatic reconciliation covers a single batch from the current snapshot in the same phase. Check phase changes, missing batches and track discrepancies separately.
 
 ## What ships in the ZIP
 
