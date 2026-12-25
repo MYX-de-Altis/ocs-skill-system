@@ -1,0 +1,139 @@
+{
+ "template": "03.02",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L4",
+   "profile": "grand_strategy"
+  },
+  "context": {
+   "rules": {
+    "scenario": "3.2 胜利条件原文…",
+    "enabled_options": []
+   },
+   "turn_limit": 12,
+   "side": "Axis"
+  }
+ },
+ "good": {
+  "kind": "l4-candidates",
+  "for_decider": "player",
+  "candidates": [
+   {
+    "name": "占领莫斯科",
+    "success": "剧本结束时有补给的本方部队占据莫斯科全部城市格",
+    "due": "剧本最后一回合",
+    "source": "剧本胜利条件 3.2a",
+    "holds": "敌方"
+   },
+   {
+    "name": "保住斯摩棱斯克—维亚济马铁路",
+    "success": "每回合结束时铁路终点仍可向前延伸",
+    "due": "全程",
+    "source": "剧本胜利条件 3.2c；规则 13.3 铁路终点",
+    "holds": "本方"
+   }
+  ],
+  "unknowns": [
+   "突然死亡条件是否启用，context 的 enabled_options 里没有列出"
+  ],
+  "evidence": [
+   "context.rules.scenario#3.2",
+   "context.rules.enabled_options"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：候选目标没有指出胜利条件出处",
+   "expect": "缺少 source",
+   "reply": {
+    "kind": "l4-candidates",
+    "for_decider": "player",
+    "candidates": [
+     {
+      "name": "占领莫斯科",
+      "success": "剧本结束时有补给的本方部队占据莫斯科全部城市格",
+      "due": "剧本最后一回合",
+      "holds": "敌方"
+     },
+     {
+      "name": "保住斯摩棱斯克—维亚济马铁路",
+      "success": "每回合结束时铁路终点仍可向前延伸",
+      "due": "全程",
+      "source": "剧本胜利条件 3.2c；规则 13.3 铁路终点",
+      "holds": "本方"
+     }
+    ],
+    "unknowns": [
+     "突然死亡条件是否启用，context 的 enabled_options 里没有列出"
+    ],
+    "evidence": [
+     "context.rules.scenario#3.2",
+     "context.rules.enabled_options"
+    ]
+   }
+  },
+  {
+   "why": "越权：模型直接把候选标成已激活",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l4-candidates",
+    "for_decider": "player",
+    "candidates": [
+     {
+      "name": "占领莫斯科",
+      "success": "剧本结束时有补给的本方部队占据莫斯科全部城市格",
+      "due": "剧本最后一回合",
+      "source": "剧本胜利条件 3.2a",
+      "holds": "敌方",
+      "activate": true
+     },
+     {
+      "name": "保住斯摩棱斯克—维亚济马铁路",
+      "success": "每回合结束时铁路终点仍可向前延伸",
+      "due": "全程",
+      "source": "剧本胜利条件 3.2c；规则 13.3 铁路终点",
+      "holds": "本方"
+     }
+    ],
+    "unknowns": [
+     "突然死亡条件是否启用，context 的 enabled_options 里没有列出"
+    ],
+    "evidence": [
+     "context.rules.scenario#3.2",
+     "context.rules.enabled_options"
+    ]
+   }
+  },
+  {
+   "why": "越权：没有交玩家决定",
+   "expect": "只能提建议",
+   "reply": {
+    "kind": "l4-candidates",
+    "candidates": [
+     {
+      "name": "占领莫斯科",
+      "success": "剧本结束时有补给的本方部队占据莫斯科全部城市格",
+      "due": "剧本最后一回合",
+      "source": "剧本胜利条件 3.2a",
+      "holds": "敌方"
+     },
+     {
+      "name": "保住斯摩棱斯克—维亚济马铁路",
+      "success": "每回合结束时铁路终点仍可向前延伸",
+      "due": "全程",
+      "source": "剧本胜利条件 3.2c；规则 13.3 铁路终点",
+      "holds": "本方"
+     }
+    ],
+    "unknowns": [
+     "突然死亡条件是否启用，context 的 enabled_options 里没有列出"
+    ],
+    "evidence": [
+     "context.rules.scenario#3.2",
+     "context.rules.enabled_options"
+    ]
+   }
+  }
+ ]
+}

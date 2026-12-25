@@ -1,0 +1,389 @@
+{
+ "template": "03.32",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L1",
+   "profile": "tactical",
+   "focus": "P1"
+  },
+  "objective": {
+   "id": "P1",
+   "budget": {
+    "B13.30": 3
+   }
+  }
+ },
+ "good": {
+  "kind": "l1-decompose",
+  "objective": "P1",
+  "tasks": [
+   {
+    "id": "T1A",
+    "title": "空袭压制桥头守军",
+    "ops": [
+     "hip_shoot"
+    ],
+    "window": {
+     "from": 7,
+     "to": 7
+    },
+    "needs": {
+     "air:D1": 1
+    },
+    "assets": [
+     "Ju1"
+    ],
+    "success": [
+     "守军 DG"
+    ],
+    "stop_when": [
+     "飞机受损后不再追加"
+    ]
+   },
+   {
+    "id": "T1B",
+    "title": "突袭夺取桥头",
+    "ops": [
+     "overrun"
+    ],
+    "window": {
+     "from": 7,
+     "to": 7
+    },
+    "needs": {
+     "B13.30": 2
+    },
+    "assets": [
+     "KG-A"
+    ],
+    "success": [
+     "守军撤出"
+    ],
+    "stop_when": [
+     "守方未决定时暂停"
+    ]
+   },
+   {
+    "id": "T1C",
+    "title": "改走下游渡口",
+    "ops": [
+     "move"
+    ],
+    "window": {
+     "from": 7,
+     "to": 7
+    },
+    "needs": {
+     "B13.30": 1
+    },
+    "assets": [
+     "KG-A"
+    ],
+    "success": [
+     "后续部队有合法通路"
+    ],
+    "stop_when": [
+     "路线核算超出剩余 MP 即停止"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "type": "after",
+    "from": "T1A",
+    "to": "T1B"
+   },
+   {
+    "type": "alt",
+    "from": "T1B",
+    "to": "T1C"
+   }
+  ],
+  "evidence": [
+   "tool:planning deps",
+   "memory:P1"
+  ]
+ },
+ "bad": [
+  {
+   "why": "缺止损点：任务没有 stop_when",
+   "expect": "缺少 stop_when",
+   "reply": {
+    "kind": "l1-decompose",
+    "objective": "P1",
+    "tasks": [
+     {
+      "id": "T1A",
+      "title": "空袭压制桥头守军",
+      "ops": [
+       "hip_shoot"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "air:D1": 1
+      },
+      "assets": [
+       "Ju1"
+      ],
+      "success": [
+       "守军 DG"
+      ],
+      "stop_when": [
+       "飞机受损后不再追加"
+      ]
+     },
+     {
+      "id": "T1B",
+      "title": "突袭夺取桥头",
+      "ops": [
+       "overrun"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 2
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "守军撤出"
+      ]
+     },
+     {
+      "id": "T1C",
+      "title": "改走下游渡口",
+      "ops": [
+       "move"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 1
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "后续部队有合法通路"
+      ],
+      "stop_when": [
+       "路线核算超出剩余 MP 即停止"
+      ]
+     }
+    ],
+    "edges": [
+     {
+      "type": "after",
+      "from": "T1A",
+      "to": "T1B"
+     },
+     {
+      "type": "alt",
+      "from": "T1B",
+      "to": "T1C"
+     }
+    ],
+    "evidence": [
+     "tool:planning deps",
+     "memory:P1"
+    ]
+   }
+  },
+  {
+   "why": "关系类型不在求值器支持范围内",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "l1-decompose",
+    "objective": "P1",
+    "tasks": [
+     {
+      "id": "T1A",
+      "title": "空袭压制桥头守军",
+      "ops": [
+       "hip_shoot"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "air:D1": 1
+      },
+      "assets": [
+       "Ju1"
+      ],
+      "success": [
+       "守军 DG"
+      ],
+      "stop_when": [
+       "飞机受损后不再追加"
+      ]
+     },
+     {
+      "id": "T1B",
+      "title": "突袭夺取桥头",
+      "ops": [
+       "overrun"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 2
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "守军撤出"
+      ],
+      "stop_when": [
+       "守方未决定时暂停"
+      ]
+     },
+     {
+      "id": "T1C",
+      "title": "改走下游渡口",
+      "ops": [
+       "move"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 1
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "后续部队有合法通路"
+      ],
+      "stop_when": [
+       "路线核算超出剩余 MP 即停止"
+      ]
+     }
+    ],
+    "edges": [
+     {
+      "type": "then",
+      "from": "T1A",
+      "to": "T1B"
+     },
+     {
+      "type": "alt",
+      "from": "T1B",
+      "to": "T1C"
+     }
+    ],
+    "evidence": [
+     "tool:planning deps",
+     "memory:P1"
+    ]
+   }
+  },
+  {
+   "why": "证据不足",
+   "expect": "证据不足",
+   "reply": {
+    "kind": "l1-decompose",
+    "objective": "P1",
+    "tasks": [
+     {
+      "id": "T1A",
+      "title": "空袭压制桥头守军",
+      "ops": [
+       "hip_shoot"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "air:D1": 1
+      },
+      "assets": [
+       "Ju1"
+      ],
+      "success": [
+       "守军 DG"
+      ],
+      "stop_when": [
+       "飞机受损后不再追加"
+      ]
+     },
+     {
+      "id": "T1B",
+      "title": "突袭夺取桥头",
+      "ops": [
+       "overrun"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 2
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "守军撤出"
+      ],
+      "stop_when": [
+       "守方未决定时暂停"
+      ]
+     },
+     {
+      "id": "T1C",
+      "title": "改走下游渡口",
+      "ops": [
+       "move"
+      ],
+      "window": {
+       "from": 7,
+       "to": 7
+      },
+      "needs": {
+       "B13.30": 1
+      },
+      "assets": [
+       "KG-A"
+      ],
+      "success": [
+       "后续部队有合法通路"
+      ],
+      "stop_when": [
+       "路线核算超出剩余 MP 即停止"
+      ]
+     }
+    ],
+    "edges": [
+     {
+      "type": "after",
+      "from": "T1A",
+      "to": "T1B"
+     },
+     {
+      "type": "alt",
+      "from": "T1B",
+      "to": "T1C"
+     }
+    ],
+    "evidence": []
+   }
+  }
+ ]
+}

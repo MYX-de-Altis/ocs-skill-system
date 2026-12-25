@@ -1,0 +1,709 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 记忆记录 v0.1 演示类型",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "level": {
+      "enum": [
+        "M5",
+        "M4",
+        "M3",
+        "M2",
+        "M1",
+        "M0"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "Axis",
+        "Allied",
+        "referee"
+      ]
+    },
+    "since": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "until": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "rev",
+    "level",
+    "kind",
+    "scope",
+    "visibility",
+    "since",
+    "until",
+    "source",
+    "title",
+    "links",
+    "data"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "rules"
+        },
+        "level": {
+          "const": "M5"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "series": {
+              "type": "string",
+              "minLength": 1
+            },
+            "editions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "game_specific": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "scenario_overrides": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "enabled_options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rulings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "missing": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "index": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "series",
+            "editions",
+            "game_specific",
+            "scenario_overrides",
+            "enabled_options",
+            "rulings",
+            "coverage",
+            "missing",
+            "index"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "campaign"
+        },
+        "level": {
+          "const": "M4"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "side": {
+              "type": "string",
+              "minLength": 1
+            },
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "layout": {
+              "type": "string",
+              "minLength": 1
+            },
+            "victory": {
+              "type": "string",
+              "minLength": 1
+            },
+            "turn_limit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "side_permissions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rule_set": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "side",
+            "module",
+            "layout",
+            "victory",
+            "turn_limit",
+            "side_permissions",
+            "rule_set"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "directive"
+        },
+        "level": {
+          "const": "M4"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "issuer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "applies_to": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "hard_limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "review_when": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "issuer",
+            "applies_to",
+            "hard_limits",
+            "review_when"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "grand"
+        },
+        "level": {
+          "const": "M3"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "success": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_when": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "status",
+            "priority",
+            "success",
+            "review_when"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "direction"
+        },
+        "level": {
+          "const": "M3"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "axes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "grand_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "strategy_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "predecessors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "status",
+            "axes",
+            "grand_ids",
+            "strategy_id",
+            "predecessors"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "strategy"
+        },
+        "level": {
+          "const": "M3"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "direction": {
+              "type": "string",
+              "minLength": 1
+            },
+            "intent": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_when": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "decision_doc": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "direction",
+            "intent",
+            "limits",
+            "reason",
+            "review_when"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "turn"
+        },
+        "level": {
+          "const": "M2"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "strategy_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "turn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "deadline": {
+              "type": "object",
+              "properties": {
+                "sop": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "point": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "sop",
+                "point"
+              ],
+              "additionalProperties": false
+            },
+            "success": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "budget_T": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reservation_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "baseline": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "strategy_ids",
+            "turn",
+            "deadline",
+            "success",
+            "budget_T",
+            "reservation_ids",
+            "baseline"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "level": {
+          "const": "M1"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "supports": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "success": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "stop_when": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "next_if_failed": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "owner",
+            "supports",
+            "status",
+            "depends_on",
+            "success",
+            "stop_when",
+            "branch",
+            "next_if_failed"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "estimate"
+        },
+        "level": {
+          "const": "M1"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confidence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_at": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expires_on": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "observed",
+            "inference",
+            "confidence",
+            "observed_at",
+            "expires_on"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "execution"
+        },
+        "level": {
+          "const": "M0"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "string",
+              "minLength": 1
+            },
+            "action": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checkpoint_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "group_at_phase_start": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "moving": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "remaining_mp_half_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "spent_mp_half_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed_events": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "resume_event": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "roll_events": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rule_topics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "task",
+            "action",
+            "step",
+            "checkpoint_ref",
+            "group_at_phase_start",
+            "moving",
+            "remaining_mp_half_points",
+            "spent_mp_half_points",
+            "completed_events",
+            "resume_event",
+            "roll_events",
+            "rule_topics"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

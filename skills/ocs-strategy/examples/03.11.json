@@ -1,0 +1,211 @@
+{
+ "template": "03.11",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "ORG"
+  },
+  "plan": "plan.json",
+  "scope": "node org.cjs scope plan.json"
+ },
+ "good": {
+  "kind": "org-reorg",
+  "for_decider": "player",
+  "op": "merge",
+  "targets": [
+   "D01",
+   "D02"
+  ],
+  "reason": "两个方向共用 B20.25 桥头任务和同一补给源",
+  "impact": {
+   "tasks": [
+    {
+     "id": "T01-2",
+     "rule": "keep"
+    },
+    {
+     "id": "T02-bridge",
+     "rule": "merge",
+     "into": "T01-2"
+    },
+    {
+     "id": "T02-1",
+     "rule": "inherit"
+    }
+   ],
+   "assets": [
+    "D02 全部配属转入 D01"
+   ],
+   "l3": [
+    "D01 待复核",
+    "D02 的 L3 作废"
+   ],
+   "reservations": [
+    "A-fuel：D02 的 3T 配额并入 D01，总量不变"
+   ],
+   "rejected_requests": [
+    "R3 保留原出借方记录"
+   ]
+  },
+  "unaffected": [
+   "D04"
+  ],
+  "evidence": [
+   "tool:org scope",
+   "request:directions.D01.flanks.neighbours"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：没有逐项说明任务和预留的去向",
+   "expect": "缺少 reservations",
+   "reply": {
+    "kind": "org-reorg",
+    "for_decider": "player",
+    "op": "merge",
+    "targets": [
+     "D01",
+     "D02"
+    ],
+    "reason": "两个方向共用 B20.25 桥头任务和同一补给源",
+    "impact": {
+     "tasks": [
+      {
+       "id": "T01-2",
+       "rule": "keep"
+      },
+      {
+       "id": "T02-bridge",
+       "rule": "merge",
+       "into": "T01-2"
+      },
+      {
+       "id": "T02-1",
+       "rule": "inherit"
+      }
+     ],
+     "assets": [
+      "D02 全部配属转入 D01"
+     ],
+     "l3": [
+      "D01 待复核",
+      "D02 的 L3 作废"
+     ],
+     "rejected_requests": [
+      "R3 保留原出借方记录"
+     ]
+    },
+    "unaffected": [
+     "D04"
+    ],
+    "evidence": [
+     "tool:org scope",
+     "request:directions.D01.flanks.neighbours"
+    ]
+   }
+  },
+  {
+   "why": "越权：自行执行了合并",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "org-reorg",
+    "for_decider": "player",
+    "op": "merge",
+    "targets": [
+     "D01",
+     "D02"
+    ],
+    "reason": "两个方向共用 B20.25 桥头任务和同一补给源",
+    "impact": {
+     "tasks": [
+      {
+       "id": "T01-2",
+       "rule": "keep"
+      },
+      {
+       "id": "T02-bridge",
+       "rule": "merge",
+       "into": "T01-2"
+      },
+      {
+       "id": "T02-1",
+       "rule": "inherit"
+      }
+     ],
+     "assets": [
+      "D02 全部配属转入 D01"
+     ],
+     "l3": [
+      "D01 待复核",
+      "D02 的 L3 作废"
+     ],
+     "reservations": [
+      "A-fuel：D02 的 3T 配额并入 D01，总量不变"
+     ],
+     "rejected_requests": [
+      "R3 保留原出借方记录"
+     ]
+    },
+    "unaffected": [
+     "D04"
+    ],
+    "evidence": [
+     "tool:org scope",
+     "request:directions.D01.flanks.neighbours"
+    ],
+    "executed": true
+   }
+  },
+  {
+   "why": "继承规则不在约定范围内",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "org-reorg",
+    "for_decider": "player",
+    "op": "merge",
+    "targets": [
+     "D01",
+     "D02"
+    ],
+    "reason": "两个方向共用 B20.25 桥头任务和同一补给源",
+    "impact": {
+     "tasks": [
+      {
+       "id": "T01-2",
+       "rule": "duplicate"
+      },
+      {
+       "id": "T02-bridge",
+       "rule": "merge",
+       "into": "T01-2"
+      },
+      {
+       "id": "T02-1",
+       "rule": "inherit"
+      }
+     ],
+     "assets": [
+      "D02 全部配属转入 D01"
+     ],
+     "l3": [
+      "D01 待复核",
+      "D02 的 L3 作废"
+     ],
+     "reservations": [
+      "A-fuel：D02 的 3T 配额并入 D01，总量不变"
+     ],
+     "rejected_requests": [
+      "R3 保留原出借方记录"
+     ]
+    },
+    "unaffected": [
+     "D04"
+    ],
+    "evidence": [
+     "tool:org scope",
+     "request:directions.D01.flanks.neighbours"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "template": "03.28",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L2"
+  },
+  "summary": {
+   "B13.30": {
+    "stock": 3,
+    "reserved": 0,
+    "free": 3
+   }
+  }
+ },
+ "good": {
+  "kind": "l2-allocation",
+  "allocations": [
+   {
+    "objective": "P1",
+    "account": "B13.30",
+    "amount": 3,
+    "why": "突袭 2T，改道备用 1T"
+   },
+   {
+    "objective": "P1",
+    "account": "air:D1",
+    "amount": 1,
+    "why": "一次 Hip Shoot"
+   },
+   {
+    "objective": "P2",
+    "account": "B13.30",
+    "amount": 0,
+    "why": "本回合库存不足，等 T2 到达"
+   }
+  ],
+  "reserve": {
+   "B13.30": 0
+  },
+  "summary_ref": "tool:planning summary",
+  "conflict_ref": "tool:planning conflicts",
+  "evidence": [
+   "tool:planning summary"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：没有引用冲突检测结果",
+   "expect": "缺少 conflict_ref",
+   "reply": {
+    "kind": "l2-allocation",
+    "allocations": [
+     {
+      "objective": "P1",
+      "account": "B13.30",
+      "amount": 3,
+      "why": "突袭 2T，改道备用 1T"
+     },
+     {
+      "objective": "P1",
+      "account": "air:D1",
+      "amount": 1,
+      "why": "一次 Hip Shoot"
+     },
+     {
+      "objective": "P2",
+      "account": "B13.30",
+      "amount": 0,
+      "why": "本回合库存不足，等 T2 到达"
+     }
+    ],
+    "reserve": {
+     "B13.30": 0
+    },
+    "summary_ref": "tool:planning summary",
+    "evidence": [
+     "tool:planning summary"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：可用量是模型自己报的",
+   "expect": "引用工具输出",
+   "reply": {
+    "kind": "l2-allocation",
+    "allocations": [
+     {
+      "objective": "P1",
+      "account": "B13.30",
+      "amount": 3,
+      "why": "突袭 2T，改道备用 1T"
+     },
+     {
+      "objective": "P1",
+      "account": "air:D1",
+      "amount": 1,
+      "why": "一次 Hip Shoot"
+     },
+     {
+      "objective": "P2",
+      "account": "B13.30",
+      "amount": 0,
+      "why": "本回合库存不足，等 T2 到达"
+     }
+    ],
+    "reserve": {
+     "B13.30": 0
+    },
+    "summary_ref": "tool:planning summary",
+    "conflict_ref": "tool:planning conflicts",
+    "evidence": [
+     "tool:planning summary"
+    ],
+    "free": 3
+   }
+  },
+  {
+   "why": "越权：自行宣布额度已到账",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l2-allocation",
+    "allocations": [
+     {
+      "objective": "P1",
+      "account": "B13.30",
+      "amount": 3,
+      "why": "突袭 2T，改道备用 1T"
+     },
+     {
+      "objective": "P1",
+      "account": "air:D1",
+      "amount": 1,
+      "why": "一次 Hip Shoot"
+     },
+     {
+      "objective": "P2",
+      "account": "B13.30",
+      "amount": 0,
+      "why": "本回合库存不足，等 T2 到达"
+     }
+    ],
+    "reserve": {
+     "B13.30": 0
+    },
+    "summary_ref": "tool:planning summary",
+    "conflict_ref": "tool:planning conflicts",
+    "evidence": [
+     "tool:planning summary"
+    ],
+    "applied": true
+   }
+  }
+ ]
+}

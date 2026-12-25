@@ -1,0 +1,35 @@
+sop,module_label,segment,turn_owner,segment_actor,rule_topics,required_state
+0,Start of Game Turn,turn_open,none,per_rule,sequence|calendar,到期事项、游戏回合限次
+1,Weather Determination Phase,weather,none,per_rule,weather|scenario_events,天气区、专规表、原骰
+2,First Player Determination Phase,initiative,none,per_rule,initiative,先手例外、双方原骰和选择
+3,First Player Turn,player_open,first,first,sequence,玩家回合归属、到期事项
+4,Aircraft Refit Phase: First Player,refit,first,first,refit|supply|drop_plan,机场、ZOC、失活飞机、空降计划
+5,Reinforcement Phase: First Player,reinforcement,first,first,reinforcement|rebuild,到达批次、撤编、返回队列、补给表
+6,Movement Phase: First Player Breakout,breakout,first,first,breakout|trace,首断补记录、返回时间
+7,Movement Phase: First Player Movement,movement,first,first,movement,当前组、起点成员、剩余 MP、模式、供油
+8,Movement Phase: First Player Air/Sea Barrage,air_naval_barrage,first,first,air|naval|barrage,目标次数、飞机、舰船已射击情况
+9,Supply Phase: First Player,supply,first,first,trace|recovery|attrition,内部储备、共同来源、全图断补名单
+10,Reaction Phase: Second Player Movement,reaction_move,first,second,reaction|movement,对方释放名单、燃油、航空例外
+11,Reaction Phase: Second Player Barrage,reaction_fire,first,second,reaction|barrage,对方合格射手、空海军、目标次数
+12,Combat Phase: First Player Barrage,artillery,first,first,artillery|barrage,炮兵、观察、付费来源
+13,Combat Phase: First Player Combat,combat,first,first,combat,双方资格、支付、领攻领防、退路
+14,Exploitation Phase: First Player Movement,exploit_move,first,first,exploitation|movement,进击资格来源、预备释放、余量
+15,Exploitation Phase: First Player Barrage,exploit_fire,first,first,exploitation|barrage,合格射手、目标次数
+16,Exploitation Phase: First Player Combat,exploit_combat,first,first,exploitation|combat,参与资格、禁止新进击结果
+17,Clean Up Phase: First Player,cleanup,first,first,cleanup,标志所有方、生成方和到期时点
+18,Second Player Turn,player_open,second,second,sequence,玩家回合归属、到期事项
+19,Aircraft Refit Phase: Second Player,refit,second,second,refit|supply|drop_plan,机场、ZOC、失活飞机、空降计划
+20,Reinforcement Phase: Second Player,reinforcement,second,second,reinforcement|rebuild,到达批次、撤编、返回队列、补给表
+21,Movement Phase:Second Player Breakout,breakout,second,second,breakout|trace,首断补记录、返回时间
+22,Movement Phase:Second Player Movement,movement,second,second,movement,当前组、起点成员、剩余 MP、模式、供油
+23,Movement Phase:Second Player Air/Sea Barrage,air_naval_barrage,second,second,air|naval|barrage,目标次数、飞机、舰船已射击情况
+24,Supply Phase: Second Player,supply,second,second,trace|recovery|attrition,内部储备、共同来源、全图断补名单
+25,Reaction Phase: First Player Movement,reaction_move,second,first,reaction|movement,对方释放名单、燃油、航空例外
+26,Reaction Phase: First Player Barrage,reaction_fire,second,first,reaction|barrage,对方合格射手、空海军、目标次数
+27,Combat Phase: Second Player Barrage,artillery,second,second,artillery|barrage,炮兵、观察、付费来源
+28,Combat Phase: Second Player Combat,combat,second,second,combat,双方资格、支付、领攻领防、退路
+29,Exploitation Phase: Second Player Movement,exploit_move,second,second,exploitation|movement,进击资格来源、预备释放、余量
+30,Exploitation Phase: Second Player Barrage,exploit_fire,second,second,exploitation|barrage,合格射手、目标次数
+31,Exploitation Phase: Second Player Combat,exploit_combat,second,second,exploitation|combat,参与资格、禁止新进击结果
+32,Clean Up Phase: Second Player,cleanup,second,second,cleanup,标志所有方、生成方和到期时点
+33,End of Game Turn: Advance Turn Marker,turn_end,none,per_rule,victory|calendar,胜负时点、回合标志、跨期效果

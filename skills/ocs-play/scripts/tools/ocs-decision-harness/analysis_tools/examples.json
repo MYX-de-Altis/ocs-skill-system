@@ -1,0 +1,11 @@
+[
+  {"event":"hip_shoot","aircraft":[12],"damaged":[6],"shift":0,"joint":true},
+  {"event":"bombing","aircraft":[16,3],"damaged":[8,0],"enemy_air_level":1,"target_re":2,"terrain":"close","short_range":true},
+  {"event":"barrage","strength":12,"spotter":true,"shift":0},
+  {"event":"overrun","att":10,"def":24,"ar_a":4,"ar_d":2,"terrain":"close","hedgehog":1},
+  {"event":"regular","att":10,"def":24,"ar_a":4,"ar_d":2,"terrain":"close","hedgehog":1},
+  {"event":"dice_tree","tree":{"dice":1,"results":{
+    "1":"miss","2":"miss","3":"miss","4":"hit","5":"hit",
+    "6":{"dice":1,"results":{"1":"hit","2":"hit","3":"hit","4":"hit","5":"hit","6":"critical"}}
+  }}}
+]

@@ -1,0 +1,11 @@
+{
+  "game": "bridge-study",
+  "side": "Axis",
+  "sides": ["Axis", "Allied"],
+  "permission": "plan_only",
+  "directions": ["center"],
+  "clock": {"turn": 1, "sop": 7, "first": "Axis"},
+  "authors": {"L4": "model", "ORG": "model"},
+  "facts": {"case": "isolated B20.25 planning exercise", "air": 2, "supply_t": 8, "guard_t": 4},
+  "stop": {"turn": 1, "sop": 7}
+}

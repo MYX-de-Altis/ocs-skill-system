@@ -1,0 +1,175 @@
+{
+ "template": "03.37",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L1",
+   "focus": "T1B",
+   "remaining": 2
+  },
+  "tried": []
+ },
+ "good": {
+  "kind": "l1-alternatives",
+  "task": "T1B",
+  "candidates": [
+   {
+    "id": "assault",
+    "route": "B19.26 → B20.25",
+    "payer": "H1",
+    "force": "KG-A",
+    "method": "overrun",
+    "p_success": {
+     "value": 0.2467,
+     "source": "tool:task_estimate task_example"
+    },
+    "cost": {
+     "value": 1,
+     "source": "tool:task_estimate task_example"
+    },
+    "after_effect": "成功则 T1E 解锁；失败则 KG-A 可能损步"
+   },
+   {
+    "id": "ford",
+    "route": "B19.26 → B21.27 渡口",
+    "payer": "H1",
+    "force": "KG-A",
+    "method": "move",
+    "p_success": {
+     "value": 1,
+     "source": "tool:field route B21.27"
+    },
+    "cost": {
+     "value": 1,
+     "source": "tool:field route B21.27"
+    },
+    "after_effect": "多耗 3 MP，后续部队本回合到不了东岸"
+   }
+  ],
+  "evidence": [
+   "tool:task_estimate task_example",
+   "tool:field route B21.27"
+  ]
+ },
+ "bad": [
+  {
+   "why": "没有实质差异：第二个备选只是换了措辞",
+   "expect": "没有实质差异",
+   "reply": {
+    "kind": "l1-alternatives",
+    "task": "T1B",
+    "candidates": [
+     {
+      "id": "assault",
+      "route": "B19.26 → B20.25",
+      "payer": "H1",
+      "force": "KG-A",
+      "method": "overrun",
+      "p_success": {
+       "value": 0.2467,
+       "source": "tool:task_estimate task_example"
+      },
+      "cost": {
+       "value": 1,
+       "source": "tool:task_estimate task_example"
+      },
+      "after_effect": "成功则 T1E 解锁；失败则 KG-A 可能损步"
+     },
+     {
+      "id": "ford",
+      "route": "B19.26 → B20.25",
+      "payer": "H1",
+      "force": "KG-A",
+      "method": "overrun",
+      "p_success": {
+       "value": 1,
+       "source": "tool:field route B21.27"
+      },
+      "cost": {
+       "value": 1,
+       "source": "tool:field route B21.27"
+      },
+      "after_effect": "换一种说法"
+     }
+    ],
+    "evidence": [
+     "tool:task_estimate task_example",
+     "tool:field route B21.27"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：成功概率是模型自己估的",
+   "expect": "引用工具输出",
+   "reply": {
+    "kind": "l1-alternatives",
+    "task": "T1B",
+    "candidates": [
+     {
+      "id": "assault",
+      "route": "B19.26 → B20.25",
+      "payer": "H1",
+      "force": "KG-A",
+      "method": "overrun",
+      "p_success": 0.6,
+      "cost": {
+       "value": 1,
+       "source": "tool:task_estimate task_example"
+      },
+      "after_effect": "成功则 T1E 解锁；失败则 KG-A 可能损步"
+     },
+     {
+      "id": "ford",
+      "route": "B19.26 → B21.27 渡口",
+      "payer": "H1",
+      "force": "KG-A",
+      "method": "move",
+      "p_success": {
+       "value": 1,
+       "source": "tool:field route B21.27"
+      },
+      "cost": {
+       "value": 1,
+       "source": "tool:field route B21.27"
+      },
+      "after_effect": "多耗 3 MP，后续部队本回合到不了东岸"
+     }
+    ],
+    "evidence": [
+     "tool:task_estimate task_example",
+     "tool:field route B21.27"
+    ]
+   }
+  },
+  {
+   "why": "只有一个方案，不算备选",
+   "expect": "至少 2 项",
+   "reply": {
+    "kind": "l1-alternatives",
+    "task": "T1B",
+    "candidates": [
+     {
+      "id": "assault",
+      "route": "B19.26 → B20.25",
+      "payer": "H1",
+      "force": "KG-A",
+      "method": "overrun",
+      "p_success": {
+       "value": 0.2467,
+       "source": "tool:task_estimate task_example"
+      },
+      "cost": {
+       "value": 1,
+       "source": "tool:task_estimate task_example"
+      },
+      "after_effect": "成功则 T1E 解锁；失败则 KG-A 可能损步"
+     }
+    ],
+    "evidence": [
+     "tool:task_estimate task_example",
+     "tool:field route B21.27"
+    ]
+   }
+  }
+ ]
+}

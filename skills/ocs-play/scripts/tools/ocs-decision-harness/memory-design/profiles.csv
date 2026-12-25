@@ -1,0 +1,9 @@
+profile,primary,inherit,other_required,rule_topics,output
+grand_strategy,M3.global,M4 胜负门槛、期限、全局指令,各方向达成差距、关键资产缺口、未来增援、敌情来源,victory|calendar|weather|supply|reinforcement,L4 激活组合及取舍
+organization,M3.organization,M3.global 所有受影响 L4、M4 战区与权限,相邻方向现行 L3、受影响任务、原指挥权、在途与未决行动,movement|rail|supply|reinforcement|formation,方向重组提案与任务、资产交接表
+direction,M3.direction,M3.global 关联 L4、M4 期限与玩家约束,现有 L3 依据、下级任务偏差、邻区承诺、能调到的资产,calendar|movement|supply|weather|reinforcement,保持、修订或替换唯一 L3
+turn_plan,M2,M3 方向 L3 和关联 L4、M4 时间窗口与授权,当前日期、天气、先手、全局及方向预留、未完成任务,sequence|weather|supply|reinforcement,本回合 L2 和阶段预算
+tactical,M1,M2 L2 成功条件和预算、M3 L3 限制和 L4 优先级、M4 约束,前置目标、其他方向的占用、实际可用资产、敌情可信度,sequence|action_specific,L1 分支、止损点、资源申请
+execute,M0,M1 当前分支和停止条件、M2 预算与时限、M3 相关红线、M4 授权,当前盘面、行动者、阶段起点、事件、待决、来源与旧值,sequence|action_specific|step_specific,一个合法的下一步或明确待决项
+resume,M0,同 execute，检查父级任务是否已被转交或修订,检查点、已付事件、原骰、未决原对象、上次确认的移动组和余量,sequence|action_specific|step_specific,恢复同一未决项，不重复提交
+review,按回看时点,当时生效的 M4–M0 关联版本,先冻结当时可见盘面、已知情报、可用预算和备选方案，再取实际结果,historical_ruleset|action_specific,偏差原因与待验证经验

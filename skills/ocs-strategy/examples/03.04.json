@@ -1,0 +1,198 @@
+{
+ "template": "03.04",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L4"
+  },
+  "goal": {
+   "id": "G01",
+   "name": "占领莫斯科",
+   "due": "T6"
+  },
+  "tools": [
+   "l3.cjs request",
+   "planning/cli.py summary"
+  ]
+ },
+ "good": {
+  "kind": "l4-feasibility",
+  "for_decider": "player",
+  "goal": "G01",
+  "needs": [
+   {
+    "resource": "re",
+    "required": {
+     "value": 42,
+     "source": "tool:l3 request totals.own.re"
+    },
+    "have": {
+     "value": 51.5,
+     "source": "tool:l3 request totals.own.re"
+    },
+    "note": "三个方向合计"
+   },
+   {
+    "resource": "supply_T",
+    "required": {
+     "value": 18,
+     "source": "tool:planning summary"
+    },
+    "have": {
+     "value": 11,
+     "source": "tool:planning summary"
+    },
+    "note": "按两回合进攻估算的账面缺口"
+   }
+  ],
+  "assessment": "strained",
+  "depends_on": [
+   "T3 增援按期到达",
+   "铁路终点前推两格"
+  ],
+  "unknowns": [
+   "秋季泥泞开始的回合"
+  ],
+  "evidence": [
+   "request:totals",
+   "request:directions.D01.axes[0].railhead"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：需求量是模型自己报的数",
+   "expect": "须写成",
+   "reply": {
+    "kind": "l4-feasibility",
+    "for_decider": "player",
+    "goal": "G01",
+    "needs": [
+     {
+      "resource": "re",
+      "required": {
+       "value": 42,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "have": {
+       "value": 51.5,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "note": "三个方向合计"
+     },
+     {
+      "resource": "supply_T",
+      "required": 18,
+      "have": {
+       "value": 11,
+       "source": "tool:planning summary"
+      },
+      "note": "按两回合进攻估算的账面缺口"
+     }
+    ],
+    "assessment": "strained",
+    "depends_on": [
+     "T3 增援按期到达",
+     "铁路终点前推两格"
+    ],
+    "unknowns": [
+     "秋季泥泞开始的回合"
+    ],
+    "evidence": [
+     "request:totals",
+     "request:directions.D01.axes[0].railhead"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：下了结论却没写它依赖什么",
+   "expect": "时须给出 depends_on",
+   "reply": {
+    "kind": "l4-feasibility",
+    "for_decider": "player",
+    "goal": "G01",
+    "needs": [
+     {
+      "resource": "re",
+      "required": {
+       "value": 42,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "have": {
+       "value": 51.5,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "note": "三个方向合计"
+     },
+     {
+      "resource": "supply_T",
+      "required": {
+       "value": 18,
+       "source": "tool:planning summary"
+      },
+      "have": {
+       "value": 11,
+       "source": "tool:planning summary"
+      },
+      "note": "按两回合进攻估算的账面缺口"
+     }
+    ],
+    "assessment": "strained",
+    "unknowns": [
+     "秋季泥泞开始的回合"
+    ],
+    "evidence": [
+     "request:totals",
+     "request:directions.D01.axes[0].railhead"
+    ]
+   }
+  },
+  {
+   "why": "越权：自行宣布可行性已核实",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l4-feasibility",
+    "for_decider": "player",
+    "goal": "G01",
+    "needs": [
+     {
+      "resource": "re",
+      "required": {
+       "value": 42,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "have": {
+       "value": 51.5,
+       "source": "tool:l3 request totals.own.re"
+      },
+      "note": "三个方向合计"
+     },
+     {
+      "resource": "supply_T",
+      "required": {
+       "value": 18,
+       "source": "tool:planning summary"
+      },
+      "have": {
+       "value": 11,
+       "source": "tool:planning summary"
+      },
+      "note": "按两回合进攻估算的账面缺口"
+     }
+    ],
+    "assessment": "strained",
+    "depends_on": [
+     "T3 增援按期到达",
+     "铁路终点前推两格"
+    ],
+    "unknowns": [
+     "秋季泥泞开始的回合"
+    ],
+    "evidence": [
+     "request:totals",
+     "request:directions.D01.axes[0].railhead"
+    ],
+    "verified": true
+   }
+  }
+ ]
+}

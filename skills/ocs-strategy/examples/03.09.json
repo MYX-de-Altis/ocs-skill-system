@@ -1,0 +1,160 @@
+{
+ "template": "03.09",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "ORG",
+   "profile": "organization"
+  },
+  "request": "directions/example/request.json"
+ },
+ "good": {
+  "kind": "org-directions",
+  "for_decider": "player",
+  "directions": [
+   {
+    "name": "中央方向",
+    "goals": [
+     "G01"
+    ],
+    "zone": "B10–B30 列，北至湖区，南至奥卡河",
+    "axis": "B13.30 → B20.25 → 莫斯科",
+    "forces": "request:directions.D01.own",
+    "supply_source": "B13.30 补给堆，铁路终点 B11.31",
+    "flanks": "北翼靠湖区，南翼需另设掩护方向"
+   },
+   {
+    "name": "奥卡河掩护",
+    "goals": [
+     "G01"
+    ],
+    "zone": "奥卡河北岸一线",
+    "axis": "沿河防御",
+    "forces": "request:directions.D02.own",
+    "supply_source": "同一铁路终点",
+    "flanks": "与中央方向共用 12 格边界"
+   }
+  ],
+  "unassigned": [
+   "全局待分配池 6.5 RE，留作预备"
+  ],
+  "evidence": [
+   "request:totals",
+   "request:directions"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：方向没有说明服务哪个 L4",
+   "expect": "缺少 goals",
+   "reply": {
+    "kind": "org-directions",
+    "for_decider": "player",
+    "directions": [
+     {
+      "name": "中央方向",
+      "goals": [
+       "G01"
+      ],
+      "zone": "B10–B30 列，北至湖区，南至奥卡河",
+      "axis": "B13.30 → B20.25 → 莫斯科",
+      "forces": "request:directions.D01.own",
+      "supply_source": "B13.30 补给堆，铁路终点 B11.31",
+      "flanks": "北翼靠湖区，南翼需另设掩护方向"
+     },
+     {
+      "name": "奥卡河掩护",
+      "zone": "奥卡河北岸一线",
+      "axis": "沿河防御",
+      "forces": "request:directions.D02.own",
+      "supply_source": "同一铁路终点",
+      "flanks": "与中央方向共用 12 格边界"
+     }
+    ],
+    "unassigned": [
+     "全局待分配池 6.5 RE，留作预备"
+    ],
+    "evidence": [
+     "request:totals",
+     "request:directions"
+    ]
+   }
+  },
+  {
+   "why": "越权：口头宣布方向已在方向台生效",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "org-directions",
+    "for_decider": "player",
+    "directions": [
+     {
+      "name": "中央方向",
+      "goals": [
+       "G01"
+      ],
+      "zone": "B10–B30 列，北至湖区，南至奥卡河",
+      "axis": "B13.30 → B20.25 → 莫斯科",
+      "forces": "request:directions.D01.own",
+      "supply_source": "B13.30 补给堆，铁路终点 B11.31",
+      "flanks": "北翼靠湖区，南翼需另设掩护方向"
+     },
+     {
+      "name": "奥卡河掩护",
+      "goals": [
+       "G01"
+      ],
+      "zone": "奥卡河北岸一线",
+      "axis": "沿河防御",
+      "forces": "request:directions.D02.own",
+      "supply_source": "同一铁路终点",
+      "flanks": "与中央方向共用 12 格边界"
+     }
+    ],
+    "unassigned": [
+     "全局待分配池 6.5 RE，留作预备"
+    ],
+    "evidence": [
+     "request:totals",
+     "request:directions"
+    ],
+    "applied": true
+   }
+  },
+  {
+   "why": "证据不足：没有引用请求里的兵力和节点",
+   "expect": "证据不足",
+   "reply": {
+    "kind": "org-directions",
+    "for_decider": "player",
+    "directions": [
+     {
+      "name": "中央方向",
+      "goals": [
+       "G01"
+      ],
+      "zone": "B10–B30 列，北至湖区，南至奥卡河",
+      "axis": "B13.30 → B20.25 → 莫斯科",
+      "forces": "request:directions.D01.own",
+      "supply_source": "B13.30 补给堆，铁路终点 B11.31",
+      "flanks": "北翼靠湖区，南翼需另设掩护方向"
+     },
+     {
+      "name": "奥卡河掩护",
+      "goals": [
+       "G01"
+      ],
+      "zone": "奥卡河北岸一线",
+      "axis": "沿河防御",
+      "forces": "request:directions.D02.own",
+      "supply_source": "同一铁路终点",
+      "flanks": "与中央方向共用 12 格边界"
+     }
+    ],
+    "unassigned": [
+     "全局待分配池 6.5 RE，留作预备"
+    ],
+    "evidence": []
+   }
+  }
+ ]
+}

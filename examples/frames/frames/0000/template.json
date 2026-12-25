@@ -1,0 +1,52 @@
+{
+  "kind": "strategy",
+  "token": "f5600864e5e413634f2af9728ea280b1d7a63781a792c24d3fa3e07d88c045bd",
+  "scores": {
+    "campaign": {
+      "p": null,
+      "why": ""
+    },
+    "center": {
+      "p": null,
+      "why": ""
+    },
+    "gate": {
+      "p": null,
+      "why": ""
+    },
+    "prep": {
+      "p": null,
+      "why": ""
+    },
+    "storm": {
+      "p": null,
+      "why": ""
+    },
+    "save": {
+      "p": null,
+      "why": ""
+    },
+    "second": {
+      "p": null,
+      "why": ""
+    },
+    "follow": {
+      "p": null,
+      "why": ""
+    },
+    "south": {
+      "p": null,
+      "why": ""
+    },
+    "southgate": {
+      "p": null,
+      "why": ""
+    },
+    "east": {
+      "p": null,
+      "why": ""
+    }
+  },
+  "choose": null,
+  "reason": ""
+}

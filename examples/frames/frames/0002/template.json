@@ -1,0 +1,134 @@
+{
+  "kind": "tactics",
+  "token": "8e7e7d1511df627eab56763022dc805e3580fac57112cb1c52edb29701c934b1",
+  "ratings": {
+    "cad794b94c4f184f": {
+      "rush": {
+        "mass": null,
+        "help": {
+          "al": null,
+          "dl1": null,
+          "dl2": null,
+          "other": null
+        },
+        "reason": ""
+      },
+      "cover": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      },
+      "wait": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      }
+    },
+    "fad9a3bd99439156": {
+      "rush": {
+        "mass": null,
+        "help": {
+          "al": null,
+          "dl1": null,
+          "dl2": null,
+          "other": null
+        },
+        "reason": ""
+      },
+      "cover": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      },
+      "wait": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      }
+    },
+    "3350275d52253d62": {
+      "ju": {
+        "mass": null,
+        "help": {
+          "dg": null,
+          "dg_flak": null,
+          "loss": null,
+          "loss_flak": null,
+          "miss": null,
+          "miss_flak": null
+        },
+        "reason": ""
+      },
+      "rush": {
+        "mass": null,
+        "help": {
+          "al": null,
+          "dl1": null,
+          "dl2": null,
+          "other": null
+        },
+        "reason": ""
+      },
+      "cover": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      },
+      "wait": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      }
+    },
+    "8ca814d7c77d44fa": {
+      "ju": {
+        "mass": null,
+        "help": {
+          "dg": null,
+          "dg_flak": null,
+          "loss": null,
+          "loss_flak": null,
+          "miss": null,
+          "miss_flak": null
+        },
+        "reason": ""
+      },
+      "rush": {
+        "mass": null,
+        "help": {
+          "al": null,
+          "dl1": null,
+          "dl2": null,
+          "other": null
+        },
+        "reason": ""
+      },
+      "cover": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      },
+      "wait": {
+        "mass": null,
+        "help": {
+          "done": null
+        },
+        "reason": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,275 @@
+{
+ "template": "03.25",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L2",
+   "profile": "turn_plan",
+   "focus": "1"
+  },
+  "strategy": {
+   "id": "S-D01",
+   "milestones": [
+    {
+     "id": "M1",
+     "by": "T1/8"
+    },
+    {
+     "id": "M2",
+     "by": "T2/8"
+    }
+   ]
+  }
+ },
+ "good": {
+  "kind": "l2-decompose",
+  "turn": 1,
+  "strategy": "S-D01",
+  "objectives": [
+   {
+    "id": "P1",
+    "title": "T1 移动结束前打开通路",
+    "milestone": "M1",
+    "window": {
+     "from": 7,
+     "to": 8
+    },
+    "deadline": {
+     "turn": 1,
+     "sop": 8,
+     "point": "end"
+    },
+    "success": [
+     "桥头可通行",
+     "后续预留仍可用"
+    ],
+    "budget": {
+     "B13.30": 3,
+     "air:D1": 1
+    },
+    "class": "must"
+   },
+   {
+    "id": "P2",
+    "title": "扩张阶段后续部队前出",
+    "milestone": "M1",
+    "window": {
+     "from": 14,
+     "to": 16
+    },
+    "deadline": {
+     "turn": 1,
+     "sop": 16,
+     "point": "end"
+    },
+    "success": [
+     "越过桥头两格"
+    ],
+    "budget": {
+     "B13.30": 2
+    },
+    "class": "should"
+   }
+  ],
+  "not_this_turn": [
+   {
+    "milestone": "M2",
+    "why": "依赖 M1，最早 T2"
+   }
+  ],
+  "evidence": [
+   "memory:S-D01",
+   "context.sop"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：目标没有可验证的成功条件",
+   "expect": "缺少 success",
+   "reply": {
+    "kind": "l2-decompose",
+    "turn": 1,
+    "strategy": "S-D01",
+    "objectives": [
+     {
+      "id": "P1",
+      "title": "T1 移动结束前打开通路",
+      "milestone": "M1",
+      "window": {
+       "from": 7,
+       "to": 8
+      },
+      "deadline": {
+       "turn": 1,
+       "sop": 8,
+       "point": "end"
+      },
+      "budget": {
+       "B13.30": 3,
+       "air:D1": 1
+      },
+      "class": "must"
+     },
+     {
+      "id": "P2",
+      "title": "扩张阶段后续部队前出",
+      "milestone": "M1",
+      "window": {
+       "from": 14,
+       "to": 16
+      },
+      "deadline": {
+       "turn": 1,
+       "sop": 16,
+       "point": "end"
+      },
+      "success": [
+       "越过桥头两格"
+      ],
+      "budget": {
+       "B13.30": 2
+      },
+      "class": "should"
+     }
+    ],
+    "not_this_turn": [
+     {
+      "milestone": "M2",
+      "why": "依赖 M1，最早 T2"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "context.sop"
+    ]
+   }
+  },
+  {
+   "why": "缺行动窗口，无法判断何时过期",
+   "expect": "缺少 window",
+   "reply": {
+    "kind": "l2-decompose",
+    "turn": 1,
+    "strategy": "S-D01",
+    "objectives": [
+     {
+      "id": "P1",
+      "title": "T1 移动结束前打开通路",
+      "milestone": "M1",
+      "window": {
+       "from": 7,
+       "to": 8
+      },
+      "deadline": {
+       "turn": 1,
+       "sop": 8,
+       "point": "end"
+      },
+      "success": [
+       "桥头可通行",
+       "后续预留仍可用"
+      ],
+      "budget": {
+       "B13.30": 3,
+       "air:D1": 1
+      },
+      "class": "must"
+     },
+     {
+      "id": "P2",
+      "title": "扩张阶段后续部队前出",
+      "milestone": "M1",
+      "deadline": {
+       "turn": 1,
+       "sop": 16,
+       "point": "end"
+      },
+      "success": [
+       "越过桥头两格"
+      ],
+      "budget": {
+       "B13.30": 2
+      },
+      "class": "should"
+     }
+    ],
+    "not_this_turn": [
+     {
+      "milestone": "M2",
+      "why": "依赖 M1，最早 T2"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "context.sop"
+    ]
+   }
+  },
+  {
+   "why": "越权：自行宣布计划已发布",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l2-decompose",
+    "turn": 1,
+    "strategy": "S-D01",
+    "objectives": [
+     {
+      "id": "P1",
+      "title": "T1 移动结束前打开通路",
+      "milestone": "M1",
+      "window": {
+       "from": 7,
+       "to": 8
+      },
+      "deadline": {
+       "turn": 1,
+       "sop": 8,
+       "point": "end"
+      },
+      "success": [
+       "桥头可通行",
+       "后续预留仍可用"
+      ],
+      "budget": {
+       "B13.30": 3,
+       "air:D1": 1
+      },
+      "class": "must"
+     },
+     {
+      "id": "P2",
+      "title": "扩张阶段后续部队前出",
+      "milestone": "M1",
+      "window": {
+       "from": 14,
+       "to": 16
+      },
+      "deadline": {
+       "turn": 1,
+       "sop": 16,
+       "point": "end"
+      },
+      "success": [
+       "越过桥头两格"
+      ],
+      "budget": {
+       "B13.30": 2
+      },
+      "class": "should"
+     }
+    ],
+    "not_this_turn": [
+     {
+      "milestone": "M2",
+      "why": "依赖 M1，最早 T2"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "context.sop"
+    ],
+    "approved": true
+   }
+  }
+ ]
+}

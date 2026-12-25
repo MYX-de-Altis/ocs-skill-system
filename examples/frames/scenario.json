@@ -1,0 +1,410 @@
+{
+  "title": "GBII + CB ｜ B20.25 桥头",
+  "scope": "初设局部压力测试。按可用资源假设进入移动环节，未执行正式增援、掷骰或苏方决定。仅纳入已分配的部分实体。",
+  "assumptions": [
+    "飞行正常，单机无拦截，防空修正 0，满编 12／残损 6，合计移栏 0。",
+    "第177营按初设补正预留。前置侦察与合法观察已满足，供给路径按可用情境。",
+    "第108、144师初始 4 步，假定防御获补给。守军未给出选择时只模拟到 CRT 分损前。",
+    "时限以局部调度批次和阶段表示，批次不改变 OCS 行动力。后备是规划留置，未挂预备标志。"
+  ],
+  "config": {
+    "depth": 2,
+    "width": 2,
+    "mode": "top_k",
+    "mass": 0.85,
+    "min_help": 0.05,
+    "strategy_depth": 3,
+    "strategy_width": 2,
+    "strategy_floor": 0.15,
+    "max_states": 96,
+    "continuation": 0.35,
+    "risk": {
+      "t": 0.012,
+      "sortie": 0.045,
+      "air_hit": 0.2,
+      "attacker_loss": 0.09,
+      "slot": 0.016
+    }
+  },
+  "initial": {
+    "tick": 0,
+    "goal": "prep",
+    "dg": false,
+    "loss": 0,
+    "bridge": false,
+    "cover": false,
+    "south_review": false,
+    "stopped": null,
+    "used_air": [],
+    "damaged": [],
+    "spent": {},
+    "mp_left": {
+      "8830": 3,
+      "10603": 3,
+      "10738": 3
+    },
+    "positions": {
+      "12441": "B19.26"
+    },
+    "enemy_T": 0
+  },
+  "goals": {
+    "campaign": {
+      "parent": null,
+      "label": "进入莫斯科",
+      "deadline": 12,
+      "due": "T2 德军结束",
+      "success": "有攻击能力的地面单位进入大城市格，另记保持与后续实力",
+      "guard": 0
+    },
+    "center": {
+      "parent": "campaign",
+      "label": "打通维亚济马大路",
+      "deadline": 8,
+      "due": "T1 进击结束",
+      "success": "装甲后队与补给车均能通过",
+      "guard": 0
+    },
+    "gate": {
+      "parent": "center",
+      "label": "第一桥 B20.25",
+      "deadline": 4,
+      "due": "T1 移动 · 批次 4 前",
+      "success": "守军让格且有德军实际占格",
+      "guard": 4,
+      "assets": {
+        "sources": {
+          "7286": 8
+        },
+        "air": [
+          "12426",
+          "12427"
+        ],
+        "troops": [
+          "10738",
+          "10603",
+          "8830"
+        ],
+        "reserve": [
+          "12441"
+        ],
+        "guns": [],
+        "trucks": [],
+        "hq": []
+      }
+    },
+    "prep": {
+      "parent": "gate",
+      "label": "压制桥头",
+      "deadline": 3,
+      "due": "T1 移动 · 批次 3 前",
+      "success": "目标 DG，保留攻桥费用",
+      "guard": 4,
+      "alternative": true,
+      "when": {
+        "dg": false
+      },
+      "actions": [
+        "ju",
+        "rush",
+        "cover",
+        "wait",
+        "mixed"
+      ]
+    },
+    "storm": {
+      "parent": "gate",
+      "label": "争取强制战损",
+      "deadline": 4,
+      "due": "T1 移动 · 批次 4 前",
+      "success": "至少一项 DL，之后另查推进",
+      "guard": 0,
+      "alternative": true,
+      "when": {
+        "dg": true
+      },
+      "actions": [
+        "rush",
+        "cover",
+        "wait",
+        "mixed"
+      ]
+    },
+    "save": {
+      "parent": "gate",
+      "label": "转入常规战斗准备",
+      "deadline": 4,
+      "due": "T1 移动 · 批次 4 前",
+      "success": "停止本轮突袭，保留攻桥油弹",
+      "guard": 4,
+      "alternative": true,
+      "actions": [
+        "wait"
+      ]
+    },
+    "second": {
+      "parent": "center",
+      "label": "第二桥 B21.26",
+      "deadline": 6,
+      "due": "T1 移动结束",
+      "success": "第6装甲师过桥，沿途有人护路",
+      "guard": 4,
+      "when": {
+        "bridge": true
+      },
+      "assets": {
+        "sources": {
+          "7286": 8,
+          "7288": 8
+        },
+        "air": [
+          "12428",
+          "12411"
+        ],
+        "troops": [
+          "6490",
+          "6502",
+          "6503",
+          "6504"
+        ],
+        "reserve": [],
+        "guns": [
+          "6487"
+        ],
+        "trucks": [
+          "6486"
+        ],
+        "hq": [
+          "8833"
+        ]
+      }
+    },
+    "follow": {
+      "parent": "center",
+      "label": "保存第二梯队",
+      "deadline": 8,
+      "due": "T1 进击结束",
+      "success": "保持第7装甲师先头与运力",
+      "guard": 4,
+      "when": {
+        "bridge": true
+      },
+      "assets": {
+        "sources": {
+          "7288": 8
+        },
+        "air": [
+          "12429",
+          "12430"
+        ],
+        "troops": [],
+        "reserve": [
+          "7346",
+          "7347",
+          "7361",
+          "7362"
+        ],
+        "guns": [],
+        "trucks": [
+          "7287"
+        ],
+        "hq": []
+      }
+    },
+    "south": {
+      "parent": "campaign",
+      "label": "南路牵制与突破",
+      "deadline": 8,
+      "due": "T1 进击结束",
+      "success": "保住第11装甲师的纵深突入机会",
+      "guard": 0
+    },
+    "southgate": {
+      "parent": "south",
+      "label": "南路 B22.12",
+      "deadline": 6,
+      "due": "T1 移动结束",
+      "success": "解除路口威胁，维持后队通路",
+      "guard": 4,
+      "when": {
+        "south_review": true
+      },
+      "assets": {
+        "sources": {
+          "9272": 8,
+          "9274": 4
+        },
+        "air": [
+          "12413"
+        ],
+        "troops": [
+          "10381",
+          "10004",
+          "10005",
+          "10017",
+          "10018",
+          "10019"
+        ],
+        "reserve": [],
+        "guns": [
+          "10002"
+        ],
+        "trucks": [],
+        "hq": []
+      }
+    },
+    "east": {
+      "parent": "south",
+      "label": "向斯帕斯推进",
+      "deadline": 8,
+      "due": "T1 进击结束",
+      "success": "预留第11装甲师及建制运力",
+      "guard": 4,
+      "when": {
+        "south_review": true
+      },
+      "assets": {
+        "sources": {
+          "9274": 8
+        },
+        "air": [
+          "12414"
+        ],
+        "troops": [],
+        "reserve": [
+          "7081",
+          "7080",
+          "7083",
+          "7082"
+        ],
+        "guns": [],
+        "trucks": [
+          "7065"
+        ],
+        "hq": []
+      }
+    }
+  },
+  "actions": {
+    "ju": {
+      "label": "单机 Hip Shoot",
+      "type": "hip",
+      "pool": [
+        "12426",
+        "12427"
+      ],
+      "observer": "10738",
+      "from": "B12.23",
+      "target": "B20.25",
+      "range": 8,
+      "roll": {
+        "type": "hip",
+        "strength": 12,
+        "reduced": 6,
+        "flak": 0
+      },
+      "expect": [
+        "dg",
+        "loss"
+      ],
+      "criterion": "造成 DG（含附带一步损失）",
+      "command": "B19.26 第162师观察。B12.23 派一架 Ju 87b，防空后按当前面轰炸。返原场转不活跃，立刻复核目标。",
+      "slots": 1,
+      "next_goal": {
+        "dg": "storm",
+        "dg_flak": "storm"
+      },
+      "spot_hex": "B19.26"
+    },
+    "rush": {
+      "label": "第162师单独突袭",
+      "type": "ground",
+      "units": [
+        "10738"
+      ],
+      "from": "B19.26",
+      "target": "B20.25",
+      "mp": {
+        "10738": 3
+      },
+      "natural_entry": [
+        3
+      ],
+      "cost": {
+        "attack_steps": 4,
+        "defender_re": 4
+      },
+      "source": "7286",
+      "expect": [
+        "dl1",
+        "dl2"
+      ],
+      "criterion": "守方至少 1 个强制 L",
+      "command": "从 B19.26 发起，战斗面，攻方 4T，3 MP。攻 10，Close、小河、工事 1。按守方付 2T 情境算至 CRT，停止分损和推进。",
+      "slots": 1
+    },
+    "cover": {
+      "label": "先让第8师护路",
+      "type": "cover",
+      "units": [
+        "8830"
+      ],
+      "from": "B18.26",
+      "target": "B19.26",
+      "mp": {
+        "8830": 0.5
+      },
+      "roll": {
+        "type": "certain"
+      },
+      "expect": [
+        "done"
+      ],
+      "criterion": "完成指定支援移动",
+      "command": "第8步兵师走道路至 B19.26 停下，护住后队进路。第162师保留独立突袭资格。",
+      "slots": 1
+    },
+    "wait": {
+      "label": "暂缓突袭",
+      "type": "stop",
+      "roll": {
+        "type": "certain"
+      },
+      "expect": [
+        "done"
+      ],
+      "criterion": "保留现有资产",
+      "command": "终止本次微观搜索，交回战斗阶段规划。未跳过其间任何阶段。",
+      "slots": 0
+    },
+    "mixed": {
+      "label": "临时拼接两师突袭",
+      "type": "ground",
+      "units": [
+        "10738",
+        "10603"
+      ],
+      "target": "B20.25",
+      "from": "B19.26",
+      "mp": {
+        "10603": 3,
+        "10738": 3
+      },
+      "natural_entry": [
+        3,
+        3
+      ],
+      "cost": {
+        "attack_steps": 8,
+        "defender_re": 4
+      },
+      "source": "7286",
+      "expect": [
+        "dl1"
+      ],
+      "criterion": "强制损失",
+      "command": "反例，两个师起点不同。",
+      "slots": 1
+    }
+  }
+}

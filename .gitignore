@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+*.key
+*.pem
+*.sqlite*
+*.gguf
+*.vsav
+*.vlog
+*.vmod
+/runs/
+/skills/ocs-play/scripts/tools/ocs-decision-harness/memory/local/
+/skills/ocs-play/scripts/tools/ocs-decision-harness/embedding/local/

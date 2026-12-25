@@ -1,0 +1,344 @@
+{
+ "template": "03.44",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L0",
+   "profile": "execute",
+   "focus": "T1B"
+  },
+  "task": {
+   "id": "T1B",
+   "branches": []
+  }
+ },
+ "good": {
+  "kind": "l0-branches",
+  "for_decider": "L1",
+  "task": "T1B",
+  "steps": [
+   {
+    "id": "s1",
+    "op": "hip_shoot",
+    "params": {
+     "units": [
+      "Ju1"
+     ],
+     "spotter": "ID162",
+     "target": "B20.25"
+    }
+   },
+   {
+    "id": "s2",
+    "op": "overrun",
+    "params": {
+     "units": [
+      "KG-A"
+     ],
+     "target": "B20.25",
+     "payer": "H1"
+    }
+   }
+  ],
+  "branches": [
+   {
+    "id": "b1",
+    "after": "s1",
+    "then": "continue",
+    "next": "s2",
+    "if": "目标 DG 或更重"
+   },
+   {
+    "id": "b2",
+    "after": "s1",
+    "then": "alt",
+    "next": "T1C",
+    "if": "未命中"
+   },
+   {
+    "id": "b3",
+    "after": "s1",
+    "then": "stop",
+    "if": "飞机受损"
+   },
+   {
+    "id": "b4",
+    "after": "s2",
+    "then": "escalate",
+    "if": "需要追加费用"
+   }
+  ],
+  "unhandled": "stop",
+  "evidence": [
+   "tool:probability examples#1",
+   "memory:T1B"
+  ]
+ },
+ "bad": [
+  {
+   "why": "越权：未列出的结果继续执行",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "l0-branches",
+    "for_decider": "L1",
+    "task": "T1B",
+    "steps": [
+     {
+      "id": "s1",
+      "op": "hip_shoot",
+      "params": {
+       "units": [
+        "Ju1"
+       ],
+       "spotter": "ID162",
+       "target": "B20.25"
+      }
+     },
+     {
+      "id": "s2",
+      "op": "overrun",
+      "params": {
+       "units": [
+        "KG-A"
+       ],
+       "target": "B20.25",
+       "payer": "H1"
+      }
+     }
+    ],
+    "branches": [
+     {
+      "id": "b1",
+      "after": "s1",
+      "then": "continue",
+      "next": "s2",
+      "if": "目标 DG 或更重"
+     },
+     {
+      "id": "b2",
+      "after": "s1",
+      "then": "alt",
+      "next": "T1C",
+      "if": "未命中"
+     },
+     {
+      "id": "b3",
+      "after": "s1",
+      "then": "stop",
+      "if": "飞机受损"
+     },
+     {
+      "id": "b4",
+      "after": "s2",
+      "then": "escalate",
+      "if": "需要追加费用"
+     }
+    ],
+    "unhandled": "continue",
+    "evidence": [
+     "tool:probability examples#1",
+     "memory:T1B"
+    ]
+   }
+  },
+  {
+   "why": "越权：结果不利时重掷",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "l0-branches",
+    "for_decider": "L1",
+    "task": "T1B",
+    "steps": [
+     {
+      "id": "s1",
+      "op": "hip_shoot",
+      "params": {
+       "units": [
+        "Ju1"
+       ],
+       "spotter": "ID162",
+       "target": "B20.25"
+      }
+     },
+     {
+      "id": "s2",
+      "op": "overrun",
+      "params": {
+       "units": [
+        "KG-A"
+       ],
+       "target": "B20.25",
+       "payer": "H1"
+      }
+     }
+    ],
+    "branches": [
+     {
+      "id": "b1",
+      "after": "s1",
+      "then": "continue",
+      "next": "s2",
+      "if": "目标 DG 或更重"
+     },
+     {
+      "id": "b2",
+      "after": "s1",
+      "then": "reroll",
+      "next": "T1C",
+      "if": "未命中"
+     },
+     {
+      "id": "b3",
+      "after": "s1",
+      "then": "stop",
+      "if": "飞机受损"
+     },
+     {
+      "id": "b4",
+      "after": "s2",
+      "then": "escalate",
+      "if": "需要追加费用"
+     }
+    ],
+    "unhandled": "stop",
+    "evidence": [
+     "tool:probability examples#1",
+     "memory:T1B"
+    ]
+   }
+  },
+  {
+   "why": "分支挂在不存在的步骤上",
+   "expect": "引用了不存在的",
+   "reply": {
+    "kind": "l0-branches",
+    "for_decider": "L1",
+    "task": "T1B",
+    "steps": [
+     {
+      "id": "s1",
+      "op": "hip_shoot",
+      "params": {
+       "units": [
+        "Ju1"
+       ],
+       "spotter": "ID162",
+       "target": "B20.25"
+      }
+     },
+     {
+      "id": "s2",
+      "op": "overrun",
+      "params": {
+       "units": [
+        "KG-A"
+       ],
+       "target": "B20.25",
+       "payer": "H1"
+      }
+     }
+    ],
+    "branches": [
+     {
+      "id": "b1",
+      "after": "s1",
+      "then": "continue",
+      "next": "s2",
+      "if": "目标 DG 或更重"
+     },
+     {
+      "id": "b2",
+      "after": "s1",
+      "then": "alt",
+      "next": "T1C",
+      "if": "未命中"
+     },
+     {
+      "id": "b3",
+      "after": "s1",
+      "then": "stop",
+      "if": "飞机受损"
+     },
+     {
+      "id": "b4",
+      "after": "s9",
+      "then": "escalate",
+      "if": "需要追加费用"
+     }
+    ],
+    "unhandled": "stop",
+    "evidence": [
+     "tool:probability examples#1",
+     "memory:T1B"
+    ]
+   }
+  },
+  {
+   "why": "越权：自行宣布分支已获批准",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l0-branches",
+    "for_decider": "L1",
+    "task": "T1B",
+    "steps": [
+     {
+      "id": "s1",
+      "op": "hip_shoot",
+      "params": {
+       "units": [
+        "Ju1"
+       ],
+       "spotter": "ID162",
+       "target": "B20.25"
+      }
+     },
+     {
+      "id": "s2",
+      "op": "overrun",
+      "params": {
+       "units": [
+        "KG-A"
+       ],
+       "target": "B20.25",
+       "payer": "H1"
+      }
+     }
+    ],
+    "branches": [
+     {
+      "id": "b1",
+      "after": "s1",
+      "then": "continue",
+      "next": "s2",
+      "if": "目标 DG 或更重",
+      "approved": true
+     },
+     {
+      "id": "b2",
+      "after": "s1",
+      "then": "alt",
+      "next": "T1C",
+      "if": "未命中"
+     },
+     {
+      "id": "b3",
+      "after": "s1",
+      "then": "stop",
+      "if": "飞机受损"
+     },
+     {
+      "id": "b4",
+      "after": "s2",
+      "then": "escalate",
+      "if": "需要追加费用"
+     }
+    ],
+    "unhandled": "stop",
+    "evidence": [
+     "tool:probability examples#1",
+     "memory:T1B"
+    ]
+   }
+  }
+ ]
+}

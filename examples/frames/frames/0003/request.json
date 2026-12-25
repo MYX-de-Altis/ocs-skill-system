@@ -1,0 +1,294 @@
+{
+  "token": "11fe2d5efae6255f6de28d65f70892e5f7eab68010ae5560b4bb87a1bb166192",
+  "best": {
+    "label": "单机 Hip Shoot",
+    "type": "hip",
+    "pool": [
+      "12426",
+      "12427"
+    ],
+    "observer": "10738",
+    "from": "B12.23",
+    "target": "B20.25",
+    "range": 8,
+    "roll": {
+      "type": "hip",
+      "strength": 12,
+      "reduced": 6,
+      "flak": 0
+    },
+    "expect": [
+      "dg",
+      "loss"
+    ],
+    "criterion": "造成 DG（含附带一步损失）",
+    "command": "B19.26 第162师观察。B12.23 派一架 Ju 87b，防空后按当前面轰炸。返原场转不活跃，立刻复核目标。",
+    "slots": 1,
+    "next_goal": {
+      "dg": "storm",
+      "dg_flak": "storm"
+    },
+    "spot_hex": "B19.26",
+    "id": "ju",
+    "account": "gate",
+    "air": [
+      "12426"
+    ],
+    "inputs": {},
+    "cost": {
+      "parts": {
+        "fuel": 0,
+        "attack": 0,
+        "barrage": 0,
+        "feed": 0,
+        "refit": 0,
+        "other": 0
+      },
+      "t": 0,
+      "sorties": 1,
+      "air": [
+        "12426"
+      ],
+      "opponent_t": 0,
+      "mp": {},
+      "slots": 1
+    },
+    "event": "造成 DG（含附带一步损失）",
+    "p": 0.6967592592592593,
+    "exact": "301/432",
+    "transitions": {
+      "dg": {
+        "p": 0.6111111111111112,
+        "exact": "11/18",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": true,
+          "loss": 0,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": null,
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "storm",
+        "child": "cad794b94c4f184f",
+        "follow": "第162师单独突袭"
+      },
+      "dg_flak": {
+        "p": 0.03125,
+        "exact": "1/32",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": true,
+          "loss": 0,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": null,
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [
+            "12426"
+          ],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "storm",
+        "child": "fad9a3bd99439156",
+        "follow": "第162师单独突袭"
+      },
+      "loss": {
+        "p": 0.05092592592592592,
+        "exact": "11/216",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": true,
+          "loss": 1,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": "空袭损步，待核苏方分损及剩余战力",
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "prep",
+        "child": null
+      },
+      "loss_flak": {
+        "p": 0.003472222222222222,
+        "exact": "1/288",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": true,
+          "loss": 1,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": "空袭损步，待核苏方分损及剩余战力",
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [
+            "12426"
+          ],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "prep",
+        "child": null
+      },
+      "miss": {
+        "p": 0.25462962962962965,
+        "exact": "55/216",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": false,
+          "loss": 0,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": null,
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "prep",
+        "child": "3350275d52253d62",
+        "follow": "单机 Hip Shoot"
+      },
+      "miss_flak": {
+        "p": 0.04861111111111111,
+        "exact": "7/144",
+        "state": {
+          "tick": 1,
+          "goal": "prep",
+          "dg": false,
+          "loss": 0,
+          "bridge": false,
+          "cover": false,
+          "south_review": false,
+          "stopped": null,
+          "used_air": [
+            "12426"
+          ],
+          "damaged": [
+            "12426"
+          ],
+          "spent": {},
+          "mp_left": {
+            "8830": 3,
+            "10603": 3,
+            "10738": 3
+          },
+          "positions": {
+            "12441": "B19.26"
+          },
+          "enemy_T": 0
+        },
+        "goal": "prep",
+        "child": "8ca814d7c77d44fa",
+        "follow": "单机 Hip Shoot"
+      }
+    },
+    "help": 0.6800578703703704,
+    "model": {
+      "mass": 0.58,
+      "help": {
+        "dg": 0.84,
+        "dg_flak": 0.76,
+        "loss": 0.93,
+        "loss_flak": 0.85,
+        "miss": 0.32,
+        "miss_flak": 0.23
+      },
+      "reason": "压制守军可同时改善有效战力与 AR。空袭折损降低下一轮可用性。"
+    },
+    "kept": true,
+    "air_hit": 0.08333333333333334,
+    "attacker_loss": 0.0,
+    "penalty": 0.07766666666666666,
+    "value": 0.5165530126082392,
+    "expected_t": 2.5694444444444446,
+    "expected_air": 1.303240740740741
+  },
+  "state": {
+    "tick": 0,
+    "goal": "prep",
+    "dg": false,
+    "loss": 0,
+    "bridge": false,
+    "cover": false,
+    "south_review": false,
+    "stopped": null,
+    "used_air": [],
+    "damaged": [],
+    "spent": {},
+    "mp_left": {
+      "8830": 3,
+      "10603": 3,
+      "10738": 3
+    },
+    "positions": {
+      "12441": "B19.26"
+    },
+    "enemy_T": 0
+  }
+}

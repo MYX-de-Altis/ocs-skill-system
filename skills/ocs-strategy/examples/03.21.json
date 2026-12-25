@@ -1,0 +1,152 @@
+{
+ "template": "03.21",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L3",
+   "focus": "D01",
+   "changed": {
+    "losses": [
+     0,
+     1
+    ]
+   },
+   "new_evidence": [
+    "T1.020"
+   ]
+  },
+  "scope": {
+   "review": [
+    {
+     "id": "D01",
+     "reasons": [
+      {
+       "part": "own"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "good": {
+  "kind": "l3-impact",
+  "direction": "D01",
+  "events": [
+   "T1.020",
+   "T1.031"
+  ],
+  "effects": [
+   {
+    "on": "milestone:M1",
+    "change": "突击群损失一步，桥头仍在敌手",
+    "evidence": "T1.020"
+   },
+   {
+    "on": "floor.re",
+    "change": "现有 9.5 RE，低于最低保留量 10",
+    "evidence": "tool:org scope"
+   }
+  ],
+  "verdict": "revise",
+  "changed_choice": "把 M1 的期限从 T1/8 推到 T2/8，改由增援到达后再攻",
+  "evidence": [
+   "T1.020",
+   "T1.031",
+   "tool:org scope"
+  ]
+ },
+ "bad": [
+  {
+   "why": "无依据重复推理：要求修订却说不出改变哪项选择",
+   "expect": "时须给出 changed_choice",
+   "reply": {
+    "kind": "l3-impact",
+    "direction": "D01",
+    "events": [
+     "T1.020",
+     "T1.031"
+    ],
+    "effects": [
+     {
+      "on": "milestone:M1",
+      "change": "突击群损失一步，桥头仍在敌手",
+      "evidence": "T1.020"
+     },
+     {
+      "on": "floor.re",
+      "change": "现有 9.5 RE，低于最低保留量 10",
+      "evidence": "tool:org scope"
+     }
+    ],
+    "verdict": "revise",
+    "evidence": [
+     "T1.020",
+     "T1.031",
+     "tool:org scope"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：自己估了一个成功概率",
+   "expect": "引用工具输出",
+   "reply": {
+    "kind": "l3-impact",
+    "direction": "D01",
+    "events": [
+     "T1.020",
+     "T1.031"
+    ],
+    "effects": [
+     {
+      "on": "milestone:M1",
+      "change": "突击群损失一步，桥头仍在敌手",
+      "evidence": "T1.020"
+     },
+     {
+      "on": "floor.re",
+      "change": "现有 9.5 RE，低于最低保留量 10",
+      "evidence": "tool:org scope"
+     }
+    ],
+    "verdict": "revise",
+    "changed_choice": "把 M1 的期限从 T1/8 推到 T2/8，改由增援到达后再攻",
+    "evidence": [
+     "T1.020",
+     "T1.031",
+     "tool:org scope"
+    ],
+    "p_success": 0.4
+   }
+  },
+  {
+   "why": "证据不足：影响没有对应事件",
+   "expect": "缺少 evidence",
+   "reply": {
+    "kind": "l3-impact",
+    "direction": "D01",
+    "events": [
+     "T1.020",
+     "T1.031"
+    ],
+    "effects": [
+     {
+      "on": "milestone:M1",
+      "change": "突击群损失一步，桥头仍在敌手"
+     },
+     {
+      "on": "floor.re",
+      "change": "现有 9.5 RE，低于最低保留量 10",
+      "evidence": "tool:org scope"
+     }
+    ],
+    "verdict": "revise",
+    "changed_choice": "把 M1 的期限从 T1/8 推到 T2/8，改由增援到达后再攻",
+    "evidence": [
+     "T1.020",
+     "T1.031",
+     "tool:org scope"
+    ]
+   }
+  }
+ ]
+}

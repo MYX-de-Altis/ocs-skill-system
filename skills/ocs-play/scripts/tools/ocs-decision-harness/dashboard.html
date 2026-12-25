@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OCS · 战略与战术推演</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#192f37;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:1px solid #cad2ce;border-radius:6px;padding:7px 13px}button:hover,select:hover{border-color:#278071}
+:focus-visible{outline:3px solid #df8f44;outline-offset:3px}header{background:#142f39;color:#fcfaf3;border-top:5px solid #dd9356}main,.wrap{max-width:1340px;margin:auto;padding:26px 4%}
+header .wrap{padding-bottom:21px}header .eyebrow{color:#f4c497}.eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#347568}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);letter-spacing:.02em;margin:4px 0}header p{font-size:14px;color:#c0d3d7}
+.flex,.tabs,.heading,.stats,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.flex,.heading{justify-content:space-between}
+.tabs{gap:9px;margin-top:23px}.tabs button{color:#cae0e2;border-color:#53707a;text-align:left;font-size:14px}.tabs .on{background:#e7f0eb;color:#184e46;border-color:#e7f0eb;font-weight:bold}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border:1px solid #bbc8c6;border-radius:5px;white-space:nowrap}
+header .badge{color:#f1ca9c;border-color:#83694e}.stats{gap:0;background:#fffefa;border:1px solid #d9ded9;border-radius:9px;overflow:hidden}
+.stats>div{flex:1;min-width:145px;padding:13px 20px;border-left:1px solid #e1e4de}.stats>div:first-child{border:0}
+strong{font-weight:700}.stats b{display:block;font-size:24px;font-weight:650;letter-spacing:-.02em}.stats small,small,.muted{font-size:13px;color:#596e71}
+.cols{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(310px,1fr);gap:18px;align-items:start}
+.heading{margin:29px 0 12px}h2{font-size:21px;line-height:1.35}.num{color:#aa572b;margin-right:10px;font:600 15px ui-monospace,monospace}
+h3{font-size:18px;line-height:1.5;margin-bottom:7px}section,aside,details{border:1px solid #d9ded9;border-radius:9px;background:#fffefa;min-width:0}
+aside,details{padding:17px 19px}aside p+p{margin-top:9px}details{margin-top:12px}summary{cursor:pointer;font-size:14px;font-weight:600}
+details p,details .chips{margin-top:9px}.tree{padding:14px 16px;background:radial-gradient(#dbe2dd 0.85px,transparent 0.85px) 0 0/15px 15px,#fdfdf9}
+.branch{border-left:1px solid #9baeba;margin-left:16px;padding-left:24px}.node{position:relative;display:grid;align-items:center;gap:10px;grid-template-columns:minmax(145px,1.35fr) 63px minmax(162px,1fr) minmax(100px,1fr);background:#fffefa;margin:5px 0;padding:8px 11px;font-size:13px;width:100%;text-align:left}
+.branch>.node:before{position:absolute;content:'';width:24px;left:-25px;height:1px;top:50%;background:#9baeba}
+.node em{font:600 15px ui-monospace,monospace;color:#196957}.node small{font-size:12px}.node strong{font-size:14px}.node.active{background:#e6f2eb;border-color:#75a796}.node.selected{box-shadow:0 0 0 2px #235e57}.node.parked{color:#516366}.node.prior{background:#fdf0df}
+.info{border-top:3px solid #206f62}.note{margin-top:12px;padding:12px 15px;background:#e7f1eb;border-left:3px solid #247963;border-radius:3px;font-size:14px}
+.warn{background:#fbefdf;border-left-color:#b67638}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips span{border-radius:4px;background:#edf0eb;font-size:12px;padding:4px 7px;overflow-wrap:anywhere}
+.value{font-size:30px;font-weight:bold;color:#176454}.split{border-top:1px solid #dfe3df;margin-top:13px;padding-top:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th{background:#e9eeeb;color:#425b60;font-size:12px;white-space:nowrap}
+th,td{padding:11px 12px;border-bottom:1px solid #e7eae5}td:first-child{min-width:150px}td small{display:block}
+.action{cursor:pointer}.action.sel{background:#e3efe8}.action:hover{background:#f3ecdf}.action button{padding:0;border:0;text-align:left;font-size:14px;font-weight:650}
+.highlight{color:#176454;font-weight:bold}.micro{font-size:12px;color:#637476}.bar{height:5px;border-radius:2px;background:#719c93;min-width:1px}
+.gates{margin:8px 0;color:#536569;font-size:13px}code{color:#346364;overflow-wrap:anywhere}
+.result{padding:11px 0;border-top:1px solid #dee4df}.result b{font-size:14px}.result .bar{margin:6px 0}
+.result.observed{border-left:3px solid #bc6f30;padding-left:10px;background:#fff7eb}
+.trail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:11px}.trail button{text-align:left;background:#fffefa;padding:14px;white-space:normal}.trail button.on{border-color:#367369;background:#eff6f0}.trail b,.trail small{display:block;margin-top:6px}
+footer{font-size:12px;color:#607275;margin:22px 0 32px;overflow-wrap:anywhere}.nowrap{white-space:nowrap}
+@media(max-width:1020px){.cols{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:minmax(105px,1fr) 57px minmax(141px,1fr) minmax(84px,.9fr)}}
+@media(max-width:680px){main,.wrap{padding:16px 4%}.node{grid-template-columns:1fr 65px;gap:3px;padding:8px}.node small{font-size:11px}.node small:last-child{grid-column:1/3}.node .assets{grid-column:1/3}.branch{padding-left:10px;margin-left:4px}.branch>.node:before{width:10px;left:-11px}.tree{padding:9px}.stats>div{flex:1 0 47%;padding:9px 11px}.stats b{font-size:19px}select{max-width:100%;font-size:13px}.tabs button{font-size:12px;padding:6px 8px}td,th{padding:9px}aside{padding:14px}}
+.cols>*{min-width:0}.scroll{max-width:100%}select{max-width:100%} .gates{overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="wrap">
+<div class="flex"><div class="eyebrow">OCS　/　DECISION LAB</div><span class="badge">离线模拟　·　不写入对局</span></div>
+<h1 id="title"></h1><p id="scope"></p><div id="tabs" class="tabs"></div>
+</div></header>
+<main id="app"></main>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>x==null?'—':Number(x.toFixed(3)).toString(), pct=x=>x==null?'—':(x*100).toFixed(1)+'%', rate=x=>(x*100).toFixed(2)+'%';
+const names={dg:'DG，无损步',miss:'未命中',loss:'DG 且损一步',dl1:'守方 1 项强制损失',dl2:'守方至少 2 项强制损失',al:'攻方强制损失',other:'其他战果',done:'完成指定动作',ok:'通过',fail:'未通过'};
+const label=k=>esc(names[k.split('_')[0]]||k)+(k.endsWith('_flak')?' · 飞机受损':'');
+let frame=0,goal='',node=0,act=0,ctx,states,tree;
+$('title').textContent=D.title+' · 决策树';$('scope').textContent=D.scope;
+if(D.mode!=='hold')$('scope').textContent+='　当前等待'+({strategy:'战略复评',tactics:'战术分支评分',observe:'观测结果'})[D.mode]+'，下方展示已完成的评估。';
+const title=(i,n)=>'<div class="heading"><h2><span class="num">'+i+'</span>'+n+'</h2></div>';
+const stat=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+const badge=x=>'<span class="badge">'+esc(x)+'</span>';
+function switchFrame(i){
+ frame=i;ctx=D.history[frame];tree=ctx.start.goals;states=ctx.levels.flatMap(l=>l.nodes.map(n=>({...n,depth:l.depth})));
+ goal=ctx.decision.choose||ctx.start.state.goal;node=0;act=0;
+ $('tabs').innerHTML=D.history.map((c,k)=>'<button class="'+(i===k?'on':'')+'" onclick="switchFrame('+k+')">0'+(k+1)+'　'+esc(c.decision.choose?c.start.goals[c.decision.choose].label:'评估与交接')+'</button>').join('');
+ const root=Object.keys(tree).find(x=>tree[x].parent===null),a=tree[root].assets;
+ const prior=D.history[i-1],prev=prior?.decision.scores[root].p,now=ctx.decision.scores[root].p;
+ let html='<div class="stats">'+stat('总体目标可行性 · 模型',pct(now)+(prev==null?'':' <small>'+(now>=prev?'+':'')+num((now-prev)*100)+' 个百分点</small>'))+
+ stat('各线合计 · 可用补给',a.t+' T')+stat('可用飞机',a.counts.air+' 架')+stat('机动 / 后备算子',a.counts.troops+' / '+a.counts.reserve)+stat('本地调度批次',ctx.start.state.tick)+'</div>'+
+ '<div class="note '+(ctx.best?'':'warn')+'"><b>'+esc(ctx.decision.choose?'模型选择　'+tree[ctx.decision.choose].label:'停止自动推进')+'</b>　'+esc(ctx.decision.reason)+'</div>'+
+ '<div class="heading"><h2><span class="num">01</span>战略树</h2><small>点选节点查看实体和时限　·　同池备选项不相加</small></div>'+
+ '<div class="cols"><section id="tree" class="tree"></section><aside id="info" class="info"></aside></div>';
+ if(states.length)html+='<div class="heading"><h2><span class="num">02</span>战术比较</h2><select id="sel" onchange="selectState(+this.value)">'+states.map((n,k)=>'<option value="'+k+'">深度 '+n.depth+' ｜ '+esc(tree[n.goal].label)+' · '+esc(n.state.dg?'已 DG':'未 DG')+' · '+(n.state.damaged.length?'受损 '+n.state.damaged.length:'无空损')+' · '+n.id.slice(0,5)+'</option>').join('')+'</select></div><div id="choices"></div>';
+ else html+='<div class="note warn">'+esc(ctx.start.state.stopped||'未获有效动作')+'。没有执行推进或新增付款。</div>';
+ html+=title('03','状态转移记录')+'<div class="trail">'+D.history.map((q,k)=>'<button onclick="switchFrame('+k+')" class="'+(frame===k?'on':'')+'"><small>批次 '+q.start.state.tick+'　'+(q.start.state.dg?'DG':'未 DG')+'</small><b>'+esc(q.best?.label||'待裁定')+'</b>'+(q.observation?'→ '+label(q.observation.event.outcome)+'<small>'+q.best.cost.t+'T · '+q.best.cost.sorties+' 架次 · '+q.best.cost.slots+' 批次</small>':'<small>'+esc(q.start.state.stopped||'等待输入')+'</small>')+'</button>').join('')+'</div>';
+ html+='<details><summary>计算口径、假设与复现指纹</summary><p>战略分和各结果的帮助概率由模型判断。达标率由本地骰表或明确的确定性条件给出。候选权重只用于筛选行动。综合分扣除消耗与风险，可能为负，不能解释成胜率。</p><p>保留所有随机结果。攻方支出和假设守方支出分开，机动算子不含单列的后备、炮兵、车辆和 HQ。所有统计仅覆盖局部资源池。</p>'+ctx.start.assumptions.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p>配置 <code>'+esc(JSON.stringify(ctx.start.config))+'</code></p><p>VSAV <code>'+ctx.start.setup_sha+'</code></p></details><footer>离线演示　·　'+D.steps+' 个输入事件　·　'+D.chain+'</footer>';
+ $('app').innerHTML=html;showGoal(goal);if(states.length)selectState(0);
+}
+function showGoal(id){
+ goal=id;
+ const ids=Object.keys(tree);
+ const render=parent=>ids.filter(k=>tree[k].parent===parent).map(k=>{
+ const n=tree[k],a=n.assets,c=a.counts,q=ctx.decision.scores[k];
+ return '<button class="node '+(k===goal?'selected ':'')+(k===ctx.decision.choose?'active':n.blocked.length?'parked':'')+'" onclick="showGoal(Object.keys(tree)['+ids.indexOf(k)+'])"><strong>'+esc(n.label)+'</strong><em>'+pct(q.p)+'</em><small class="assets">'+a.t+'T · 空 '+c.air+' · 兵 '+c.troops+' · 备 '+c.reserve+'</small><small>'+esc(n.due)+'</small></button>'+(ids.some(j=>tree[j].parent===k)?'<div class="branch">'+render(k)+'</div>':'');
+ }).join('');
+ $('tree').innerHTML=render(null);
+ const n=tree[id],r=ctx.decision.scores[id],a=n.assets,c=a.counts;
+ $('info').innerHTML='<div class="eyebrow">NODE　/　'+esc(id)+'</div><h3>'+esc(n.label)+'</h3><div class="flex"><span class="value">'+pct(r.p)+'</span>'+badge(n.remaining>=0?'剩余 '+n.remaining+' 批次':'已逾期')+'</div><p>'+esc(r.why)+'</p><p class="split"><b>达标条件</b>　'+esc(n.success)+'</p><p><b>期限</b>　'+esc(n.due)+'</p><p><b>门控</b>　'+esc(n.blocked.join('、')|| (ctx.shortlist.includes(id)?'进入短名单':'未入短名单'))+'</p><div class="note">'+a.t+'T，保留 '+n.guard+'T　·　炮兵 '+c.guns+'　车 '+c.trucks+'　HQ '+c.hq+'<br><small>账户 '+esc(a.pools.join(' / '))+'</small></div><details><summary>分配明细与算子 ID</summary>'+['sources','air','troops','reserve','guns','trucks','hq'].map((k,i)=>'<p>'+['来源','可用空军','机动部队','后备','炮兵','车辆','司令部'][i]+'</p><div class="chips">'+(k==='sources'?Object.keys(a.sources):a[k]).map(j=>'<span>'+esc(ctx.start.roster[j].name)+' · '+esc(j)+' · '+esc(ctx.start.state.positions[j]||ctx.start.roster[j].start)+(k==='sources'?' · '+a.sources[j]+'T':'')+'</span>').join('')+'</div>').join('')+'</details>';
+}
+function selectState(i){node=i;act=Math.max(0,states[i].actions.findIndex(a=>a.id===states[i].best?.id));$('sel').value=i;showAct(act)}
+function showAct(i){
+ act=i;const n=states[node],a=n.actions[i],cfg=ctx.start.config;
+ const rows=n.actions.map((x,j)=>'<tr class="action '+(j===i?'sel':'')+'" onclick="showAct('+j+')"><td><button>'+esc(x.label)+'</button><small>'+esc(x.id===n.best?.id?'入选':x.reason||'保留')+'</small></td><td>'+pct(x.model.mass)+'</td><td>'+pct(x.help)+'</td><td>'+rate(x.p)+'</td><td>'+x.cost.t+' / '+x.cost.sorties+'</td><td class="highlight">'+num(x.value)+'</td></tr>').join('');
+ const block=Object.values(n.blocked).map(b=>'<p><b>'+esc(b.label)+'</b>　'+esc(b.why.join('、'))+'</p>').join('');
+ let html='<div class="gates">'+esc(cfg.mode)+' · K = '+cfg.width+'　深度 '+n.depth+' / '+cfg.depth+'　保留权重 '+pct(n.retained_mass)+'　状态 '+n.id+'　当前池 '+n.assets.t+'T / '+n.assets.counts.air+' 架</div>';
+ html+='<div class="cols"><div><section class="scroll"><table><tr><th>行动</th><th>候选权重</th><th>帮助估计</th><th>战术达标</th><th>T / 架次</th><th>综合分</th></tr>'+rows+'</table></section>';
+ if(a){
+ let job=(a.air||[]).concat(a.units||[]).map(j=>esc(n.state.positions[j]||ctx.start.roster[j].start)+' · '+esc(ctx.start.roster[j].name)+' #'+esc(j)).join('，');
+ html+='<aside style="margin-top:12px"><div class="flex"><h3>'+esc(a.label)+'</h3>'+badge(a.id===n.best?.id?'当前优选':'备选')+'</div><p>'+esc(a.model.reason)+'</p><div class="note">'+job+'<br>'+esc(a.command)+'</div><p><b>本步</b>　'+a.cost.t+'T，'+a.cost.sorties+' 架次，'+a.cost.slots+' 批次。对方情境费用 '+a.cost.opponent_t+'T。</p><p><b>风险</b>　飞机损步 '+pct(a.air_hit)+'，攻方期望强制损失 '+num(a.attacker_loss)+' 步，扣分 '+num(a.penalty)+'。</p>'+(a.kept?'<p><b>搜索期内平均消耗</b>　'+num(a.expected_t)+' T，'+num(a.expected_air)+' 架次。只提交第一步。</p>':'')+(node===0&&a.id===ctx.best?.id&&ctx.observation?'<div class="note warn">'+esc(ctx.observation.event.evidence)+'</div>':'')+'</aside>';
+ }
+ html+=(block?'<details open><summary>硬门控拦截</summary>'+block+'</details>':'')+'</div>';
+ if(a)html+='<aside class="info"><h3>下一状态分布</h3><small>'+esc(a.criterion)+'　'+esc(a.exact)+'</small>'+Object.entries(a.transitions).map(([k,t])=>{
+ const dest=states.findIndex(y=>y.id===t.child);
+ const picked=node===0&&ctx.observation?.event.outcome===k&&ctx.best?.id===a.id;
+ return '<div class="result '+(picked?'observed':'')+'"><div class="flex"><b>'+label(k)+'</b><b>'+rate(t.p)+'</b></div><div class="bar" style="width:'+pct(t.p)+'"></div><small>条件帮助 '+pct(a.model.help[k])+' · '+esc(t.exact)+'</small><br>'+(dest>=0?'<button onclick="selectState('+dest+')">查看后手　'+esc(t.follow||'未选')+' ›</button>':'<small>'+esc(t.state.stopped|| (a.kept?'达到前瞻边界':'未展开'))+'</small>')+'</div>'}).join('')+'</aside>';
+ html+='</div>';
+ if(node===0&&D.audit?.[frame]?.length){
+ const rules=D.audit[frame];
+ const lines=rules.map(r=>{
+ const unknown=Object.values(r.missing).map(b=>esc(n.actions.find(x=>x.id===b.via)?.label||b.via)+' → '+label(b.outcome)).join('，');
+ const second=r.ranking?.[1];
+ return '<tr><td>'+esc(r.label)+'</td><td>'+r.depth+'</td><td>'+r.kept.length+' · '+pct(r.mass)+'</td><td>'+(unknown?'待补评 <small>'+unknown+'</small>':esc(r.best?.label||'无候选')+(second?'<small>次选 '+esc(second.label)+' · '+num(second.value)+'</small>':''))+'</td><td>'+num(r.best?.value)+'</td></tr>';
+ }).join('');
+ html+='<details open><summary>搜索深度与宽度对结果的影响</summary><p class="muted">固定本轮模型评分，改变筛选方式。遇到缺少评分的后手，暂不判定最优。不同深度的综合分只用于各自排序。</p><div class="scroll"><table><tr><th>门控方式</th><th>深度</th><th>首层保留数 · 权重</th><th>优选或待补评</th><th>综合分</th></tr>'+lines+'</table></div></details>';
+ }
+ $('choices').innerHTML=html;
+}
+if(D.history.length)switchFrame(0);else $('app').textContent='等待第一轮战略评估与战术评分。';
+</script></body></html>

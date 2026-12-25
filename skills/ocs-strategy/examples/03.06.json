@@ -1,0 +1,264 @@
+{
+ "template": "03.06",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L4"
+  },
+  "goals": [
+   "G01",
+   "G02",
+   "G03"
+  ],
+  "feasibility": [
+   "feasibility#A",
+   "feasibility#B"
+  ]
+ },
+ "good": {
+  "kind": "l4-portfolios",
+  "for_decider": "player",
+  "portfolios": [
+   {
+    "id": "A",
+    "goals": [
+     "G01",
+     "G02"
+    ],
+    "deferred": [],
+    "main_effort": "G01",
+    "risks": [
+     "南线只能牵制"
+    ],
+    "review_when": [
+     "中路兵力比低于 1.5"
+    ]
+   },
+   {
+    "id": "B",
+    "goals": [
+     "G01"
+    ],
+    "deferred": [
+     "G02"
+    ],
+    "main_effort": "G01",
+    "risks": [
+     "放弃南线窗口"
+    ],
+    "review_when": [
+     "T4 前南线出现缺口"
+    ]
+   }
+  ],
+  "compare": [
+   {
+    "criterion": "所需地面规模",
+    "by": {
+     "A": "见 feasibility#A",
+     "B": "见 feasibility#B"
+    }
+   },
+   {
+    "criterion": "期限余量",
+    "by": {
+     "A": "G02 余量为零",
+     "B": "两回合"
+    }
+   }
+  ],
+  "recommend": "B",
+  "evidence": [
+   "feasibility#A",
+   "feasibility#B"
+  ]
+ },
+ "bad": [
+  {
+   "why": "没有实质差异：两个组合只是换了说法",
+   "expect": "没有实质差异",
+   "reply": {
+    "kind": "l4-portfolios",
+    "for_decider": "player",
+    "portfolios": [
+     {
+      "id": "A",
+      "goals": [
+       "G01",
+       "G02"
+      ],
+      "deferred": [],
+      "main_effort": "G01",
+      "risks": [
+       "南线只能牵制"
+      ],
+      "review_when": [
+       "中路兵力比低于 1.5"
+      ]
+     },
+     {
+      "id": "B",
+      "goals": [
+       "G01",
+       "G02"
+      ],
+      "deferred": [],
+      "main_effort": "G01",
+      "risks": [
+       "放弃南线窗口"
+      ],
+      "review_when": [
+       "T4 前南线出现缺口"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "criterion": "所需地面规模",
+      "by": {
+       "A": "见 feasibility#A",
+       "B": "见 feasibility#B"
+      }
+     },
+     {
+      "criterion": "期限余量",
+      "by": {
+       "A": "G02 余量为零",
+       "B": "两回合"
+      }
+     }
+    ],
+    "recommend": "B",
+    "evidence": [
+     "feasibility#A",
+     "feasibility#B"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：推荐了没有列出的组合",
+   "expect": "引用了不存在的",
+   "reply": {
+    "kind": "l4-portfolios",
+    "for_decider": "player",
+    "portfolios": [
+     {
+      "id": "A",
+      "goals": [
+       "G01",
+       "G02"
+      ],
+      "deferred": [],
+      "main_effort": "G01",
+      "risks": [
+       "南线只能牵制"
+      ],
+      "review_when": [
+       "中路兵力比低于 1.5"
+      ]
+     },
+     {
+      "id": "B",
+      "goals": [
+       "G01"
+      ],
+      "deferred": [
+       "G02"
+      ],
+      "main_effort": "G01",
+      "risks": [
+       "放弃南线窗口"
+      ],
+      "review_when": [
+       "T4 前南线出现缺口"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "criterion": "所需地面规模",
+      "by": {
+       "A": "见 feasibility#A",
+       "B": "见 feasibility#B"
+      }
+     },
+     {
+      "criterion": "期限余量",
+      "by": {
+       "A": "G02 余量为零",
+       "B": "两回合"
+      }
+     }
+    ],
+    "recommend": "C",
+    "evidence": [
+     "feasibility#A",
+     "feasibility#B"
+    ]
+   }
+  },
+  {
+   "why": "越权：把推荐写成已批准",
+   "expect": "模型不得自行宣布",
+   "reply": {
+    "kind": "l4-portfolios",
+    "for_decider": "player",
+    "portfolios": [
+     {
+      "id": "A",
+      "goals": [
+       "G01",
+       "G02"
+      ],
+      "deferred": [],
+      "main_effort": "G01",
+      "risks": [
+       "南线只能牵制"
+      ],
+      "review_when": [
+       "中路兵力比低于 1.5"
+      ]
+     },
+     {
+      "id": "B",
+      "goals": [
+       "G01"
+      ],
+      "deferred": [
+       "G02"
+      ],
+      "main_effort": "G01",
+      "risks": [
+       "放弃南线窗口"
+      ],
+      "review_when": [
+       "T4 前南线出现缺口"
+      ]
+     }
+    ],
+    "compare": [
+     {
+      "criterion": "所需地面规模",
+      "by": {
+       "A": "见 feasibility#A",
+       "B": "见 feasibility#B"
+      }
+     },
+     {
+      "criterion": "期限余量",
+      "by": {
+       "A": "G02 余量为零",
+       "B": "两回合"
+      }
+     }
+    ],
+    "recommend": "B",
+    "evidence": [
+     "feasibility#A",
+     "feasibility#B"
+    ],
+    "approved": true
+   }
+  }
+ ]
+}

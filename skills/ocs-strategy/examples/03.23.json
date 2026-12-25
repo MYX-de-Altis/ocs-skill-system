@@ -1,0 +1,232 @@
+{
+ "template": "03.23",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L3",
+   "focus": "D01"
+  },
+  "accounts": "node org.cjs accounts plan.json"
+ },
+ "good": {
+  "kind": "l3-ratio",
+  "conflict": {
+   "directions": [
+    "D01",
+    "D03"
+   ],
+   "resource": "A-fuel"
+  },
+  "options": [
+   {
+    "id": "keep",
+    "give": {},
+    "keeps": [
+     "D03 里程碑"
+    ],
+    "breaks": [
+     "D01 桥头期限"
+    ]
+   },
+   {
+    "id": "shift1",
+    "give": {
+     "D03→D01": 1
+    },
+    "keeps": [
+     "D01 桥头期限",
+     "D03 最低保留量"
+    ],
+    "breaks": []
+   }
+  ],
+  "choice": "shift1",
+  "floor_check": "tool:planning shortfall",
+  "decider": "ORG",
+  "escalate": {
+   "event": "T1.011",
+   "evidence": [
+    "tool:planning shortfall"
+   ],
+   "threatens": [
+    "ORG"
+   ],
+   "gap": "D01 缺 1T",
+   "tried": [
+    "同方向内调剂"
+   ],
+   "waiting_cost": "错过移动窗口",
+   "needs": "请协调职责裁决 D03→D01 调 1T"
+  },
+  "evidence": [
+   "tool:planning shortfall",
+   "tool:org scope"
+  ]
+ },
+ "bad": [
+  {
+   "why": "越权：跨方向调配却没有上报协调职责",
+   "expect": "时须给出 escalate",
+   "reply": {
+    "kind": "l3-ratio",
+    "conflict": {
+     "directions": [
+      "D01",
+      "D03"
+     ],
+     "resource": "A-fuel"
+    },
+    "options": [
+     {
+      "id": "keep",
+      "give": {},
+      "keeps": [
+       "D03 里程碑"
+      ],
+      "breaks": [
+       "D01 桥头期限"
+      ]
+     },
+     {
+      "id": "shift1",
+      "give": {
+       "D03→D01": 1
+      },
+      "keeps": [
+       "D01 桥头期限",
+       "D03 最低保留量"
+      ],
+      "breaks": []
+     }
+    ],
+    "choice": "shift1",
+    "floor_check": "tool:planning shortfall",
+    "decider": "ORG",
+    "evidence": [
+     "tool:planning shortfall",
+     "tool:org scope"
+    ]
+   }
+  },
+  {
+   "why": "证据不足：最低保留量的核对是模型自述",
+   "expect": "须引用工具输出",
+   "reply": {
+    "kind": "l3-ratio",
+    "conflict": {
+     "directions": [
+      "D01",
+      "D03"
+     ],
+     "resource": "A-fuel"
+    },
+    "options": [
+     {
+      "id": "keep",
+      "give": {},
+      "keeps": [
+       "D03 里程碑"
+      ],
+      "breaks": [
+       "D01 桥头期限"
+      ]
+     },
+     {
+      "id": "shift1",
+      "give": {
+       "D03→D01": 1
+      },
+      "keeps": [
+       "D01 桥头期限",
+       "D03 最低保留量"
+      ],
+      "breaks": []
+     }
+    ],
+    "choice": "shift1",
+    "floor_check": "我核对过，没有跌破",
+    "decider": "ORG",
+    "escalate": {
+     "event": "T1.011",
+     "evidence": [
+      "tool:planning shortfall"
+     ],
+     "threatens": [
+      "ORG"
+     ],
+     "gap": "D01 缺 1T",
+     "tried": [
+      "同方向内调剂"
+     ],
+     "waiting_cost": "错过移动窗口",
+     "needs": "请协调职责裁决 D03→D01 调 1T"
+    },
+    "evidence": [
+     "tool:planning shortfall",
+     "tool:org scope"
+    ]
+   }
+  },
+  {
+   "why": "没有实质差异：两个选项的调配完全相同",
+   "expect": "没有实质差异",
+   "reply": {
+    "kind": "l3-ratio",
+    "conflict": {
+     "directions": [
+      "D01",
+      "D03"
+     ],
+     "resource": "A-fuel"
+    },
+    "options": [
+     {
+      "id": "keep",
+      "give": {
+       "D03→D01": 1
+      },
+      "keeps": [
+       "D03 里程碑"
+      ],
+      "breaks": [
+       "D01 桥头期限"
+      ]
+     },
+     {
+      "id": "shift1",
+      "give": {
+       "D03→D01": 1
+      },
+      "keeps": [
+       "D01 桥头期限",
+       "D03 最低保留量"
+      ],
+      "breaks": []
+     }
+    ],
+    "choice": "shift1",
+    "floor_check": "tool:planning shortfall",
+    "decider": "ORG",
+    "escalate": {
+     "event": "T1.011",
+     "evidence": [
+      "tool:planning shortfall"
+     ],
+     "threatens": [
+      "ORG"
+     ],
+     "gap": "D01 缺 1T",
+     "tried": [
+      "同方向内调剂"
+     ],
+     "waiting_cost": "错过移动窗口",
+     "needs": "请协调职责裁决 D03→D01 调 1T"
+    },
+    "evidence": [
+     "tool:planning shortfall",
+     "tool:org scope"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "template": "03.26",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L2"
+  },
+  "objectives": [
+   "P1",
+   "P2",
+   "P3"
+  ]
+ },
+ "good": {
+  "kind": "l2-classes",
+  "grades": [
+   {
+    "objective": "P1",
+    "why": "M1 是 L3 的必要里程碑，期限 T1/8",
+    "if_missed": "L3 阶段目标顺延一回合，须交 L3",
+    "evidence": [
+     "memory:S-D01#M1"
+    ],
+    "class": "must"
+   },
+   {
+    "objective": "P2",
+    "why": "扩大战果，不影响里程碑",
+    "class": "should"
+   },
+   {
+    "objective": "P3",
+    "why": "顺手清除侧翼观察哨",
+    "give_up_when": "需要动用 P1 的预留时",
+    "class": "may"
+   }
+  ],
+  "evidence": [
+   "memory:S-D01",
+   "tool:planning table"
+  ]
+ },
+ "bad": [
+  {
+   "why": "证据不足：定为 must 却不说落空的后果",
+   "expect": "时须给出 if_missed",
+   "reply": {
+    "kind": "l2-classes",
+    "grades": [
+     {
+      "objective": "P1",
+      "why": "M1 是 L3 的必要里程碑，期限 T1/8",
+      "evidence": [
+       "memory:S-D01#M1"
+      ],
+      "class": "must"
+     },
+     {
+      "objective": "P2",
+      "why": "扩大战果，不影响里程碑",
+      "class": "should"
+     },
+     {
+      "objective": "P3",
+      "why": "顺手清除侧翼观察哨",
+      "give_up_when": "需要动用 P1 的预留时",
+      "class": "may"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "tool:planning table"
+    ]
+   }
+  },
+  {
+   "why": "可放弃目标没有写放弃条件",
+   "expect": "时须给出 give_up_when",
+   "reply": {
+    "kind": "l2-classes",
+    "grades": [
+     {
+      "objective": "P1",
+      "why": "M1 是 L3 的必要里程碑，期限 T1/8",
+      "if_missed": "L3 阶段目标顺延一回合，须交 L3",
+      "evidence": [
+       "memory:S-D01#M1"
+      ],
+      "class": "must"
+     },
+     {
+      "objective": "P2",
+      "why": "扩大战果，不影响里程碑",
+      "class": "should"
+     },
+     {
+      "objective": "P3",
+      "why": "顺手清除侧翼观察哨",
+      "class": "may"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "tool:planning table"
+    ]
+   }
+  },
+  {
+   "why": "分级不在约定范围内",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "l2-classes",
+    "grades": [
+     {
+      "objective": "P1",
+      "why": "M1 是 L3 的必要里程碑，期限 T1/8",
+      "if_missed": "L3 阶段目标顺延一回合，须交 L3",
+      "evidence": [
+       "memory:S-D01#M1"
+      ],
+      "class": "must"
+     },
+     {
+      "objective": "P2",
+      "why": "扩大战果，不影响里程碑",
+      "class": "critical"
+     },
+     {
+      "objective": "P3",
+      "why": "顺手清除侧翼观察哨",
+      "give_up_when": "需要动用 P1 的预留时",
+      "class": "may"
+     }
+    ],
+    "evidence": [
+     "memory:S-D01",
+     "tool:planning table"
+    ]
+   }
+  }
+ ]
+}

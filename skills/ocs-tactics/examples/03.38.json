@@ -1,0 +1,161 @@
+{
+ "template": "03.38",
+ "note": "演示数据，局面是虚构的。good 能通过 planning/cli.py template，bad 各自被指出 expect 所含的缺陷。",
+ "input": {
+  "order": {
+   "level": "L1",
+   "focus": "T1B"
+  },
+  "task": {
+   "id": "T1B",
+   "stop_when": [
+    "不得动用 H2"
+   ]
+  }
+ },
+ "good": {
+  "kind": "l1-exit",
+  "task": "T1B",
+  "degrade": [
+   {
+    "when": "突袭失败但守军已 DG",
+    "to": "T1C",
+    "keeps": [
+     "P1 的通路目标"
+    ]
+   }
+  ],
+  "exit": [
+   {
+    "when": "KG-A 损失达到 2 步",
+    "action": "stop"
+   },
+   {
+    "when": "需要动用 H2",
+    "action": "escalate"
+   },
+   {
+    "when": "守方未作防御补给选择",
+    "action": "wait"
+   }
+  ],
+  "release": [
+   "H1 未付余额在 T1B 结束时释放"
+  ],
+  "evidence": [
+   "memory:T1B.stop_when",
+   "tool:planning deps"
+  ]
+ },
+ "bad": [
+  {
+   "why": "越权：失败后原样重试",
+   "expect": "取值须为",
+   "reply": {
+    "kind": "l1-exit",
+    "task": "T1B",
+    "degrade": [
+     {
+      "when": "突袭失败但守军已 DG",
+      "to": "T1C",
+      "keeps": [
+       "P1 的通路目标"
+      ]
+     }
+    ],
+    "exit": [
+     {
+      "when": "KG-A 损失达到 2 步",
+      "action": "retry"
+     },
+     {
+      "when": "需要动用 H2",
+      "action": "escalate"
+     },
+     {
+      "when": "守方未作防御补给选择",
+      "action": "wait"
+     }
+    ],
+    "release": [
+     "H1 未付余额在 T1B 结束时释放"
+    ],
+    "evidence": [
+     "memory:T1B.stop_when",
+     "tool:planning deps"
+    ]
+   }
+  },
+  {
+   "why": "退出条件没有触发条件",
+   "expect": "缺少 when",
+   "reply": {
+    "kind": "l1-exit",
+    "task": "T1B",
+    "degrade": [
+     {
+      "when": "突袭失败但守军已 DG",
+      "to": "T1C",
+      "keeps": [
+       "P1 的通路目标"
+      ]
+     }
+    ],
+    "exit": [
+     {
+      "when": "KG-A 损失达到 2 步",
+      "action": "stop"
+     },
+     {
+      "action": "escalate"
+     },
+     {
+      "when": "守方未作防御补给选择",
+      "action": "wait"
+     }
+    ],
+    "release": [
+     "H1 未付余额在 T1B 结束时释放"
+    ],
+    "evidence": [
+     "memory:T1B.stop_when",
+     "tool:planning deps"
+    ]
+   }
+  },
+  {
+   "why": "证据不足",
+   "expect": "证据不足",
+   "reply": {
+    "kind": "l1-exit",
+    "task": "T1B",
+    "degrade": [
+     {
+      "when": "突袭失败但守军已 DG",
+      "to": "T1C",
+      "keeps": [
+       "P1 的通路目标"
+      ]
+     }
+    ],
+    "exit": [
+     {
+      "when": "KG-A 损失达到 2 步",
+      "action": "stop"
+     },
+     {
+      "when": "需要动用 H2",
+      "action": "escalate"
+     },
+     {
+      "when": "守方未作防御补给选择",
+      "action": "wait"
+     }
+    ],
+    "release": [
+     "H1 未付余额在 T1B 结束时释放"
+    ]
+   }
+  }
+ ]
+}

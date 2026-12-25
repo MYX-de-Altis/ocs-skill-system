@@ -1,0 +1,447 @@
+{
+  "label": "GBII B20.25 | local test sector | normal, flight, no enemy patrol",
+  "setup_sha": "f67a29273bf6dd6065424abea47811e1171cd0614f7f0cb2b6b5504f418a0b79",
+  "first": "Axis",
+  "weather": "normal",
+  "flight": true,
+  "hip": [
+    "Ge"
+  ],
+  "dead": {
+    "Axis": [
+      "Axis Dead Pile",
+      227,
+      555
+    ],
+    "Allied": [
+      "Allied Dead Pile",
+      60,
+      124
+    ]
+  },
+  "trace": {
+    "Axis": ["B12.23"],
+    "Allied": []
+  },
+  "reserved_T": {},
+  "noncombat": [
+    "1705647107285",
+    "1705647107287"
+  ],
+  "trainbusting": {
+    "leg": 1,
+    "truck": 1,
+    "track": 1
+  },
+  "terrain": {
+    "open": {
+      "line": "open",
+      "normal": {
+        "leg": 1,
+        "track": 1,
+        "truck": 1
+      },
+      "attack": [1,2,2],
+      "defend": [1,1,1]
+    },
+    "woods": {
+      "line": "close",
+      "normal": {
+        "leg": 1,
+        "track": 2,
+        "truck": 3
+      },
+      "attack": [1,1,1],
+      "defend": [1,1,1]
+    },
+    "village": {
+      "line": "close",
+      "normal": {
+        "leg": 1,
+        "track": 1,
+        "truck": 1
+      },
+      "attack": [1,1,1],
+      "defend": [1,1,1]
+    },
+    "city": {
+      "line": "extra close",
+      "normal": {
+        "leg": 1,
+        "track": 1,
+        "truck": 1
+      },
+      "attack": [1,0.3333333333333333,0.5],
+      "defend": [1,0.3333333333333333,1]
+    }
+  },
+  "edges_tec": {
+    "plain": {
+      "extra": {
+        "leg": 0,
+        "track": 0,
+        "truck": 0
+      }
+    },
+    "road": {
+      "extra": {
+        "leg": 0,
+        "track": 0,
+        "truck": 0
+      },
+      "road": {
+        "normal": {
+          "leg": 0.5,
+          "track": 0.5,
+          "truck": 0.5
+        }
+      }
+    },
+    "minor": {
+      "extra": {
+        "leg": 1,
+        "track": 3,
+        "truck": 5
+      },
+      "attack": [0.5,0.5,0.5]
+    },
+    "bridge": {
+      "extra": {
+        "leg": 1,
+        "track": 3,
+        "truck": 5
+      },
+      "road": {
+        "normal": {
+          "leg": 0.5,
+          "track": 0.5,
+          "truck": 0.5
+        }
+      },
+      "attack": [0.5,0.5,0.5]
+    }
+  },
+  "hexes": {
+    "B12.23": "city",
+    "B13.24": "open",
+    "B13.25": "open",
+    "B14.25": "open",
+    "B15.26": "open",
+    "B16.26": "open",
+    "B17.26": "open",
+    "B18.26": "open",
+    "B18.25": "open",
+    "B19.26": "open",
+    "B19.25": "village",
+    "B20.25": "woods",
+    "B21.25": "open",
+    "B21.26": "open",
+    "B22.25": "open"
+  },
+  "edges": [
+    ["B12.23","B13.24","road"],
+    ["B13.24","B13.25","road"],
+    ["B13.25","B14.25","road"],
+    ["B14.25","B15.26","road"],
+    ["B15.26","B16.26","road"],
+    ["B16.26","B17.26","road"],
+    ["B17.26","B18.25","road"],
+    ["B18.25","B19.26","road"],
+    ["B19.26","B19.25","road"],
+    ["B17.26","B18.26","plain"],
+    ["B18.26","B19.26","plain"],
+    ["B18.26","B18.25","plain"],
+    ["B18.25","B19.25","plain"],
+    ["B19.26","B20.25","minor"],
+    ["B19.25","B20.25","bridge"],
+    ["B20.25","B21.25","plain"],
+    ["B21.25","B22.25","plain"],
+    ["B20.25","B21.26","plain"],
+    ["B21.26","B21.25","plain"]
+  ],
+  "airspace": {
+    "B20.25": {
+      "patrol": [],
+      "aa": 0,
+      "level": 0
+    }
+  },
+  "bases": {
+    "B12.23": {
+      "side": "Axis",
+      "level": 2
+    }
+  },
+  "types": {
+    "ID": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 4,
+      "re": 4,
+      "combat": [20,4,3,"leg"],
+      "move": [10,4,5,"leg"]
+    },
+    "RD": {
+      "kind": "ground",
+      "side": "Allied",
+      "steps": 2,
+      "re": 2,
+      "combat": [12,2,2,"leg"],
+      "move": [6,2,4,"leg"]
+    },
+    "AG": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [5,5,8,"track"],
+      "move": [2,5,16,"track"],
+      "class": 2,
+      "at": 2
+    },
+    "PJ": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [3,3,6,"track"],
+      "move": [1,3,13,"track"],
+      "class": 2,
+      "at": 2
+    },
+    "Werfer": {
+      "kind": "gun",
+      "side": "Axis",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [1,2,3,"truck"],
+      "move": [1,2,16,"truck"],
+      "fire": 16,
+      "range": 3,
+      "capable": false
+    },
+    "Mot": {
+      "kind": "ground",
+      "side": "Allied",
+      "steps": 2,
+      "re": 2,
+      "combat": [12,0,4,"truck"],
+      "move": [6,0,10,"truck"],
+      "class": 2,
+      "at": 1
+    },
+    "Corps": {
+      "kind": "hq",
+      "side": "Axis",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [1,0,0,"truck",8],
+      "move": [1,0,10,"truck",5],
+      "throw_type": "truck",
+      "capable": false
+    },
+    "Army": {
+      "kind": "hq",
+      "side": "Allied",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [1,0,0,"truck",10],
+      "move": [1,0,10,"truck",7],
+      "throw_type": "truck",
+      "capable": false
+    },
+    "Police": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 1,
+      "re": 1,
+      "combat": [3,3,2,"leg"],
+      "move": [2,3,4,"leg"]
+    },
+    "Sec": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 2,
+      "re": 2,
+      "combat": [6,3,2,"leg"],
+      "move": [3,3,4,"leg"]
+    },
+    "RR": {
+      "kind": "ground",
+      "side": "Axis",
+      "steps": 1,
+      "re": 0.5,
+      "combat": [1,2,5,"leg"],
+      "move": [0,2,9,"truck"],
+      "capable": false
+    },
+    "Ju": {
+      "kind": "air",
+      "side": "Axis",
+      "nation": "Ge",
+      "fire": [12,6],
+      "air_ar": [1,1],
+      "radius": 49,
+      "passive": true
+    },
+    "Bf": {
+      "kind": "air",
+      "side": "Axis",
+      "nation": "Ge",
+      "fire": [1,0],
+      "air_ar": [4,3],
+      "radius": 44,
+      "fighter": true
+    },
+    "west": {
+      "kind": "dump",
+      "side": "Axis"
+    },
+    "east": {
+      "kind": "dump",
+      "side": "Allied"
+    }
+  },
+  "counters": {
+    "ID162": {
+      "id": "1705647110738",
+      "name": "Ge 162 ID",
+      "type": "ID"
+    },
+    "ID86": {
+      "id": "1705647110603",
+      "name": "Ge 86 ID",
+      "type": "ID"
+    },
+    "ID8": {
+      "id": "1705647108830",
+      "name": "Ge 8 ID",
+      "type": "ID"
+    },
+    "ID255": {
+      "id": "1705647107768",
+      "name": "Ge 255 ID",
+      "type": "ID"
+    },
+    "RD144": {
+      "id": "1705647108004",
+      "name": "Sv 144 RD",
+      "type": "RD"
+    },
+    "RD108": {
+      "id": "1705647108017",
+      "name": "Sv 108 RD",
+      "type": "RD"
+    },
+    "RD229": {
+      "id": "1705647106252",
+      "name": "Sv 229 RD",
+      "type": "RD"
+    },
+    "RD152": {
+      "id": "1705647107114",
+      "name": "Sv 152 RD",
+      "type": "RD"
+    },
+    "RD50": {
+      "id": "1705647107127",
+      "name": "Sv 50 RD",
+      "type": "RD"
+    },
+    "HQ27": {
+      "id": "1705647108832",
+      "name": "Ge 27 Corps",
+      "type": "Corps"
+    },
+    "HQ8": {
+      "id": "1705647108833",
+      "name": "Ge 8 Corps",
+      "type": "Corps"
+    },
+    "Ju1": {
+      "id": "1705647112426",
+      "name": "Ge Ju.87b",
+      "type": "Ju"
+    },
+    "Ju2": {
+      "id": "1705647112427",
+      "name": "Ge Ju.87b",
+      "type": "Ju"
+    },
+    "Ju3": {
+      "id": "1705647112428",
+      "name": "Ge Ju.87b",
+      "type": "Ju"
+    },
+    "Ju4": {
+      "id": "1705647112429",
+      "name": "Ge Ju.87b",
+      "type": "Ju"
+    },
+    "Ju5": {
+      "id": "1705647112430",
+      "name": "Ge Ju.87b",
+      "type": "Ju"
+    },
+    "Bf": {
+      "id": "1705647112382",
+      "name": "Ge Bf.109f",
+      "type": "Bf"
+    },
+    "AG": {
+      "id": "1705647108831",
+      "name": "Ge 184 AG Bn",
+      "type": "AG"
+    },
+    "PJ": {
+      "id": "1705647107767",
+      "name": "Ge 561 PJ Bn",
+      "type": "PJ"
+    },
+    "Werfer": {
+      "id": "1705647108817",
+      "name": "Ge 3+5 Werfer Bn",
+      "type": "Werfer"
+    },
+    "Mot": {
+      "id": "1705647109892",
+      "name": "Sv 101 RD (mot)",
+      "type": "Mot"
+    },
+    "HQ20": {
+      "id": "1705647109893",
+      "name": "Sv 20 Army",
+      "type": "Army"
+    },
+    "pol": {
+      "id": "1705647107299",
+      "name": "Ge 31 Police Rgt",
+      "type": "Police"
+    },
+    "div": {
+      "id": "1705647107301",
+      "name": "Ge 203 Sec Div",
+      "type": "Sec"
+    },
+    "bde": {
+      "id": "1705647107300",
+      "name": "Ge 202 Sec Bde",
+      "type": "Police"
+    },
+    "rr": {
+      "id": "1705647107289",
+      "name": "Ge II/1 RR Bn",
+      "type": "RR"
+    },
+    "west": {
+      "id": "1705647107286",
+      "name": "Axis Supply",
+      "type": "west"
+    },
+    "east": {
+      "id": "1705647109882",
+      "name": "Allied Supply",
+      "type": "east"
+    }
+  }
+}
