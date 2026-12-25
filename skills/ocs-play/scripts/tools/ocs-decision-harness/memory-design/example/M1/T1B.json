@@ -1,0 +1,36 @@
+{
+  "id": "T1B",
+  "kind": "task",
+  "level": "M1",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "使桥头能够通行",
+  "links": [
+    "P1",
+    "D1",
+    "ORDER",
+    "INT1"
+  ],
+  "data": {
+    "owner": "D1",
+    "supports": [
+      "P1"
+    ],
+    "status": "in_progress",
+    "depends_on": [],
+    "success": [
+      "守军撤出",
+      "可供后续部队通过"
+    ],
+    "stop_when": [
+      "守方未决定时暂停",
+      "不得动用 H2"
+    ],
+    "branch": "已宣告突袭，等待守方决定",
+    "next_if_failed": "重估改道，不自动追加攻击"
+  }
+}

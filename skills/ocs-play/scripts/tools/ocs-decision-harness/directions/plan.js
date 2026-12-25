@@ -186,18 +186,32 @@ function troopFacts(units){
 function taskFacts(p,d){
  return p.tasks.filter(t=>t.owner===d.id).map(({id,level,name,progress})=>({id,level,name,progress}));
 }
-function basisKey(p,d){
+// Named components of the basis, in the fixed order the key is hashed in. New optional
+// planning data is appended only when present, so plans without it keep their old key.
+function basisFacts(p,d){
  const zone=new Set(d.cells),inside=u=>zone.has(cell(u.x,u.y)),b=basis(p,d);
- const goals=p.goals.filter(g=>d.goals.includes(g.id)).map(g=>[g.id,g.name.trim(),g.active,g.priority,g.success?.trim()||'',g.due?.trim()||'']);
+ const goals=p.goals.filter(g=>d.goals.includes(g.id)).map(g=>[g.id,g.name.trim(),g.active,g.priority,g.success?.trim()||'',g.due?.trim()||'',
+  ...(g.value!=null||g.deadline||g.mandatory?[g.value??null,g.deadline||null,!!g.mandatory]:[])]);
  const flanks=b.flanks.neighbours.map(n=>[n.id,n.border_cells]);
- return 'facts2:'+hash([p.side,[...zone].sort((a,b)=>a-b),sortedRows(goals),sortedRows(b.axes),
-  troopFacts(p.assets.filter(u=>u.owner===d.id||inside(u))),troopFacts(p.enemy.filter(inside)),
-  sortedRows(p.nodes.filter(inside).map(n=>[n.type,n.x,n.y,n.side,n.name.trim(),n.note?.trim()])),
-  sortedRows(nodes(p).filter(n=>n.src==='marker'&&inside(n)).map(n=>[n.type,n.x,n.y,n.side])),
-  sortedRows(flanks),b.flanks.enemy_outside_re,b.enemy_depth,
-  sortedRows(taskFacts(p,d).map(t=>[t.level,t.name.trim(),t.progress])),d.evidence?.change||null]);
+ const rows=[['side',p.side],['zone',[...zone].sort((a,b)=>a-b)],['goals',sortedRows(goals)],['axes',sortedRows(b.axes)],
+  ['own',troopFacts(p.assets.filter(u=>u.owner===d.id||inside(u)))],['enemy',troopFacts(p.enemy.filter(inside))],
+  ['nodes',sortedRows(p.nodes.filter(inside).map(n=>[n.type,n.x,n.y,n.side,n.name.trim(),n.note?.trim()]))],
+  ['markers',sortedRows(nodes(p).filter(n=>n.src==='marker'&&inside(n)).map(n=>[n.type,n.x,n.y,n.side]))],
+  ['flanks',sortedRows(flanks)],['outside',b.flanks.enemy_outside_re],['depth',b.enemy_depth],
+  ['tasks',sortedRows(taskFacts(p,d).map(t=>[t.level,t.name.trim(),t.progress]))],['evidence',d.evidence?.change||null]];
+ const limits=constraintsFor(p,d).map(c=>[c.id,c.text.trim()]);
+ if(limits.length)rows.push(['constraints',sortedRows(limits)]);
+ return rows;
 }
-function stale(p,d){return !!d.strategy&&d.strategy.basis!==basisKey(p,d)}
+function basisKey(p,d){return 'facts2:'+hash(basisFacts(p,d).map(r=>r[1]))}
+function basisParts(p,d){return Object.fromEntries(basisFacts(p,d).map(([k,v])=>[k,hash(v===undefined?null:v)]))}
+// A required milestone that was missed, or all required milestones met, ends the current phase.
+function phaseEnded(d){
+ const req=(d.strategy?.milestones||[]).filter(m=>m.required!==false);
+ if(req.some(m=>m.state==='missed'))return 'missed';
+ return req.length&&req.every(m=>m.state==='met')?'met':null;
+}
+function stale(p,d){return !!d.strategy&&(d.strategy.basis!==basisKey(p,d)||!!phaseEnded(d))}
 function poolKey(p){return hash(troopFacts(p.assets.filter(u=>u.owner===null)))}
 function review(p){
  const missing=p.directions.filter(d=>!d.strategy).map(d=>d.id);
@@ -241,7 +255,10 @@ function brief(p){
  const body={kind:'l3-request',version:VERSION,title:p.title,source:p.source,sha:p.sha,side:p.side,review:r.review,
   measure:'re 为按番号估算的 OCS 团当量，师 3、旅团 1、营 ½，扣除已知损步。它衡量规模，不代表战斗力、AR 或补给状态。cells 为 100 像素规划格，约等于一个六角格。',
   goals:p.goals.map(g=>({id:g.id,name:g.name,active:g.active,priority:g.priority??null,success:g.success||'',due:g.due||'',
+   ...(g.value!=null?{value:g.value}:{}),...(g.deadline?{deadline:g.deadline}:{}),...(g.mandatory?{mandatory:true}:{}),
+   ...(g.status?{status:g.status}:{}),...(g.conditions?{conditions:g.conditions}:{}),
    directions:p.directions.filter(d=>d.goals.includes(g.id)).map(d=>d.id)})),
+  ...(p.intent?{intent:p.intent}:{}),...(p.accounts?.length?{accounts:accountView(p)}:{}),
   poolBasis:poolKey(p),
   totals:{own:total,enemy:foe,unassigned:force(p.assets.filter(u=>u.owner===null)),ratio:{re:ratio(total.re,foe.re),mobile:ratio(total.mobile,foe.mobile)}},
   directions:p.directions.map(d=>{
@@ -258,7 +275,7 @@ function brief(p){
 }
 function template(req){
  return {kind:'l3-reply',token:req.token,
-  directions:Object.fromEntries(req.directions.map(d=>[d.id,{role:null,l3:'',serves:[],effort:null,objectives:[],pivot:'',flanks:'',supply:'',limits:[],review_when:[],alternatives:'',reason:''}])),
+  directions:Object.fromEntries(req.directions.map(d=>[d.id,{role:null,l3:'',serves:[],effort:null,objectives:[],pivot:'',flanks:'',supply:'',limits:[],review_when:[],alternatives:'',reason:'',milestones:[],done_when:[],fail_when:[],void_when:[],floor:{}}])),
   deferred:[],transfers:[],notes:''};
 }
 // Unchanged directions retain their prior answer for the whole-plan checks.
@@ -269,12 +286,32 @@ function replyTemplate(p,req){
   for(const d of p.directions){
    if(d.strategy?.by!=='model'||req.review.changed.includes(d.id))continue;
    const row=reply.directions[d.id];
-   for(const k of Object.keys(row))row[k]=k==='l3'?d.l3:d.strategy[k];
+   for(const k of Object.keys(row))row[k]=k==='l3'?d.l3:d.strategy[k]??row[k];
   }
  }
  return structuredClone(reply);
 }
 const strings=a=>Array.isArray(a)&&a.every(text);
+/* Optional L3 fields: phase milestones, acceptance conditions and the minimum the direction
+   must keep. Absent or empty means "not stated"; assign() reports it without refusing. */
+const FLOOR_KEYS=['re','mobile','armor','arty','air_ready','supply_T'];
+const L3_LISTS=['done_when','fail_when','void_when'];
+const MILESTONE_STATES=['open','met','missed','void'];
+function l3Extras(r,tag){
+ const out={};
+ if(r.milestones!=null){
+  check(Array.isArray(r.milestones)&&r.milestones.every(m=>m&&[m.id,m.text,m.by,m.verify].every(text)&&(m.required==null||typeof m.required==='boolean'))&&
+   new Set(r.milestones.map(m=>m.id)).size===r.milestones.length,tag+'milestones 每项须有不重复的 id，以及 text、by（时点）和 verify（怎样核验）');
+  if(r.milestones.length)out.milestones=r.milestones.map(m=>({id:m.id,text:m.text,by:m.by,verify:m.verify,required:m.required!==false,state:'open'}));
+ }
+ for(const k of L3_LISTS)if(r[k]!=null){check(strings(r[k]),tag+k+' 须为文字列表');if(r[k].length)out[k]=r[k]}
+ if(r.floor!=null){
+  check(typeof r.floor==='object'&&!Array.isArray(r.floor)&&Object.entries(r.floor).every(([k,v])=>FLOOR_KEYS.includes(k)&&Number.isFinite(v)&&v>=0),
+   tag+'floor 的键须取自 '+FLOOR_KEYS.join(' / ')+'，值为非负数');
+  if(Object.keys(r.floor).length)out.floor=r.floor;
+ }
+ return out;
+}
 function assign(p,reply){
  check(reply&&reply.kind==='l3-reply','不是 L3 答复文件');
  check(!p.round||reply.token!==p.round.token,'答复已过期，本轮已写入，请沿用当前 L3。');
@@ -282,10 +319,12 @@ function assign(p,reply){
  check(reply.token===req.token,'答复对应的请求已过期。方向、L4、兵力或节点有变化，请重新导出请求。');
  const ids=p.directions.map(d=>d.id);
  check(reply.directions&&Object.keys(reply.directions).length===ids.length&&ids.every(id=>reply.directions[id]),'每个方向必须恰有一份 L3');
- const mains=new Map,served=new Set;
+ const mains=new Map,served=new Set,extras={},floors={};
  let sum=0;
  for(const d of p.directions){
   const r=reply.directions[d.id],tag='「'+d.name+'」';
+  extras[d.id]=l3Extras(r,tag);
+  for(const [k,v] of Object.entries(extras[d.id].floor||{}))floors[k]=(floors[k]||0)+v;
   check(Object.hasOwn(ROLES,r.role),tag+'角色须为 '+Object.keys(ROLES).join(' / '));
   check(text(r.l3)&&r.l3.length<=300,tag+'缺少一句话 L3，或超过 300 字');
   check(strings(r.serves)&&r.serves.length&&new Set(r.serves).size===r.serves.length&&r.serves.every(g=>d.goals.includes(g)),tag+'serves 须取自该方向已关联的 L4，且不能为空');
@@ -310,17 +349,24 @@ function assign(p,reply){
  }
  check(Array.isArray(reply.transfers)&&reply.transfers.every(t=>t&&text(t.what)&&text(t.why)&&(t.from===null||ids.includes(t.from))&&(t.to===null||ids.includes(t.to))),'transfers 每项须有 from、to、what、why');
  check(typeof(reply.notes??'')==='string','notes 须为文字');
- const gaps=[];
+ for(const x of reply.deferred)check(!p.goals.find(g=>g.id===x.goal).mandatory,'「'+p.goals.find(g=>g.id===x.goal).name+'」是玩家指定的强制目标，不能列入 deferred。需要推迟时在 notes 里提出，由玩家解除');
+ for(const [k,v] of Object.entries(floors))check(v<=req.totals.own[k]+1e-9,'各方向最低保留量 '+k+' 合计 '+round(v)+'，超过全军现有 '+round(req.totals.own[k]));
+ const gaps=[],advice=[];
  for(const d of p.directions){
-  const r=reply.directions[d.id],now=req.directions.find(x=>x.id===d.id).share.re;
+  const r=reply.directions[d.id],facts=req.directions.find(x=>x.id===d.id),now=facts.share.re,x=extras[d.id];
   d.l3=r.l3.trim();
   d.strategy={by:'model',token:req.token,basis:basisKey(p,d),role:r.role,serves:r.serves,effort:r.effort,objectives:r.objectives,
-   pivot:r.pivot,flanks:r.flanks,supply:r.supply,limits:r.limits,review_when:r.review_when,alternatives:r.alternatives,reason:r.reason};
-  gaps.push({id:d.id,name:d.name,role:r.role,effort:r.effort,share_now:now,gap:round(r.effort-now,3)});
+   pivot:r.pivot,flanks:r.flanks,supply:r.supply,limits:r.limits,review_when:r.review_when,alternatives:r.alternatives,reason:r.reason,
+   ...x,parts:basisParts(p,d)};
+  const below=Object.entries(x.floor||{}).filter(([k,v])=>facts.own[k]<v).map(([k,v])=>({key:k,floor:v,have:facts.own[k]}));
+  gaps.push({id:d.id,name:d.name,role:r.role,effort:r.effort,share_now:now,gap:round(r.effort-now,3),...(below.length?{below_floor:below}:{})});
+  const lack=[!x.milestones&&'milestones',!x.done_when&&'done_when',!x.fail_when&&'fail_when',!x.floor&&'floor'].filter(Boolean);
+  if(lack.length)advice.push({id:d.id,missing:lack});
  }
  // Transfers stay proposals. Ownership changes only when the player moves assets.
- p.round={token:req.token,poolBasis:poolKey(p),deferred:reply.deferred,transfers:reply.transfers,notes:reply.notes||'',gaps};
- return {gaps,deferred:reply.deferred,transfers:reply.transfers};
+ p.round={token:req.token,poolBasis:poolKey(p),deferred:reply.deferred,transfers:reply.transfers,notes:reply.notes||'',gaps,
+  ...(p.accounts?.length?{accountsBasis:accountsKey(p)}:{}),...(advice.length?{advice}:{})};
+ return {gaps,deferred:reply.deferred,transfers:reply.transfers,advice};
 }
 
 /* ---------- validation and editing ---------- */
@@ -341,6 +387,12 @@ function validate(p){
   register(g);
   check(typeof g.active==='boolean'&&(g.priority==null||(Number.isInteger(g.priority)&&g.priority>0))&&
    ['success','due'].every(k=>g[k]==null||typeof g[k]==='string'),'总战略数据有误');
+  check((g.value==null||(Number.isFinite(g.value)&&g.value>=0))&&
+   (g.deadline==null||(Number.isInteger(g.deadline.turn)&&g.deadline.turn>=0&&(g.deadline.sop==null||Number.isInteger(g.deadline.sop))))&&
+   ['mandatory','delegated'].every(k=>g[k]==null||typeof g[k]==='boolean'),'总战略的 value 须为非负数，deadline 须含整数 turn，mandatory 和 delegated 须为布尔值');
+  check(g.status==null||(Object.hasOwn(GOAL_STATES,g.status)&&g.active===(g.status==='active')),'总战略的 status 与 active 不一致');
+  check(g.conditions==null||(typeof g.conditions==='object'&&Object.entries(g.conditions).every(([k,v])=>GOAL_CONDITIONS.includes(k)&&strings(v))),
+   '总战略的 conditions 只接受 '+GOAL_CONDITIONS.join(' / ')+'，各为文字列表');
  });
  const dirs=new Set(p.directions.map(d=>d.id)), cells=new Set;
  p.directions.forEach(d=>{
@@ -376,6 +428,7 @@ function validate(p){
   check((t.owner===null||dirs.has(t.owner))&&[1,2].includes(t.level)&&Number.isInteger(t.progress)&&t.progress>=0&&t.progress<=100&&list(t.parents)&&typeof t.note==='string','任务数据无效');
  });
  for(const e of p.history)check(text(e.at)&&text(e.label),'历史记录格式无效');
+ validatePlanning(p,ids,dirs);
  return p;
 }
 // A direction is created without an L3. The L3 arrives later through assign() or rewrite().
@@ -387,7 +440,7 @@ function rewrite(p,id,l3){
  check(d.cells.length&&d.goals.length,'先划责任区并关联 L4，再写 L3');
  check(text(l3),'L3 不能为空');
  d.l3=l3.trim();
- d.strategy={...(d.strategy||{}),by:'player',basis:basisKey(p,d)};
+ d.strategy={...(d.strategy||{}),by:'player',basis:basisKey(p,d),parts:basisParts(p,d)};
 }
 const EVIDENCE_TYPES={fact:'新增事实或约束',counter:'核算发现的反例',alternative:'未评估的替代方案'};
 function validEvidence(e){
@@ -398,7 +451,8 @@ function addEvidence(p,id,e){
  check(validEvidence(e),'请填写依据来源、具体变化及其影响');
  const clean=s=>s.trim().replace(/\s+/g,' ');
  const change=clean(e.change);
- const duplicate=p.history.some(h=>h.id===id&&text(h.evidence?.change)&&clean(h.evidence.change)===change);
+ const line=[id,...predecessors(p,id)];
+ const duplicate=p.history.some(h=>line.includes(h.id)&&text(h.evidence?.change)&&clean(h.evidence.change)===change);
  check(!duplicate&&(!d.evidence||clean(d.evidence.change)!==change),'复核内容相同，请写明新的差异，不能只更换来源或说明。');
  d.evidence={type:e.type,source:clean(e.source),change,impact:clean(e.impact)};
 }
@@ -482,6 +536,7 @@ function merge(p,keep,retire,name){
  d.name=name;d.goals=[...new Set([...d.goals,...other.goals])];
  d.axes.push(...other.axes);d.cells.push(...other.cells);
  for(const x of [...p.tasks,...p.assets])if(x.owner===retire)x.owner=keep;
+ inheritShared(p,retire,keep);
  p.directions.splice(p.directions.indexOf(other),1);
 }
 function combine(p,ids,name,progress){
@@ -493,6 +548,7 @@ function combine(p,ids,name,progress){
 function retire(p,id){
  const d=find(p,id);
  for(const item of [...p.tasks,...p.assets])if(item.owner===id)item.owner=null;
+ inheritShared(p,id,null);
  p.directions.splice(p.directions.indexOf(d),1);
 }
 function update(p,label,edit){
@@ -501,6 +557,344 @@ function update(p,label,edit){
  copy.history.push({at:new Date().toISOString(),label,...event});
  return validate(copy);
 }
+/* ---------- L4 state, player intent, shared accounts, transfers, reorganisation ----------
+   All of this is optional planning data layered on the same plan file. Nothing here moves
+   a counter. The player keeps the final say: the model may only do what a goal's
+   `delegated` flag or intent.delegated allows. */
+const GOAL_STATES={candidate:'候选',active:'激活',paused:'暂停',abandoned:'放弃',achieved:'已达成'};
+const GOAL_CONDITIONS=['activate','pause','abandon','resume'];
+// from → to → who may decide. 'model' also needs the goal's delegated flag.
+const GOAL_MOVES={
+ candidate:{active:['player','model'],abandoned:['player']},
+ active:{paused:['player','model'],abandoned:['player'],achieved:['player','model']},
+ paused:{active:['player','model'],abandoned:['player']},
+ abandoned:{active:['player']},
+ achieved:{active:['player']}};
+function goalState(g){return g.status||(g.active?'active':'paused')}
+function goal(p,id){const g=p.goals.find(g=>g.id===id);check(g,'找不到该总战略');return g}
+function moveGoal(p,id,to,{by,reason,evidence}={}){
+ const g=goal(p,id),from=goalState(g),who=GOAL_MOVES[from]?.[to];
+ check(Object.hasOwn(GOAL_STATES,to)&&who,'总战略不能从「'+GOAL_STATES[from]+'」转为「'+(GOAL_STATES[to]||to)+'」');
+ check(['player','model'].includes(by)&&text(reason),'须写明由谁决定（player 或 model）和理由');
+ check(who.includes(by),'从「'+GOAL_STATES[from]+'」转为「'+GOAL_STATES[to]+'」只能由玩家决定');
+ if(by==='model'){
+  check(g.delegated===true,'「'+g.name+'」未委托模型调整，只能提出建议');
+  check(strings(evidence)&&evidence.length,'模型调整总战略须列出依据');
+  const cond={active:from==='paused'?'resume':'activate',paused:'pause',achieved:null}[to];
+  check(!cond||g.conditions?.[cond]?.length,'「'+g.name+'」没有预先写明 '+cond+' 条件，模型不能自行'+GOAL_STATES[to]);
+ }
+ check(!(g.mandatory&&['paused','abandoned'].includes(to)),'「'+g.name+'」是强制目标。玩家先解除强制，再暂停或放弃');
+ g.status=to;g.active=to==='active';
+ const left=p.directions.filter(d=>d.goals.includes(id)&&!d.goals.some(x=>p.goals.find(o=>o.id===x).active)).map(d=>d.id);
+ return {goal:id,from,to,by,reason,...(evidence?.length?{evidence}:{}),...(left.length?{idle_directions:left}:{})};
+}
+// Priority, value and time limit of a goal. State changes go through moveGoal.
+const GOAL_FIELDS=['name','priority','value','deadline','due','success','mandatory','delegated','conditions','source'];
+function editGoal(p,id,fields){
+ const g=goal(p,id);
+ check(fields&&typeof fields==='object'&&Object.keys(fields).length&&Object.keys(fields).every(k=>GOAL_FIELDS.includes(k)),'可改的字段：'+GOAL_FIELDS.join(' / ')+'。激活、暂停、放弃和恢复用状态转换');
+ for(const [k,v] of Object.entries(fields)){if(v===null)delete g[k];else g[k]=v}
+ return {goal:id,fields:Object.keys(fields)};
+}
+// Active goals in the order they are to be secured: priority, then value, then the earlier deadline.
+function goalOrder(p){
+ const far=1e9,when=g=>g.deadline?g.deadline.turn*100+(g.deadline.sop??99):far;
+ return p.goals.filter(g=>g.active).sort((a,b)=>(a.priority??far)-(b.priority??far)||(b.value??0)-(a.value??0)||when(a)-when(b)||(a.id<b.id?-1:1))
+  .map(g=>({id:g.id,name:g.name,priority:g.priority??null,value:g.value??null,deadline:g.deadline||null,due:g.due||'',mandatory:!!g.mandatory,
+   missing:[g.priority==null&&'priority',g.value==null&&'value',!g.deadline&&!text(g.due)&&'deadline',!text(g.success)&&'success'].filter(Boolean)}));
+}
+function validIntent(p,x){
+ const known=new Set(['*',...p.goals.map(g=>g.id),...p.directions.map(d=>d.id)]),ids=new Set;
+ const row=(r,hard)=>r&&text(r.id)&&!ids.has(r.id)&&(ids.add(r.id),true)&&text(r.text)&&(!hard||(text(r.source)&&Array.isArray(r.applies)&&r.applies.length&&r.applies.every(a=>known.has(a))));
+ return x&&typeof x==='object'&&Array.isArray(x.preferences)&&x.preferences.every(r=>row(r,false))&&
+  Array.isArray(x.constraints)&&x.constraints.every(r=>row(r,true))&&
+  (x.delegated==null||(Array.isArray(x.delegated)&&x.delegated.every(k=>['L4','ORG'].includes(k))));
+}
+// preferences: {id,text}. constraints: {id,text,source,applies:['*'|goal id|direction id]} are hard limits.
+function setIntent(p,intent){
+ check(validIntent(p,intent),'玩家意图须含 preferences 和 constraints。硬约束每项要有 id、text、source 和 applies（* 或已有的 L4、方向号）');
+ p.intent=structuredClone(intent);
+}
+function constraintsFor(p,d){
+ return (p.intent?.constraints||[]).filter(c=>c.applies.some(a=>a==='*'||a===d.id||d.goals.includes(a)));
+}
+/* Shared resources that no single direction owns: the global reserve, shared assets and
+   reinforcements. An account holds a total in one unit; `allot` hands part of it to
+   directions, `hold` is what stays uncommitted on purpose. Reinforcements not yet arrived
+   can be planned against but are flagged unusable. */
+const ACCOUNT_KINDS={reserve:'全局预备队',shared:'共享资产',reinforcement:'增援'};
+function account(kind,name,unit,total,extra={}){
+ return {id:uid('A'),kind,name,unit,total,hold:0,allot:{},...extra};
+}
+function allotted(a){return Object.values(a.allot).reduce((s,v)=>s+v,0)}
+function accountRow(a){
+ const out=allotted(a),usable=a.kind!=='reinforcement'||a.arrived===true;
+ return {id:a.id,name:a.name,kind:a.kind,unit:a.unit,total:a.total,hold:a.hold||0,allotted:round(out),free:round(a.total-out-(a.hold||0)),usable,
+  allot:a.allot,...(a.arrives?{arrives:a.arrives}:{}),...(a.assets?{assets:a.assets}:{})};
+}
+function accountView(p){return (p.accounts||[]).map(accountRow)}
+function accountsKey(p){return hash(sortedRows((p.accounts||[]).map(a=>[a.id,a.kind,a.unit,a.total,a.hold||0,a.arrived===true,Object.entries(a.allot).sort()])))}
+function findAccount(p,id){const a=(p.accounts||[]).find(a=>a.id===id);check(a,'找不到该共享账户');return a}
+function allot(p,accId,dirId,amount){
+ const a=findAccount(p,accId);find(p,dirId);
+ check(Number.isFinite(amount)&&amount>=0,'配额须为非负数');
+ const free=a.total-allotted(a)-(a.hold||0)+(a.allot[dirId]||0);
+ check(amount<=free+1e-9,'「'+a.name+'」可分配 '+round(free)+' '+a.unit+'，不足 '+amount);
+ if(amount)a.allot[dirId]=amount;else delete a.allot[dirId];
+ return {account:accId,direction:dirId,amount};
+}
+/* Cross-direction transfers. A request names the lender, the receiver and either listed
+   assets or an amount of a shared account. Nothing changes until it is ruled on; approval
+   updates lender and receiver in the same step. A rejected request cannot come back under
+   another wording or another direction id without new evidence. */
+const REQUEST_STATES=['pending','approved','amended','rejected','deferred','returned','void'];
+function predecessors(p,id,seen=new Set){
+ for(const r of p.reorgs||[])if(r.to.includes(id))for(const f of r.from)if(f!==id&&!seen.has(f)){seen.add(f);predecessors(p,f,seen)}
+ return [...seen];
+}
+// Where a retired direction's commitments went. A split leaves the parent in place.
+function successor(p,id){
+ for(let n=0;id!==null&&n<50&&!p.directions.some(d=>d.id===id);n++){
+  const r=(p.reorgs||[]).find(r=>r.retired.includes(id));
+  if(!r)break;
+  id=r.heir??null;
+ }
+ return id;
+}
+function requestKey(p,r){
+ return hash([successor(p,r.from),successor(p,r.to),r.what.assets?[...r.what.assets].sort():[r.what.account,r.what.amount]]);
+}
+function validWhat(p,w){
+ if(!w||typeof w!=='object')return false;
+ if(Array.isArray(w.assets))return w.assets.length>0&&new Set(w.assets).size===w.assets.length&&w.assets.every(text)&&w.account==null;
+ return text(w.account)&&Number.isFinite(w.amount)&&w.amount>0;
+}
+function requestTransfer(p,r){
+ check(r&&validWhat(p,r.what),'调拨申请的 what 须为 {assets:[编号]} 或 {account, amount}');
+ check((r.from===null||text(r.from))&&(r.to===null||text(r.to))&&r.from!==r.to,'须写明出借方 from 和接收方 to，全局池用 null，且二者不同');
+ if(r.from!==null)find(p,r.from);
+ if(r.to!==null)find(p,r.to);
+ check(text(r.why)&&text(r.need_by),'须写明理由 why 和最迟需要的时点 need_by');
+ check(strings(r.evidence)&&r.evidence.length,'证据不足：evidence 须列出请求、核算或事件的编号');
+ if(r.what.assets){
+  const own=new Map(p.assets.map(a=>[a.id,a.owner]));
+  for(const id of r.what.assets)check(own.has(id)&&own.get(id)===r.from,'资产 '+id+' 不存在，或不归出借方');
+ }else{
+  const a=findAccount(p,r.what.account),have=r.from===null?a.total-allotted(a)-(a.hold||0):a.allot[r.from]||0;
+  check(r.what.amount<=have+1e-9,'出借方在「'+a.name+'」只有 '+round(have)+' '+a.unit);
+ }
+ const key=requestKey(p,r),same=(p.requests||[]).filter(x=>requestKey(p,x)===key);
+ check(!same.some(x=>['pending','deferred'].includes(x.status)),'同一调拨已提交，尚未裁决。等待答复，不再申请');
+ if(same.some(x=>x.status==='rejected')){
+  const used=new Set(same.flatMap(x=>x.evidence));
+  check(r.evidence.some(e=>!used.has(e))&&text(r.effect),'同一调拨已被驳回。没有新证据并说明它改变哪项裁决（effect）时保持驳回，换措辞或换方向号不算新申请');
+ }
+ const row={id:r.id||uid('R'),from:r.from,to:r.to,what:structuredClone(r.what),why:r.why.trim(),need_by:r.need_by.trim(),
+  ...(text(r.return_by)?{return_by:r.return_by.trim()}:{}),...(text(r.effect)?{effect:r.effect.trim()}:{}),evidence:r.evidence,status:'pending',ruling:null};
+ check(!(p.requests||[]).some(x=>x.id===row.id),'申请号重复');
+ (p.requests=p.requests||[]).push(row);
+ return {request:row.id,key,decider:'ORG',note:'跨方向调拨由方向协调裁决。未委托时由玩家决定'};
+}
+function moveWhat(p,what,from,to){
+ if(what.assets)transfer(p,'assets',what.assets,to);
+ else{
+  const a=findAccount(p,what.account);
+  if(from!==null){
+   check((a.allot[from]||0)+1e-9>=what.amount,'出借方配额不足');
+   a.allot[from]=round(a.allot[from]-what.amount,6);if(!a.allot[from])delete a.allot[from];
+  }else check(a.total-allotted(a)-(a.hold||0)+1e-9>=what.amount,'共享账户空闲不足');
+  if(to!==null)a.allot[to]=round((a.allot[to]||0)+what.amount,6);
+ }
+}
+function ruleTransfer(p,id,{decision,by,text:why,amount,assets,wake}={}){
+ const r=(p.requests||[]).find(x=>x.id===id);
+ check(r,'找不到该调拨申请');
+ check(['pending','deferred'].includes(r.status),'该申请已裁决（'+r.status+'），不能再次裁决');
+ check(['approve','reject','amend','defer'].includes(decision)&&text(why),'decision 取 approve / reject / amend / defer，并写明理由 text');
+ check(by==='player'||(by==='ORG'&&p.intent?.delegated?.includes('ORG')),'越权：跨方向调拨由玩家裁决。玩家在 intent.delegated 里委托 ORG 后，协调职责才能裁决');
+ const applied={};
+ if(decision==='defer'){check(wake&&typeof wake==='object','defer 须写明 wake');r.status='deferred'}
+ else if(decision==='reject')r.status='rejected';
+ else{
+  const what=structuredClone(r.what);
+  if(decision==='amend'){
+   if(what.assets){check(Array.isArray(assets)&&assets.length&&assets.length<what.assets.length&&assets.every(a=>what.assets.includes(a)),'改案须给出原申请资产的一个真子集 assets');what.assets=assets}
+   else{check(Number.isFinite(amount)&&amount>0&&amount<what.amount,'改案须给出小于原申请的正数 amount');what.amount=amount}
+  }
+  moveWhat(p,what,r.from,r.to);
+  Object.assign(applied,{from:r.from,to:r.to,what});
+  r.granted=what;r.status=decision==='amend'?'amended':'approved';
+ }
+ r.ruling={decision,by,text:why.trim(),...(wake?{wake}:{})};
+ return {request:id,decision,by,text:r.ruling.text,...(applied.what?{applied}:{}),...(wake?{wake}:{})};
+}
+function returnTransfer(p,id){
+ const r=(p.requests||[]).find(x=>x.id===id);
+ check(r&&['approved','amended'].includes(r.status),'只有已批准的调拨可以归还');
+ moveWhat(p,r.granted,r.to,r.from);
+ r.status='returned';
+ return {request:id,returned:r.granted,to:r.from};
+}
+/* Reorganisation with an explicit hand-over table. It wraps split / merge / retire and
+   records, item by item, where tasks, assets, shared allotments, open and rejected
+   requests, evidence history and model budget went. `inherit` lists old → new lineages for
+   the decision ledger (ledger.inherit) so earlier attempts and refusals stay attached. */
+function reorganize(p,spec){
+ check(spec&&['split','merge','retire'].includes(spec.op),'op 取 split / merge / retire');
+ const before={tasks:new Map(p.tasks.map(t=>[t.id,t.owner])),assets:new Map(p.assets.map(a=>[a.id,a.owner])),
+  effort:Object.fromEntries(p.directions.filter(d=>d.strategy?.effort!=null).map(d=>[d.id,d.strategy.effort]))};
+ const rec={op:spec.op,from:[],to:[],retired:[],heir:null,tasks:[],assets:[],conflicts:[],accounts:[],requests:[],l3:[],inherit:[],effort:null};
+ const merged=[];
+ let shared={accounts:[],requests:[]};
+ if(spec.op==='split'){
+  const c=spec.child||{};
+  check(text(c.name)&&/^#[0-9a-f]{6}$/i.test(c.color||''),'拆分须给出子方向的 name 和 color');
+  const child=direction(c.name,c.color,c.goals??[...find(p,spec.id).goals],c.id);
+  split(p,spec.id,child,spec.region,spec.tasks||[],!!spec.carry);
+  rec.from=[spec.id];rec.to=[spec.id,child.id];
+  const zone=new Set(child.cells);
+  for(const a of p.assets)if(a.owner===spec.id&&zone.has(cell(a.x,a.y)))
+   rec.conflicts.push({asset:a.id,name:a.name,at:where(a),owner:spec.id,zone:child.id,issue:'位于子方向责任区内，仍归原方向。转交或保留由玩家决定'});
+  rec.l3=[{id:spec.id,state:find(p,spec.id).strategy?'needs_review':'needs_l3'},{id:child.id,state:'needs_l3'}];
+  rec.inherit=[{old:spec.id,new:child.id,what:'子方向继承原方向的复核依据和被拒记录，不继承 L3 和配比'}];
+ }else if(spec.op==='merge'){
+  const keep=find(p,spec.keep),gone=find(p,spec.retire);
+  rec.effort={from:{[keep.id]:before.effort[keep.id]??null,[gone.id]:before.effort[gone.id]??null},
+   suggested:before.effort[keep.id]!=null&&before.effort[gone.id]!=null?round(before.effort[keep.id]+before.effort[gone.id],3):null};
+  shared=inheritShared(p,spec.retire,spec.keep);
+  merge(p,spec.keep,spec.retire,spec.name||keep.name);
+  // The same task carried by both directions becomes one entry: same level and same name.
+  const seen=new Map;
+  for(const t of [...p.tasks]){
+   if(t.owner!==spec.keep)continue;
+   const k=t.level+'|'+t.name.trim().replace(/\s+/g,' '),first=seen.get(k);
+   if(!first){seen.set(k,t);continue}
+   const [stay,drop]=before.tasks.get(first.id)===spec.keep||before.tasks.get(t.id)!==spec.keep?[first,t]:[t,first];
+   stay.progress=Math.max(stay.progress,drop.progress);
+   stay.parents=[...new Set([...stay.parents,...drop.parents,drop.id])];
+   if(drop.note&&drop.note!==stay.note)stay.note=[stay.note,drop.note].filter(Boolean).join('\n');
+   p.tasks.splice(p.tasks.indexOf(drop),1);seen.set(k,stay);
+   merged.push({id:drop.id,into:stay.id});
+  }
+  rec.from=[spec.keep,spec.retire];rec.to=[spec.keep];rec.retired=[spec.retire];rec.heir=spec.keep;
+  rec.l3=[{id:spec.keep,state:keep.strategy?'needs_review':'needs_l3'}];
+  rec.inherit=[{old:spec.retire,new:spec.keep,what:'并入方继承被撤方向的复核依据、被拒记录和模型调用预算'}];
+ }else{
+  find(p,spec.id);
+  rec.from=[spec.id];rec.retired=[spec.id];rec.heir=spec.heir??null;
+  if(rec.heir!==null)check(rec.heir!==spec.id&&!!find(p,rec.heir),'继承方须为另一个方向');
+  shared=inheritShared(p,spec.id,rec.heir);
+  retire(p,spec.id);
+  if(rec.heir!==null){
+   for(const x of [...p.tasks,...p.assets])if(x.owner===null&&(before.tasks.get(x.id)===spec.id||before.assets.get(x.id)===spec.id))x.owner=rec.heir;
+   rec.to=[rec.heir];rec.inherit=[{old:spec.id,new:rec.heir,what:'接收方继承被撤方向的复核依据、被拒记录和模型调用预算'}];
+  }
+ }
+ const dead=new Set(rec.retired);
+ for(const [id,from] of before.tasks){
+  const m=merged.find(m=>m.id===id);
+  if(m){rec.tasks.push({id,from,to:rec.heir,rule:'merge',into:m.into});continue}
+  const now=p.tasks.find(t=>t.id===id).owner;
+  if(now!==from||dead.has(from))rec.tasks.push({id,from,to:now,rule:now===null?'release':dead.has(from)?'inherit':'reassign'});
+  else if(rec.from.includes(from))rec.tasks.push({id,from,to:now,rule:'keep'});
+ }
+ const moved=new Map;
+ for(const a of p.assets){
+  const from=before.assets.get(a.id);
+  if(from===a.owner)continue;
+  const k=from+'→'+a.owner,row=moved.get(k)||{from,to:a.owner,count:0,ids:[]};
+  row.count++;row.ids.push(a.id);moved.set(k,row);
+ }
+ rec.assets=[...moved.values()].map(r=>({...r,re:force(p.assets.filter(a=>r.ids.includes(a.id))).re}));
+ rec.accounts=shared.accounts;rec.requests=shared.requests;
+ (p.reorgs=p.reorgs||[]).push(rec);
+ const untouched=p.directions.filter(d=>!rec.to.includes(d.id)).map(d=>d.id);
+ return {reorg:p.reorgs.length-1,...rec,unaffected:untouched};
+}
+// A retired direction's shared allotments and transfer requests follow the heir, or go back
+// to the account when there is none. Never both, so nothing is reserved twice.
+function inheritShared(p,id,heir){
+ const out={accounts:[],requests:[]};
+ for(const a of p.accounts||[]){
+  const n=a.allot[id];
+  if(n==null)continue;
+  delete a.allot[id];
+  if(heir!==null)a.allot[heir]=round((a.allot[heir]||0)+n,6);
+  out.accounts.push({account:a.id,from:id,to:heir,amount:n});
+ }
+ for(const r of p.requests||[]){
+  const hit=['from','to'].filter(k=>r[k]===id);
+  if(!hit.length)continue;
+  const was={from:r.from,to:r.to},open=['pending','deferred'].includes(r.status);
+  for(const k of hit)r[k]=heir;
+  r.origin=r.origin||was;
+  if(open&&(r.from===r.to||heir===null))r.status='void';
+  out.requests.push({id:r.id,was,now:{from:r.from,to:r.to},status:r.status});
+ }
+ return out;
+}
+function markMilestone(p,id,ms,state,evidence){
+ const d=find(p,id),m=(d.strategy?.milestones||[]).find(m=>m.id===ms);
+ check(m,'该方向的 L3 没有这个里程碑');
+ check(MILESTONE_STATES.includes(state)&&state!=='open'&&text(evidence),'state 取 met / missed / void，并写明核验依据');
+ m.state=state;m.evidence=evidence.trim();
+ return {id,milestone:ms,state,phase:phaseEnded(d)};
+}
+/* Which directions need their L3 looked at again, and why. Neighbours of a changed
+   direction are told, not re-planned. Only a change in the unassigned pool or in the
+   shared accounts concerns the whole split of effort. */
+const PART_NAMES={side:'阵营',zone:'责任区',goals:'L4 的优先级、条件或期限',axes:'轴线',own:'我方兵力或状态',enemy:'区内敌情',nodes:'玩家标注的节点',
+ markers:'机场、铁路终点或工事',flanks:'相邻方向',outside:'区外敌军',depth:'敌军纵深',tasks:'任务进度',evidence:'补充的复核依据',constraints:'玩家硬约束'};
+function reviewScope(p){
+ const out={scope:'none',review:[],reuse:[],notify:[],floor:[],global:{pool:!!p.round?.poolBasis&&p.round.poolBasis!==poolKey(p),
+  accounts:!!p.round?.accountsBasis&&p.round.accountsBasis!==accountsKey(p)}};
+ const changed=new Set;
+ for(const d of p.directions){
+  if(!d.cells.length||!d.strategy){out.review.push({id:d.id,name:d.name,need:'l3',reasons:[{part:'missing',text:'尚未划定 L3'}]});changed.add(d.id);continue}
+  const reasons=[],own=basis(p,d).own;
+  if(d.strategy.basis!==basisKey(p,d)){
+   const was=d.strategy.parts,now=basisParts(p,d);
+   if(!was)reasons.push({part:'unknown',text:'依据已变，旧记录没有分项指纹，须整体核对'});
+   else for(const k of new Set([...Object.keys(was),...Object.keys(now)]))if(was[k]!==now[k])reasons.push({part:k,text:PART_NAMES[k]||k});
+  }
+  const end=phaseEnded(d);
+  if(end)reasons.push({part:'milestone',text:end==='met'?'必要里程碑全部达成，需设新阶段':'必要里程碑未能按期达成'});
+  const below=Object.entries(d.strategy.floor||{}).filter(([k,v])=>own[k]<v).map(([k,v])=>({key:k,floor:v,have:own[k]}));
+  if(below.length){out.floor.push({id:d.id,below});if(!reasons.some(r=>r.part==='floor'))reasons.push({part:'floor',text:'现有量低于 L3 规定的最低保留量'})}
+  if(reasons.length){out.review.push({id:d.id,name:d.name,need:'review',reasons});changed.add(d.id)}
+  else out.reuse.push(d.id);
+ }
+ for(const d of p.directions){
+  if(changed.has(d.id)||!d.cells.length)continue;
+  const near=basis(p,d).flanks.neighbours.map(n=>n.id).filter(id=>changed.has(id));
+  if(near.length)out.notify.push({id:d.id,because:near,text:'相邻方向待复评。本方向依据未变，保留现有 L3'});
+ }
+ out.scope=out.global.pool||out.global.accounts?'global':out.review.length?'local':'none';
+ return out;
+}
+function validatePlanning(p,ids,dirs){
+ if(p.intent!=null)check(validIntent(p,p.intent),'玩家意图记录格式有误');
+ if(p.accounts!=null){
+  check(Array.isArray(p.accounts),'共享账户须为列表');
+  const assets=new Set(p.assets.map(a=>a.id));
+  for(const a of p.accounts){
+   check(text(a.id)&&!ids.has(a.id)&&text(a.name)&&Object.hasOwn(ACCOUNT_KINDS,a.kind)&&text(a.unit)&&Number.isFinite(a.total)&&a.total>=0,'共享账户须有 id、name、kind、unit 和非负 total');
+   ids.add(a.id);
+   check(a.allot&&typeof a.allot==='object'&&Object.entries(a.allot).every(([d,v])=>dirs.has(d)&&Number.isFinite(v)&&v>0)&&Number.isFinite(a.hold??0)&&(a.hold??0)>=0,'共享账户的配额须指向已有方向，数量为正');
+   check(allotted(a)+(a.hold||0)<=a.total+1e-9,'「'+a.name+'」的配额加保留超过总量，存在重复预留');
+   check(a.assets==null||(Array.isArray(a.assets)&&a.assets.every(x=>assets.has(x))),'共享账户引用了未知资产');
+   check(a.arrives==null||Number.isInteger(a.arrives.turn),'增援的 arrives 须含整数 turn');
+  }
+ }
+ if(p.requests!=null){
+  check(Array.isArray(p.requests)&&new Set(p.requests.map(r=>r.id)).size===p.requests.length,'调拨申请须为列表，编号不重复');
+  for(const r of p.requests)check(text(r.id)&&validWhat(p,r.what)&&REQUEST_STATES.includes(r.status)&&[r.from,r.to].every(d=>d===null||dirs.has(d))&&strings(r.evidence),'调拨申请记录格式有误');
+ }
+ if(p.reorgs!=null)check(Array.isArray(p.reorgs)&&p.reorgs.every(r=>['split','merge','retire'].includes(r.op)&&Array.isArray(r.from)&&Array.isArray(r.to)&&Array.isArray(r.retired)),'重组记录格式有误');
+ for(const d of p.directions)if(d.strategy?.milestones)check(d.strategy.milestones.every(m=>text(m.id)&&MILESTONE_STATES.includes(m.state)),'里程碑记录格式有误');
+}
 root.Plans={VERSION,W,H,N,ROLES,NODE_TYPES,NODE_SIDES,DERIVED,EVIDENCE_TYPES,addEvidence,cell,xy,uid,check,hash,area,ownerGrid,classify,force,nodes,basis,basisKey,stale,readiness,brief,template,replyTemplate,assign,
- upgrade,validate,direction,rewrite,task,node,demo,blank,refresh,find,transfer,paint,split,merge,combine,retire,update,palette};
+ upgrade,validate,direction,rewrite,task,node,demo,blank,refresh,find,transfer,paint,split,merge,combine,retire,update,palette,
+ FLOOR_KEYS,MILESTONE_STATES,GOAL_STATES,GOAL_MOVES,ACCOUNT_KINDS,REQUEST_STATES,basisParts,review,reviewScope,markMilestone,goalState,goalOrder,editGoal,moveGoal,setIntent,
+ constraintsFor,account,allot,accountView,requestTransfer,ruleTransfer,returnTransfer,reorganize,predecessors,successor};
 })(globalThis);

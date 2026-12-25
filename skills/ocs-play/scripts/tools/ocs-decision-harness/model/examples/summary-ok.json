@@ -1,0 +1,114 @@
+{
+ "schema": "ocs.model.summary/1",
+ "of": "16-MODEL",
+ "keep": {
+  "id": "16-MODEL",
+  "read_point": "64dc9cfd23592405",
+  "level": "L1",
+  "focus": "bridge",
+  "target": "item",
+  "question": {
+   "branch": "main",
+   "game": "demo",
+   "item": "act:task",
+   "lineage": "bridge",
+   "point": "T1",
+   "side": "Axis"
+  },
+  "why": {
+   "grounds": "counterexample",
+   "changed": {},
+   "new_evidence": [
+    "defect:mp"
+   ],
+   "remaining": 2
+  },
+  "escalations": [],
+  "rulings": [],
+  "must_not": [
+   "超出 L2 的预算、时限和成功条件",
+   "答复上报（它不是计划层）",
+   "指定骰点或预设战果",
+   "替对手分损、撤退或选补给"
+  ],
+  "reply": {
+   "fields": [
+    "proposal",
+    "candidate",
+    "batch",
+    "done",
+    "delegation",
+    "input"
+   ],
+   "id": "16-MODEL",
+   "modes": [
+    "decide",
+    "escalate",
+    "wait",
+    "query"
+   ],
+   "must_cite": [
+    "defect:mp"
+   ],
+   "needs_batch": true,
+   "owed_rulings": [],
+   "read_point": "64dc9cfd23592405",
+   "schema": "ocs.model.reply/1"
+  },
+  "limits": {
+   "max": {
+    "tool_rounds": 3,
+    "tool_calls": 8,
+    "requests": 6,
+    "tokens": 120000,
+    "seconds": 900
+   },
+   "used": {
+    "tool_rounds": 1,
+    "tool_calls": 1,
+    "requests": 3,
+    "tokens": 4644,
+    "seconds": 136.1
+   }
+  },
+  "tool_results": [
+   {
+    "tool": "field.route",
+    "args": {
+     "from": "A1",
+     "to": "B2",
+     "via": "north"
+    },
+    "status": "ok",
+    "result": {
+     "mp": 6,
+     "note": "示意结果",
+     "reachable": true
+    }
+   }
+  ],
+  "failed": [
+   {
+    "candidate": {
+     "via": "south"
+    },
+    "reasons": [
+     {
+      "id": "defect:mp",
+      "text": "南路 MP 不够"
+     }
+    ]
+   }
+  ]
+ },
+ "notes": {
+  "situation": "南路 MP 不够已被否决，北路 6MP 可达",
+  "considered": [
+   "南路：defect:mp",
+   "北路：可达，仍在 L2 预算内"
+  ],
+  "open_questions": [
+   "对手是否付防御补给"
+  ]
+ }
+}

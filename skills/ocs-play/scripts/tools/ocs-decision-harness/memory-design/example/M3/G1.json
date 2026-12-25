@@ -1,0 +1,24 @@
+{
+  "id": "G1",
+  "kind": "grand",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "打开通往主目标的通道",
+  "links": [
+    "CAM"
+  ],
+  "data": {
+    "status": "active",
+    "priority": 1,
+    "success": "T3 结束前保持主通道畅通",
+    "review_when": [
+      "主通道被阻断",
+      "战略机动兵力不足"
+    ]
+  }
+}

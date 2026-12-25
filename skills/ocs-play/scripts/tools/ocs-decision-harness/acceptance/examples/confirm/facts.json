@@ -1,0 +1,48 @@
+{
+  "snapshot": "s0",
+  "provider": "test",
+  "clock": {
+    "turn": 1,
+    "sop": 7
+  },
+  "viewer": "Axis",
+  "hexes": {
+    "h1": {
+      "control": "Axis"
+    },
+    "h2": {
+      "control": null
+    }
+  },
+  "units": {
+    "x": {
+      "side": "Axis",
+      "hex": "h0",
+      "steps": 3,
+      "mp_left": 6
+    },
+    "e": {
+      "side": "Allied",
+      "hex": "h2",
+      "steps": 2
+    }
+  },
+  "resources": {
+    "D1": {
+      "T": 2
+    }
+  },
+  "events": [
+    {
+      "id": "E1",
+      "type": "combat",
+      "hex": "h1",
+      "result": "retreat"
+    }
+  ],
+  "values": {},
+  "complete": [
+    "units",
+    "events"
+  ]
+}

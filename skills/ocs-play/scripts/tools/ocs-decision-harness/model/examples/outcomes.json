@@ -1,0 +1,158 @@
+[
+ {
+  "step": "模型请求查询",
+  "outcome": {
+   "action": "tools",
+   "decision": "14-MODEL",
+   "calls": [
+    {
+     "call": 2,
+     "tool": "field.route",
+     "args": {
+      "from": "A1",
+      "to": "B2",
+      "via": "south"
+     }
+    }
+   ],
+   "refused": []
+  }
+ },
+ {
+  "step": "模型作决定",
+  "outcome": {
+   "action": "report",
+   "decision": "14-MODEL",
+   "report": {
+    "candidate": {
+     "via": "south"
+    },
+    "proposal": {
+     "objective": "走南路直取桥头",
+     "success": "移动结束前后续单位有合法通路",
+     "deadline": "T1/7"
+    },
+    "batch": {
+     "tasks": [
+      {
+       "op": "move",
+       "units": [
+        "U1"
+       ],
+       "to": "B2"
+      }
+     ]
+    },
+    "id": "14-MODEL",
+    "events": []
+   },
+   "basis": [
+    "field.route：南路 7MP 可达",
+    "L2：air 上限 1"
+   ]
+  }
+ },
+ {
+  "step": "请求超时",
+  "outcome": {
+   "action": "retry",
+   "decision": "16-MODEL",
+   "how": "resend",
+   "failure": "timeout",
+   "attempt": 1,
+   "max": 2,
+   "wait_seconds": 5,
+   "errors": []
+  }
+ },
+ {
+  "step": "答复不是 JSON",
+  "outcome": {
+   "action": "retry",
+   "decision": "16-MODEL",
+   "how": "repair",
+   "failure": "malformed",
+   "attempt": 1,
+   "max": 2,
+   "wait_seconds": 0,
+   "errors": [
+    {
+     "code": "format",
+     "field": "",
+     "text": "JSON 解析失败：Expecting value: line 1 column 1 (char 0)"
+    }
+   ]
+  }
+ },
+ {
+  "step": "模型上报",
+  "outcome": {
+   "action": "report",
+   "decision": "16-MODEL",
+   "report": {
+    "candidate": {
+     "via": "north"
+    },
+    "escalate": {
+     "event": "T1.011",
+     "evidence": [
+      "field.route#3"
+     ],
+     "threatens": [
+      "L2:1"
+     ],
+     "gap": "原预算内两条路都走不通",
+     "tried": [
+      "改走北路",
+      "推迟一个环节"
+     ],
+     "waiting_cost": "错过本回合过桥窗口",
+     "needs": "追加 1T 或放宽期限到 T2"
+    },
+    "id": "16-MODEL"
+   },
+   "basis": []
+  }
+ },
+ {
+  "step": "额度用完（样例把 L1 的 requests 设为 1）",
+  "outcome": {
+   "action": "suspend",
+   "decision": "20-MODEL",
+   "why": "requests",
+   "to": "player",
+   "used": {
+    "requests": 1,
+    "tool_rounds": 0,
+    "tool_calls": 0,
+    "refused": 0,
+    "tokens": 1587,
+    "seconds": 120.0,
+    "estimated": true,
+    "failures": {
+     "timeout": 1
+    }
+   },
+   "max": {
+    "tool_rounds": 3,
+    "tool_calls": 8,
+    "requests": 1,
+    "tokens": 120000,
+    "seconds": 900
+   },
+   "note": "模型调用在这次决策内停止（requests）。这只说明搜索停止，不说明任务不可达",
+   "how": "玩家可用 grant 追加额度后继续；或把 suggested_report 报回调度器，由调度器转玩家处理",
+   "suggested_report": {
+    "id": "20-MODEL",
+    "wait": {
+     "reason": "模型调用在这次决策内停止（requests）。这只说明搜索停止，不说明任务不可达",
+     "wake": {
+      "events": [
+       "model-budget:20-MODEL"
+      ]
+     }
+    }
+   }
+  }
+ }
+]

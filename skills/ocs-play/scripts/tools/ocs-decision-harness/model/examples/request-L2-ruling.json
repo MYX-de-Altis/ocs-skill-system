@@ -1,0 +1,237 @@
+{
+ "id": "18-MODEL",
+ "instruction": {
+  "changed": {},
+  "clock": {
+   "first": "Axis",
+   "sop": 7,
+   "turn": 1
+  },
+  "escalations": [
+   {
+    "candidate": {
+     "via": "north"
+    },
+    "id": "Ec51918c7",
+    "level": "L1",
+    "request": {
+     "event": "T1.011",
+     "evidence": [
+      "field.route#3"
+     ],
+     "gap": "原预算内两条路都走不通",
+     "needs": "追加 1T 或放宽期限到 T2",
+     "threatens": [
+      "L2:1"
+     ],
+     "tried": [
+      "改走北路",
+      "推迟一个环节"
+     ],
+     "waiting_cost": "错过本回合过桥窗口"
+    },
+    "source": "bridge"
+   }
+  ],
+  "focus": "L2:1",
+  "grounds": "counterexample",
+  "id": "18-MODEL",
+  "kind": "MODEL",
+  "level": "L2",
+  "new_evidence": [
+   "esc:Ec51918c7"
+  ],
+  "profile": "turn_plan",
+  "question": {
+   "affects": [
+    "plan:L3:center",
+    "acceptance"
+   ],
+   "budget": null,
+   "evidence": [
+    "esc:Ec51918c7"
+   ],
+   "facts": {
+    "plan:L3:center": 1
+   },
+   "ident": {
+    "branch": "main",
+    "game": "demo",
+    "item": "plan:L2",
+    "lineage": "L2:1",
+    "point": "T1",
+    "side": "Axis"
+   },
+   "level": "L2",
+   "target": "L2:1",
+   "watch": [
+    "plan:L3:center"
+   ]
+  },
+  "reason": "规划或重规划 L2:1",
+  "remaining": 2,
+  "rulings": [],
+  "snapshot": "snap0"
+ },
+ "limits": {
+  "max": {
+   "tool_rounds": 3,
+   "tool_calls": 8,
+   "requests": 6,
+   "tokens": 120000,
+   "seconds": 900
+  },
+  "used": {
+   "tool_rounds": 0,
+   "tool_calls": 0,
+   "requests": 0,
+   "tokens": 0,
+   "seconds": 0
+  }
+ },
+ "materials": {
+  "chars": 0,
+  "files": {},
+  "folder": null
+ },
+ "read_point": {
+  "clock": {
+   "first": "Axis",
+   "sop": 7,
+   "turn": 1
+  },
+  "digest": "1eed94a1a6f373e5",
+  "facts": {
+   "plan:L3:center": 1
+  },
+  "instruction": "18-MODEL",
+  "question": "7fd907a61c8fa89d",
+  "snapshot": "snap0"
+ },
+ "reply": {
+  "fields": [
+   "proposal",
+   "candidate",
+   "watch",
+   "rulings",
+   "input"
+  ],
+  "id": "18-MODEL",
+  "modes": [
+   "decide",
+   "escalate",
+   "wait",
+   "query"
+  ],
+  "must_cite": [
+   "esc:Ec51918c7"
+  ],
+  "needs_batch": false,
+  "owed_rulings": [
+   "Ec51918c7"
+  ],
+  "read_point": "1eed94a1a6f373e5",
+  "schema": "ocs.model.reply/1"
+ },
+ "role": {
+  "decides": "本回合可验证的目标、时间窗口、优先级、共享资产上限和保留量",
+  "escalate_to": "L3、ORG、L4 或玩家",
+  "level": "L2",
+  "must_not": [
+   "改 L3 的里程碑和资源底线",
+   "给出执行批次或报行动完成",
+   "动用未到账的额度",
+   "替对手作选择"
+  ],
+  "outputs": [
+   "proposal",
+   "candidate",
+   "watch",
+   "rulings",
+   "input",
+   "cache_review"
+  ],
+  "profile": "turn_plan",
+  "reads": [
+   "各方向 L3 和关联 L4",
+   "时间窗口与授权",
+   "日期、天气、先手",
+   "全局及方向预留",
+   "未完成任务",
+   "下级上报"
+  ],
+  "skill": "ocs-strategy",
+  "template": "../.agents/skills/ocs-play\\levels\\L2.md"
+ },
+ "schema": "ocs.model.request/1",
+ "scope": {
+  "branch": "main",
+  "game": "demo",
+  "module": null,
+  "permission": "plan_only",
+  "plans": [
+   "L2:1",
+   "L3:center",
+   "L4",
+   "ORG"
+  ],
+  "scenario": null,
+  "side": "Axis",
+  "sides": [
+   "Axis",
+   "Allied"
+  ],
+  "trial": false
+ },
+ "target": {
+  "focus": "L2:1",
+  "item": null,
+  "kind": "plan",
+  "pending": null
+ },
+ "tools": [
+  {
+   "effect": "read",
+   "name": "memory.head",
+   "summary": "读记忆库的版本、盘面和待决"
+  },
+  {
+   "args": {
+    "topic": "string"
+   },
+   "effect": "read",
+   "name": "memory.rules",
+   "summary": "按主题取本局规则卡和条文"
+  },
+  {
+   "effect": "read",
+   "name": "field.supply",
+   "summary": "补给线与库存"
+  },
+  {
+   "effect": "compute",
+   "name": "calc.odds",
+   "summary": "固定输入下的赔率和战果分布"
+  },
+  {
+   "effect": "simulate",
+   "name": "trial.fork",
+   "summary": "在试算副本上推演一个分支"
+  }
+ ],
+ "turn": {
+  "purpose": "first",
+  "round": 0,
+  "final_only": false
+ },
+ "why": {
+  "changed": {},
+  "grounds": "counterexample",
+  "last_attempt": false,
+  "new_evidence": [
+   "esc:Ec51918c7"
+  ],
+  "reason": "规划或重规划 L2:1",
+  "remaining": 2
+ }
+}

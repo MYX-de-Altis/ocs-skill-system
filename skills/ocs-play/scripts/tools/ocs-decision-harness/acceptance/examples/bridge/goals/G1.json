@@ -1,0 +1,93 @@
+{
+  "id": "G1",
+  "level": "L4",
+  "rev": 1,
+  "title": "第 5 回合结束时控制两座渡口城市",
+  "issued_by": "player",
+  "window": {
+    "deadline": {
+      "turn": 5,
+      "sop": 33
+    }
+  },
+  "criteria": [
+    {
+      "id": "city-a",
+      "text": "控制 C30.10",
+      "condition": {
+        "control": "C30.10",
+        "by": "Axis"
+      },
+      "mode": "at",
+      "at": {
+        "turn": 5,
+        "sop": 33
+      }
+    },
+    {
+      "id": "city-b",
+      "text": "控制 C34.12",
+      "condition": {
+        "control": "C34.12",
+        "by": "Axis"
+      },
+      "mode": "at",
+      "at": {
+        "turn": 5,
+        "sop": 33
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "大胜",
+      "condition": {
+        "all": [
+          {
+            "control": "C30.10",
+            "by": "Axis"
+          },
+          {
+            "control": "C34.12",
+            "by": "Axis"
+          },
+          {
+            "fact": [
+              "values",
+              "vp",
+              "Axis"
+            ],
+            "op": ">=",
+            "value": 12
+          }
+        ]
+      }
+    },
+    {
+      "name": "小胜",
+      "condition": {
+        "at_least": 1,
+        "of": [
+          {
+            "control": "C30.10",
+            "by": "Axis"
+          },
+          {
+            "control": "C34.12",
+            "by": "Axis"
+          }
+        ]
+      }
+    },
+    {
+      "name": "失利",
+      "condition": {
+        "fact": [
+          "snapshot"
+        ],
+        "op": "exists"
+      }
+    }
+  ],
+  "note": "虚构示例。胜利条件由剧本决定，这里只示范写法。"
+}

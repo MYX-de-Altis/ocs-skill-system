@@ -1,0 +1,96 @@
+{
+ "counts": {
+  "decisions": 3,
+  "decisions_open": 1,
+  "decisions_abandoned": 0,
+  "requests": 8,
+  "tool_calls": 2,
+  "tool_refused": 0
+ },
+ "by_level": [
+  {
+   "key": "L1",
+   "decisions": 3,
+   "requests": 7,
+   "tool_calls": 2,
+   "tokens_in": 11099,
+   "tokens_out": 452,
+   "estimated_calls": 3,
+   "seconds": 291.3
+  },
+  {
+   "key": "L2",
+   "decisions": 1,
+   "requests": 1,
+   "tool_calls": 0,
+   "tokens_in": 1500,
+   "tokens_out": 150,
+   "estimated_calls": 0,
+   "seconds": 10.0
+  }
+ ],
+ "by_status": [
+  {
+   "key": "request:final",
+   "decisions": 3,
+   "requests": 3,
+   "tool_calls": 0,
+   "tokens_in": 5000,
+   "tokens_out": 450,
+   "estimated_calls": 0,
+   "seconds": 35.0
+  },
+  {
+   "key": "request:malformed",
+   "decisions": 1,
+   "requests": 1,
+   "tool_calls": 0,
+   "tokens_in": 1433,
+   "tokens_out": 7,
+   "estimated_calls": 1,
+   "seconds": 7.0
+  },
+  {
+   "key": "request:query",
+   "decisions": 2,
+   "requests": 2,
+   "tool_calls": 0,
+   "tokens_in": 3150,
+   "tokens_out": 145,
+   "estimated_calls": 0,
+   "seconds": 17.0
+  },
+  {
+   "key": "request:timeout",
+   "decisions": 2,
+   "requests": 2,
+   "tool_calls": 0,
+   "tokens_in": 3016,
+   "tokens_out": 0,
+   "estimated_calls": 2,
+   "seconds": 240.0
+  },
+  {
+   "key": "tool:ok",
+   "decisions": 2,
+   "requests": 0,
+   "tool_calls": 2,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "estimated_calls": 0,
+   "seconds": 2.3
+  }
+ ],
+ "ledger": {
+  "ledger": 7,
+  "usage": 3,
+  "match": false,
+  "only_in_ledger": [
+   "10-MODEL",
+   "12-MODEL",
+   "6-MODEL",
+   "8-MODEL"
+  ],
+  "only_in_usage": []
+ }
+}

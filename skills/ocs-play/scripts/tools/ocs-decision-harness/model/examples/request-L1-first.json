@@ -1,0 +1,243 @@
+{
+ "id": "14-MODEL",
+ "instruction": {
+  "changed": {},
+  "clock": {
+   "first": "Axis",
+   "sop": 7,
+   "turn": 1
+  },
+  "escalations": [],
+  "focus": "bridge",
+  "grounds": "first",
+  "id": "14-MODEL",
+  "kind": "MODEL",
+  "level": "L1",
+  "new_evidence": [],
+  "profile": "tactical",
+  "question": {
+   "affects": [
+    "air",
+    "route"
+   ],
+   "budget": null,
+   "evidence": [],
+   "facts": {
+    "air": 2,
+    "route": "open"
+   },
+   "ident": {
+    "branch": "main",
+    "game": "demo",
+    "item": "act:task",
+    "lineage": "bridge",
+    "point": "T1",
+    "side": "Axis"
+   },
+   "level": "L1",
+   "target": "bridge",
+   "watch": [
+    "air",
+    "route"
+   ]
+  },
+  "reason": "需要在合法候选中取舍",
+  "remaining": 3,
+  "rulings": [],
+  "snapshot": "snap0"
+ },
+ "limits": {
+  "max": {
+   "tool_rounds": 3,
+   "tool_calls": 8,
+   "requests": 6,
+   "tokens": 120000,
+   "seconds": 900
+  },
+  "used": {
+   "tool_rounds": 0,
+   "tool_calls": 0,
+   "requests": 0,
+   "tokens": 0,
+   "seconds": 0
+  }
+ },
+ "materials": {
+  "chars": 0,
+  "files": {},
+  "folder": null
+ },
+ "read_point": {
+  "clock": {
+   "first": "Axis",
+   "sop": 7,
+   "turn": 1
+  },
+  "digest": "43f29f88af488d73",
+  "facts": {
+   "air": 2,
+   "route": "open"
+  },
+  "instruction": "14-MODEL",
+  "plans": {
+   "L2:1": [
+    "valid",
+    1
+   ],
+   "L3:center": [
+    "valid",
+    1
+   ],
+   "L4": [
+    "valid",
+    1
+   ],
+   "ORG": [
+    "valid",
+    1
+   ]
+  },
+  "question": "b403ee5a05f3ef76",
+  "snapshot": "snap0"
+ },
+ "reply": {
+  "fields": [
+   "proposal",
+   "candidate",
+   "batch",
+   "done",
+   "delegation",
+   "input"
+  ],
+  "id": "14-MODEL",
+  "modes": [
+   "decide",
+   "escalate",
+   "wait",
+   "query"
+  ],
+  "must_cite": [],
+  "needs_batch": true,
+  "owed_rulings": [],
+  "read_point": "43f29f88af488d73",
+  "schema": "ocs.model.reply/1"
+ },
+ "role": {
+  "decides": "在 L2 的成功条件和预算内选定战术分支、止损点和资源申请",
+  "escalate_to": "L2 及以上，或玩家",
+  "level": "L1",
+  "must_not": [
+   "超出 L2 的预算、时限和成功条件",
+   "答复上报（它不是计划层）",
+   "指定骰点或预设战果",
+   "替对手分损、撤退或选补给"
+  ],
+  "outputs": [
+   "proposal",
+   "candidate",
+   "batch",
+   "done",
+   "delegation",
+   "input",
+   "cache_review"
+  ],
+  "profile": "tactical",
+  "reads": [
+   "L2 成功条件和预算",
+   "L3 限制与 L4 优先级",
+   "前置目标",
+   "其他方向的占用",
+   "实际可用资产",
+   "敌情可信度"
+  ],
+  "skill": "ocs-tactics",
+  "template": "../.agents/skills/ocs-play\\levels\\L1.md"
+ },
+ "schema": "ocs.model.request/1",
+ "scope": {
+  "branch": "main",
+  "game": "demo",
+  "module": null,
+  "permission": "plan_only",
+  "plans": [
+   "L2:1",
+   "L3:center",
+   "L4",
+   "ORG"
+  ],
+  "scenario": null,
+  "side": "Axis",
+  "sides": [
+   "Axis",
+   "Allied"
+  ],
+  "trial": false
+ },
+ "target": {
+  "focus": "bridge",
+  "item": {
+   "id": "bridge",
+   "kind": "task",
+   "level": "L1",
+   "sop": [
+    7,
+    8
+   ],
+   "status": "ready",
+   "watch": [
+    "air",
+    "route"
+   ]
+  },
+  "kind": "item",
+  "pending": null
+ },
+ "tools": [
+  {
+   "effect": "read",
+   "name": "memory.head",
+   "summary": "读记忆库的版本、盘面和待决"
+  },
+  {
+   "args": {
+    "topic": "string"
+   },
+   "effect": "read",
+   "name": "memory.rules",
+   "summary": "按主题取本局规则卡和条文"
+  },
+  {
+   "effect": "read",
+   "name": "field.route",
+   "summary": "区域内路径与 MP"
+  },
+  {
+   "effect": "read",
+   "name": "field.supply",
+   "summary": "补给线与库存"
+  },
+  {
+   "effect": "compute",
+   "name": "calc.odds",
+   "summary": "固定输入下的赔率和战果分布"
+  },
+  {
+   "effect": "simulate",
+   "name": "trial.fork",
+   "summary": "在试算副本上推演一个分支"
+  }
+ ],
+ "turn": {
+  "purpose": "first",
+  "round": 0,
+  "final_only": false
+ },
+ "why": {
+  "changed": {},
+  "grounds": "first",
+  "last_attempt": false,
+  "new_evidence": [],
+  "reason": "需要在合法候选中取舍",
+  "remaining": 3
+ }
+}

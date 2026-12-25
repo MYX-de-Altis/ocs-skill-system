@@ -1,0 +1,20 @@
+{
+  "id": "S1",
+  "level": "L3",
+  "rev": 1,
+  "title": "D1 方向：先开桥头通路，再取 C30.10",
+  "parent": "G1",
+  "issued_by": "L3:D1",
+  "authority": ["player", "L3:D1"],
+  "window": {"deadline": {"turn": 5, "sop": 33}},
+  "criteria": [
+    {"id": "m1", "text": "第 1 回合内打开桥头通路", "milestone": true,
+     "by": {"turn": 1, "sop": 33}, "condition": {"goal": "P1", "is": "achieved"}},
+    {"id": "m2", "text": "第 3 回合结束前控制 C30.10", "milestone": true,
+     "by": {"turn": 3, "sop": 33}, "condition": {"control": "C30.10", "by": "Axis"}},
+    {"id": "exhausted", "text": "敌军在本方向已无力反击", "required": false,
+     "condition": {"informal": "敌军在本方向已无力反击", "ask": "player"}}
+  ],
+  "bind": {"plan": "L3:D1", "invalidate": ["L3:D1"]},
+  "note": "虚构示例"
+}

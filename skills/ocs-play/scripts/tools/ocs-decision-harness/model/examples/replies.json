@@ -1,0 +1,373 @@
+{
+ "查询": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "43f29f88af488d73",
+   "query": [
+    {
+     "tool": "field.route",
+     "args": {
+      "from": "A1",
+      "to": "B2",
+      "via": "south"
+     },
+     "why": "有路则直取桥头，无路改为先压制"
+    }
+   ]
+  },
+  "codes": []
+ },
+ "反例：用了没列出的工具": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "43f29f88af488d73",
+   "query": [
+    {
+     "tool": "turn.apply",
+     "args": {
+      "op": "move"
+     },
+     "why": "直接落子看结果"
+    }
+   ]
+  },
+  "codes": [
+   "overreach"
+  ]
+ },
+ "反例：自带核验结论": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "43f29f88af488d73",
+   "proposal": {
+    "objective": "走南路"
+   },
+   "batch": {
+    "tasks": [
+     {
+      "op": "move",
+      "units": [
+       "U1"
+      ],
+      "to": "B2"
+     }
+    ]
+   },
+   "basis": [
+    "route=open"
+   ],
+   "check": {
+    "ok": true
+   }
+  },
+  "codes": [
+   "self_check"
+  ]
+ },
+ "反例：批次里写骰点": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "43f29f88af488d73",
+   "proposal": {
+    "objective": "压制"
+   },
+   "batch": {
+    "tasks": [
+     {
+      "op": "barrage",
+      "units": [
+       "A1"
+      ],
+      "roll": 11
+     }
+    ]
+   },
+   "basis": [
+    "air=2"
+   ]
+  },
+  "codes": [
+   "overreach"
+  ]
+ },
+ "反例：不给依据": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "43f29f88af488d73",
+   "proposal": {
+    "objective": "走南路"
+   },
+   "batch": {
+    "tasks": [
+     {
+      "op": "move",
+      "units": [
+       "U1"
+      ],
+      "to": "B2"
+     }
+    ]
+   }
+  },
+  "codes": [
+   "evidence"
+  ]
+ },
+ "反例：答的是旧读点": {
+  "request": "request-L1-first.json",
+  "reply": {
+   "id": "14-MODEL",
+   "read_point": "0000000000000000",
+   "wait": {
+    "wake": {
+     "facts": [
+      "route"
+     ]
+    }
+   }
+  },
+  "codes": [
+   "stale"
+  ]
+ },
+ "复评后作决定": {
+  "request": "request-L1-followup.json",
+  "reply": {
+   "id": "16-MODEL",
+   "read_point": "64dc9cfd23592405",
+   "proposal": {
+    "objective": "改走北路",
+    "success": "移动结束前后续单位有合法通路",
+    "deadline": "T1/7"
+   },
+   "candidate": {
+    "via": "north"
+   },
+   "batch": {
+    "tasks": [
+     {
+      "op": "move",
+      "units": [
+       "U1"
+      ],
+      "to": "B2",
+      "via": "north"
+     }
+    ]
+   },
+   "basis": [
+    "defect:mp：南路 MP 不够",
+    "field.route：北路 6MP 可达"
+   ]
+  },
+  "codes": []
+ },
+ "反例：复评不提新依据": {
+  "request": "request-L1-followup.json",
+  "reply": {
+   "id": "16-MODEL",
+   "read_point": "64dc9cfd23592405",
+   "proposal": {
+    "objective": "改走北路",
+    "success": "移动结束前后续单位有合法通路",
+    "deadline": "T1/7"
+   },
+   "candidate": {
+    "via": "north"
+   },
+   "batch": {
+    "tasks": [
+     {
+      "op": "move",
+      "units": [
+       "U1"
+      ],
+      "to": "B2",
+      "via": "north"
+     }
+    ]
+   },
+   "basis": [
+    "原方案仍然最好"
+   ]
+  },
+  "codes": [
+   "evidence"
+  ]
+ },
+ "上报": {
+  "request": "request-L1-followup.json",
+  "reply": {
+   "id": "16-MODEL",
+   "read_point": "64dc9cfd23592405",
+   "candidate": {
+    "via": "north"
+   },
+   "escalate": {
+    "event": "T1.011",
+    "evidence": [
+     "field.route#3"
+    ],
+    "threatens": [
+     "L2:1"
+    ],
+    "gap": "原预算内两条路都走不通",
+    "tried": [
+     "改走北路",
+     "推迟一个环节"
+    ],
+    "waiting_cost": "错过本回合过桥窗口",
+    "needs": "追加 1T 或放宽期限到 T2"
+   }
+  },
+  "codes": []
+ },
+ "反例：向不存在的计划上报": {
+  "request": "request-L1-followup.json",
+  "reply": {
+   "id": "16-MODEL",
+   "read_point": "64dc9cfd23592405",
+   "escalate": {
+    "event": "T1.011",
+    "evidence": [
+     "field.route#3"
+    ],
+    "threatens": [
+     "L2:9"
+    ],
+    "gap": "原预算内两条路都走不通",
+    "tried": [
+     "改走北路",
+     "推迟一个环节"
+    ],
+    "waiting_cost": "错过本回合过桥窗口",
+    "needs": "追加 1T 或放宽期限到 T2"
+   }
+  },
+  "codes": [
+   "overreach"
+  ]
+ },
+ "等待": {
+  "request": "request-L1-followup.json",
+  "reply": {
+   "id": "16-MODEL",
+   "read_point": "64dc9cfd23592405",
+   "wait": {
+    "reason": "天气未定",
+    "wake": {
+     "facts": [
+      "weather"
+     ]
+    }
+   }
+  },
+  "codes": []
+ },
+ "答复上报并发布计划": {
+  "request": "request-L2-ruling.json",
+  "reply": {
+   "id": "18-MODEL",
+   "read_point": "1eed94a1a6f373e5",
+   "proposal": {
+    "objective": "打通桥头",
+    "success": "移动结束前有合法通路",
+    "deadline": "T1/7",
+    "guard_t": 3
+   },
+   "candidate": {
+    "turn": 1,
+    "shift": "1T"
+   },
+   "rulings": {
+    "Ec51918c7": {
+     "decision": "amend",
+     "text": "准用 1T，期限不变"
+    }
+   },
+   "watch": [
+    "air",
+    "supply_t"
+   ],
+   "basis": [
+    "esc:Ec51918c7 申请追加 1T",
+    "supply_t=8，保留线 3"
+   ]
+  },
+  "codes": []
+ },
+ "反例：没答上报": {
+  "request": "request-L2-ruling.json",
+  "reply": {
+   "id": "18-MODEL",
+   "read_point": "1eed94a1a6f373e5",
+   "proposal": {
+    "objective": "打通桥头",
+    "success": "移动结束前有合法通路",
+    "deadline": "T1/7",
+    "guard_t": 3
+   },
+   "candidate": {
+    "turn": 1,
+    "shift": "1T"
+   },
+   "watch": [
+    "air",
+    "supply_t"
+   ],
+   "basis": [
+    "esc:Ec51918c7 申请追加 1T",
+    "supply_t=8，保留线 3"
+   ]
+  },
+  "codes": [
+   "incomplete"
+  ]
+ },
+ "反例：回合计划给批次": {
+  "request": "request-L2-ruling.json",
+  "reply": {
+   "id": "18-MODEL",
+   "read_point": "1eed94a1a6f373e5",
+   "proposal": {
+    "objective": "打通桥头",
+    "success": "移动结束前有合法通路",
+    "deadline": "T1/7",
+    "guard_t": 3
+   },
+   "candidate": {
+    "turn": 1,
+    "shift": "1T"
+   },
+   "rulings": {
+    "Ec51918c7": {
+     "decision": "amend",
+     "text": "准用 1T，期限不变"
+    }
+   },
+   "watch": [
+    "air",
+    "supply_t"
+   ],
+   "basis": [
+    "esc:Ec51918c7 申请追加 1T",
+    "supply_t=8，保留线 3"
+   ],
+   "batch": {
+    "tasks": [
+     {
+      "op": "move"
+     }
+    ]
+   }
+  },
+  "codes": [
+   "overreach"
+  ]
+ }
+}

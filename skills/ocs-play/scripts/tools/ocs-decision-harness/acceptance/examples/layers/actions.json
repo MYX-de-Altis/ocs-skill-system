@@ -1,0 +1,9 @@
+[
+  {
+    "type": "move",
+    "side": "Axis",
+    "unit": "X1",
+    "to": "B21.26",
+    "mp_cost": 4
+  }
+]

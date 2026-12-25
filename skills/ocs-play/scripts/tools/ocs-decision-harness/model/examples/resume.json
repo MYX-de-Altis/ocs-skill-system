@@ -1,0 +1,290 @@
+{
+ "schema": "ocs.model.resume/1",
+ "scope": {
+  "game": "demo",
+  "side": "Axis",
+  "sides": [
+   "Axis",
+   "Allied"
+  ],
+  "branch": "main",
+  "permission": "plan_only",
+  "module": null,
+  "scenario": null,
+  "trial": false
+ },
+ "scheduler": {
+  "db": "RUN/loop.sqlite",
+  "seq": 16,
+  "clock": {
+   "turn": 1,
+   "sop": 7,
+   "first": "Axis"
+  },
+  "snapshot": "snap0",
+  "frozen": false,
+  "stopped": null,
+  "confirm": null,
+  "pending": null
+ },
+ "plans": {
+  "L4": {
+   "status": "valid",
+   "version": 1
+  },
+  "ORG": {
+   "status": "valid",
+   "version": 1
+  },
+  "L3:center": {
+   "status": "valid",
+   "version": 1
+  },
+  "L2:1": {
+   "status": "valid",
+   "version": 1
+  }
+ },
+ "items": {
+  "bridge": {
+   "status": "ready",
+   "level": "L1",
+   "sop": [
+    7,
+    8
+   ]
+  }
+ },
+ "escalations": [],
+ "links": {},
+ "usage_db": "RUN/usage.sqlite",
+ "instruction": {
+  "kind": "MODEL",
+  "level": "L1",
+  "profile": "tactical",
+  "focus": "bridge",
+  "question": {
+   "ident": {
+    "game": "demo",
+    "side": "Axis",
+    "branch": "main",
+    "lineage": "bridge",
+    "item": "act:task",
+    "point": "T1"
+   },
+   "facts": {
+    "air": 2,
+    "route": "open"
+   },
+   "evidence": [
+    "defect:mp"
+   ],
+   "affects": [
+    "air",
+    "route",
+    "acceptance"
+   ],
+   "level": "L1",
+   "target": "bridge",
+   "budget": null,
+   "watch": [
+    "air",
+    "route"
+   ]
+  },
+  "grounds": "counterexample",
+  "changed": {},
+  "new_evidence": [
+   "defect:mp"
+  ],
+  "remaining": 2,
+  "reason": "需要在合法候选中取舍",
+  "escalations": [],
+  "rulings": [],
+  "id": "16-MODEL",
+  "clock": {
+   "turn": 1,
+   "sop": 7,
+   "first": "Axis"
+  },
+  "snapshot": "snap0"
+ },
+ "rules": [
+  "先用 verify 核对资料包仍是当前状态，再动手",
+  "同一条指令接着做，不换 id、不新开问题；换会话不构成重新评估的理由",
+  "已执行的工具查询不重做，结果在 usage.tool_results 里",
+  "stage 为 ready_to_report 时直接报回已存的答复，不再问模型",
+  "上次失败的候选和原因在 question.attempts 里，不得原样再提",
+  "已付款、原骰和待决对象不重做、不改写"
+ ],
+ "stage": "awaiting_reply",
+ "next": "上一份请求发出后没有收回。取请求时会记为中断并按重试规则重发",
+ "question": {
+  "key": "b403ee5a05f3ef76",
+  "status": "open",
+  "used": 1,
+  "budget": 3,
+  "wake": null,
+  "attempts": [
+   {
+    "step": "14-MODEL",
+    "grounds": "first",
+    "outcome": "rejected",
+    "reasons": [
+     {
+      "id": "defect:mp",
+      "text": "南路 MP 不够"
+     }
+    ],
+    "candidate": "bed6ecb55a9a9bd9",
+    "params": {
+     "via": "south"
+    },
+    "note": "checked_by:tool:check:L1"
+   }
+  ]
+ },
+ "usage": {
+  "used": {
+   "requests": 4,
+   "tool_rounds": 1,
+   "tool_calls": 1,
+   "refused": 0,
+   "tokens": 4644,
+   "seconds": 136.1,
+   "estimated": true,
+   "failures": {
+    "timeout": 1,
+    "malformed": 1
+   }
+  },
+  "max": {
+   "tool_rounds": 3,
+   "tool_calls": 8,
+   "requests": 6,
+   "tokens": 120000,
+   "seconds": 900
+  },
+  "granted": {},
+  "read_point": {
+   "clock": {
+    "first": "Axis",
+    "sop": 7,
+    "turn": 1
+   },
+   "digest": "64dc9cfd23592405",
+   "facts": {
+    "air": 2,
+    "route": "open"
+   },
+   "instruction": "16-MODEL",
+   "plans": {
+    "L2:1": [
+     "valid",
+     1
+    ],
+    "L3:center": [
+     "valid",
+     1
+    ],
+    "L4": [
+     "valid",
+     1
+    ],
+    "ORG": [
+     "valid",
+     1
+    ]
+   },
+   "question": "b403ee5a05f3ef76",
+   "snapshot": "snap0"
+  },
+  "materials": {
+   "chars": 0,
+   "files": {},
+   "folder": null
+  },
+  "role": {
+   "decides": "在 L2 的成功条件和预算内选定战术分支、止损点和资源申请",
+   "escalate_to": "L2 及以上，或玩家",
+   "level": "L1",
+   "must_not": [
+    "超出 L2 的预算、时限和成功条件",
+    "答复上报（它不是计划层）",
+    "指定骰点或预设战果",
+    "替对手分损、撤退或选补给"
+   ],
+   "outputs": [
+    "proposal",
+    "candidate",
+    "batch",
+    "done",
+    "delegation",
+    "input",
+    "cache_review"
+   ],
+   "profile": "tactical",
+   "reads": [
+    "L2 成功条件和预算",
+    "L3 限制与 L4 优先级",
+    "前置目标",
+    "其他方向的占用",
+    "实际可用资产",
+    "敌情可信度"
+   ],
+   "skill": "ocs-tactics",
+   "template": "../.agents/skills/ocs-play\\levels\\L1.md"
+  },
+  "requests": [
+   {
+    "n": 4,
+    "purpose": "first",
+    "status": "timeout",
+    "errors": []
+   },
+   {
+    "n": 5,
+    "purpose": "resend",
+    "status": "malformed",
+    "errors": [
+     {
+      "code": "format",
+      "field": "",
+      "text": "JSON 解析失败：Expecting value: line 1 column 1 (char 0)"
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "purpose": "repair",
+    "status": "query",
+    "errors": []
+   },
+   {
+    "n": 8,
+    "purpose": "followup",
+    "status": "open",
+    "errors": []
+   }
+  ],
+  "tool_results": [
+   {
+    "tool": "field.route",
+    "args": {
+     "from": "A1",
+     "to": "B2",
+     "via": "north"
+    },
+    "status": "ok",
+    "result": {
+     "mp": 6,
+     "note": "示意结果",
+     "reachable": true
+    }
+   }
+  ],
+  "pending_tools": []
+ },
+ "stale": [],
+ "digest": "f9ef2537263c8c3f"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "S1",
+  "kind": "strategy",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "先打开桥头，再让后续兵力通过",
+  "links": [
+    "D1",
+    "ORDER"
+  ],
+  "data": {
+    "status": "active",
+    "direction": "D1",
+    "intent": "保障后续部队通行",
+    "limits": [
+      "不得动用后续机动预留"
+    ],
+    "reason": "桥头与侧翼交通共用道路",
+    "review_when": [
+      "桥头本回合无法打通",
+      "侧翼失守"
+    ],
+    "decision_doc": "M3/S1.reason.md"
+  }
+}

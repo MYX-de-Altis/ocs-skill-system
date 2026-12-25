@@ -1,0 +1,39 @@
+{
+  "id": "P1",
+  "level": "L2",
+  "rev": 1,
+  "title": "T1 移动结束前打开通路",
+  "parent": "S1",
+  "issued_by": "L2:1",
+  "authority": ["player", "L3:D1", "L2:1"],
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [
+    {"id": "bridge", "text": "桥头任务验收达成", "condition": {"goal": "T1B", "is": "achieved"}},
+    {"id": "reserve", "text": "D1 后续预留仍可用", "latch": false,
+     "condition": {"resource": "T", "holder": "D1-reserve", "op": ">=", "value": 2}}
+  ],
+  "delegates": [
+    {
+      "to": "T1B",
+      "deadline": {"turn": 1, "sop": 8},
+      "criteria": [
+        {"id": "defender-out", "text": "守军撤出 B20.25",
+         "condition": {"count": "units", "where": {"side": "Allied", "hex": "B20.25"}, "op": "==", "value": 0,
+                       "requires": [["hexes", "B20.25", "control"]]}},
+        {"id": "route-open", "text": "通路各格无敌军，保持到移动结束", "mode": "hold",
+         "hold": {"until": {"turn": 1, "sop": 8}},
+         "condition": {"count": "units",
+                       "where": {"side": "Allied", "hex": {"op": "in", "value": ["B20.25", "B20.26", "B21.26"]}},
+                       "op": "==", "value": 0,
+                       "requires": [["hexes", "B20.25", "control"], ["hexes", "B20.26", "control"],
+                                    ["hexes", "B21.26", "control"]]}}
+      ],
+      "fail_when": [
+        {"id": "reserve-touched", "text": "动用了禁止动用的 2T",
+         "condition": {"resource": "T", "holder": "D1-reserve", "op": "<", "value": 2}}
+      ]
+    }
+  ],
+  "bind": {"plan": "L2:1", "invalidate": ["L2:1"]},
+  "note": "虚构示例，沿用 memory-design/example 的 P1"
+}

@@ -1,0 +1,18 @@
+{
+  "note": "样例工具目录，只用来测试读取接口和筛选规则。不是模块 05 的正式目录；条目名取自现有入口，等级和适用范围是示意。",
+  "tools": [
+    {"name": "memory.head", "effect": "read", "summary": "读记忆库的版本、盘面和待决"},
+    {"name": "memory.rules", "effect": "read", "summary": "按主题取本局规则卡和条文", "args": {"topic": "string"}},
+    {"name": "field.route", "effect": "read", "levels": ["L1", "L0"], "sop": ["7-9"], "summary": "区域内路径与 MP"},
+    {"name": "field.supply", "effect": "read", "levels": ["L2", "L1", "L0"], "summary": "补给线与库存"},
+    {"name": "calc.odds", "effect": "compute", "summary": "固定输入下的赔率和战果分布"},
+    {"name": "trial.fork", "effect": "simulate", "levels": ["L3", "L2", "L1"], "summary": "在试算副本上推演一个分支"},
+    {"name": "memory.patch", "effect": "plan_write", "levels": ["L2"], "summary": "向记忆库提交补丁"},
+    {"name": "turn.apply", "effect": "execute", "permission": "execute", "callers": ["executor"], "summary": "正式落子"},
+    {"name": "turn.preview", "effect": "read", "permission": "execute", "levels": ["L0"], "summary": "正式批次预览"},
+    {"name": "check.L3", "effect": "compute", "callers": ["scheduler"], "summary": "方向台校验，只由调度器调用"},
+    {"name": "gb2.rail", "effect": "read", "modules": ["GBII"], "summary": "模组专用的铁路容量表"},
+    {"name": "old.scan", "effect": "read", "status": "retired", "summary": "已停用"},
+    {"name": "mystery", "effect": "magic", "summary": "等级认不出的工具"}
+  ]
+}

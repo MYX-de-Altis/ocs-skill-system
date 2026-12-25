@@ -1,0 +1,51 @@
+{
+  "token": "f5ff8a29b8f48bf5",
+  "goal": "T",
+  "goal_rev": 1,
+  "level": "L1",
+  "title": "开路",
+  "criterion": "soft",
+  "text": "守军已无力反击",
+  "why": "informal",
+  "snapshot": "s0",
+  "at": {
+    "turn": 1,
+    "sop": 7
+  },
+  "required": true,
+  "decide_by": {
+    "turn": 1,
+    "sop": 8
+  },
+  "evidence": "ev-e2627963b8f3c2dc",
+  "to": [
+    "player"
+  ],
+  "question": "验收项“守军已无力反击”是否已经达成？",
+  "program_cannot": "这一项写成了要人判断的条件",
+  "known": [
+    "fact:units/e/steps"
+  ],
+  "missing": [],
+  "options": [
+    {
+      "verdict": "met",
+      "effect": "该项记为达成。其余各项也达成时目标转为 achieved"
+    },
+    {
+      "verdict": "unmet",
+      "effect": "该项记为未达成。目标按期限和其余各项继续，到期记部分达成或到期未达"
+    },
+    {
+      "verdict": "defer",
+      "effect": "暂不裁决，目标保持 awaiting。须写 wake，说明什么事件或时点后再问"
+    }
+  ],
+  "reply": {
+    "token": "f5ff8a29b8f48bf5",
+    "verdict": "met | unmet | defer",
+    "by": "player",
+    "note": "依据，可空",
+    "wake": "verdict 为 defer 时必填"
+  }
+}

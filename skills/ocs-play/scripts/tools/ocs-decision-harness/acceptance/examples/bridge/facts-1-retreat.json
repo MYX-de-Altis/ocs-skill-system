@@ -1,0 +1,84 @@
+{
+  "snapshot": "demo-s1",
+  "provider": "sample@acceptance",
+  "viewer": "Axis",
+  "clock": {
+    "turn": 1,
+    "sop": 7
+  },
+  "hexes": {
+    "B20.25": {
+      "control": "Axis"
+    },
+    "B20.26": {
+      "control": null
+    },
+    "B21.26": {
+      "control": "Allied"
+    },
+    "C30.10": {
+      "control": "Allied"
+    },
+    "C34.12": {
+      "control": "Allied"
+    }
+  },
+  "units": {
+    "X1": {
+      "side": "Axis",
+      "hex": "B19.25",
+      "steps": 3
+    },
+    "A1": {
+      "side": "Allied",
+      "hex": "B19.24",
+      "steps": 1
+    },
+    "A2": {
+      "side": "Allied",
+      "hex": "B21.26",
+      "steps": 2
+    }
+  },
+  "resources": {
+    "D1": {
+      "T": 2
+    },
+    "D1-reserve": {
+      "T": 2
+    }
+  },
+  "events": [
+    {
+      "id": "T1.009",
+      "type": "air_mission",
+      "task": "T1B",
+      "turn": 1,
+      "sop": 7
+    },
+    {
+      "id": "T1.010",
+      "type": "combat",
+      "hex": "B20.25",
+      "result": "retreat",
+      "turn": 1,
+      "sop": 7
+    }
+  ],
+  "values": {
+    "vp": {
+      "Axis": 0
+    },
+    "segment_actor": "Axis"
+  },
+  "complete": [
+    "units",
+    "events"
+  ],
+  "unknown": [
+    [
+      "hexes",
+      "C34.12"
+    ]
+  ]
+}

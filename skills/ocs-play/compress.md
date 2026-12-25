@@ -31,6 +31,12 @@
 
 ## 输入与合格摘要
 
+示例中含一次被否决的尝试。生成和检查这份摘要时均需带上尝试记录。
+
+```powershell
+python -B H/model/cli.py summary H/model/examples/request-L1-followup.json --attempts H/model/examples/attempts.json --check H/model/examples/summary-ok.json
+```
+
 输入是当前请求（样例 `H/model/examples/request-L1-followup.json`）。合格摘要见 `H/model/examples/summary-ok.json`，形如：
 
 ```json

@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ocs.model.reply/1",
+  "title": "模型答复",
+  "description": "信封字段 schema、id、read_point、basis、query 只在会话层使用，不进调度器。其余字段与调度器 MODEL 指令接受的报回字段一一对应。不设任何自我核验字段。",
+  "type": "object",
+  "required": ["id", "read_point"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "ocs.model.reply/1"},
+    "id": {"type": "string", "minLength": 1, "description": "所答指令的 id，原样抄回"},
+    "read_point": {"type": "string", "minLength": 1, "description": "请求里 reply.read_point 的值，原样抄回"},
+    "basis": {
+      "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1},
+      "description": "这次决定依据的事实名、事件号、规则条款或工具结果。复评时须点到 changed 的事实名或 new_evidence 的编号"
+    },
+    "query": {
+      "type": "array", "minItems": 1,
+      "description": "还不能作决定时请求的定向查询。只能用请求 tools 里列出的工具",
+      "items": {
+        "type": "object", "required": ["tool", "args", "why"], "additionalProperties": false,
+        "properties": {
+          "tool": {"type": "string", "minLength": 1},
+          "args": {"type": "object"},
+          "why": {"type": "string", "minLength": 1, "description": "结果会改变哪项取舍"}
+        }
+      }
+    },
+    "candidate": {"description": "方案的实质参数，决策账用它判断是否重复。不给时取 batch，再取 proposal"},
+    "proposal": {"not": {"type": "null"}, "description": "本层的决定。计划层为对象，choice 为该选择的取值"},
+    "batch": {"not": {"type": "null"}, "description": "行动事项交执行器的参数批次"},
+    "done": {"const": true, "description": "行动事项已无后续步骤可派。不表示目标达成"},
+    "watch": {
+      "description": "与本计划有关的事实名。只有这些事实变化才算新依据",
+      "oneOf": [
+        {"type": "array", "items": {"type": "string", "minLength": 1}},
+        {"type": "object", "additionalProperties": {"type": "string"}}
+      ]
+    },
+    "delegation": {"type": "object", "required": ["item"], "description": "随行动批次提交的委托范围，结构见 supervise/delegation.schema.json，由调度器核对"},
+    "input": {"type": "object", "description": "交核算工具的输入，如 {\"reply\": 文件路径}"},
+    "rulings": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "required": ["decision", "text"],
+        "properties": {
+          "decision": {"enum": ["approve", "reject", "amend", "defer"]},
+          "text": {"type": "string", "minLength": 1},
+          "wake": {"type": "object", "minProperties": 1}
+        },
+        "if": {"properties": {"decision": {"const": "defer"}}},
+        "then": {"required": ["decision", "text", "wake"]}
+      }
+    },
+    "escalate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event", "evidence", "threatens", "gap", "tried", "waiting_cost", "needs"],
+      "properties": {
+        "event": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "threatens": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "gap": {"type": "string", "minLength": 1},
+        "tried": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "waiting_cost": {"type": "string", "minLength": 1},
+        "needs": {"type": "string", "minLength": 1}
+      }
+    },
+    "wait": {
+      "type": "object", "required": ["wake"], "additionalProperties": false,
+      "properties": {
+        "reason": {"type": "string"},
+        "wake": {
+          "type": "object", "additionalProperties": false,
+          "anyOf": [{"required": ["facts"]}, {"required": ["events"]}, {"required": ["after"]}],
+          "properties": {
+            "facts": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "events": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "after": {"type": "object", "required": ["turn"], "properties": {"turn": {"type": "integer"}, "sop": {"type": "integer"}}}
+          }
+        }
+      }
+    },
+    "cache_review": {
+      "type": "object", "required": ["token", "verdict", "reason"],
+      "properties": {
+        "token": {"type": "string"},
+        "verdict": {"enum": ["reuse", "revise", "reject"]},
+        "reason": {"type": "string", "minLength": 1},
+        "patch": {"type": "object"}
+      }
+    }
+  }
+}

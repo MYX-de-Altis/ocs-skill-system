@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "id": "x1-arrives",
+      "text": "X1 进入 B21.26",
+      "path": [
+        "units",
+        "X1",
+        "hex"
+      ],
+      "from": "B19.25",
+      "to": "B21.26"
+    },
+    {
+      "id": "mp",
+      "text": "剩余 2 MP",
+      "path": [
+        "units",
+        "X1",
+        "mp_left"
+      ],
+      "to": 2
+    }
+  ],
+  "protect": [
+    [
+      "resources",
+      "D1-reserve"
+    ]
+  ],
+  "ignore": []
+}

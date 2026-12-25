@@ -1,0 +1,49 @@
+{
+  "id": "T",
+  "level": "L1",
+  "rev": 1,
+  "title": "开路",
+  "parent": "P",
+  "issued_by": "L2:1",
+  "window": {
+    "deadline": {
+      "turn": 1,
+      "sop": 8
+    }
+  },
+  "criteria": [
+    {
+      "id": "out",
+      "text": "守军撤出",
+      "condition": {
+        "event": {
+          "type": "combat",
+          "result": "retreat"
+        }
+      }
+    },
+    {
+      "id": "soft",
+      "text": "守军已无力反击",
+      "condition": {
+        "all": [
+          {
+            "unit": "e",
+            "field": "steps",
+            "op": "<=",
+            "value": 2
+          },
+          {
+            "informal": "守军已无力反击"
+          }
+        ]
+      }
+    }
+  ],
+  "bind": {
+    "item": "bridge",
+    "invalidate": [
+      "L2:1"
+    ]
+  }
+}

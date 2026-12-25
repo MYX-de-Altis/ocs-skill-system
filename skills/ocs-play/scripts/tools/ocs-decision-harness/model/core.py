@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 H = HERE.parent
-SKILL = H.parent / '.agents' / 'skills' / 'ocs-play'
+SKILL = H.parents[2]  # ocs-play/scripts/tools/ocs-decision-harness
 
 
 def canon(x):

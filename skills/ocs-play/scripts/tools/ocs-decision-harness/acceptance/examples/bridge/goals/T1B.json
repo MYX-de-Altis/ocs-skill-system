@@ -1,0 +1,32 @@
+{
+  "id": "T1B",
+  "level": "L1",
+  "rev": 1,
+  "title": "使桥头能够通行",
+  "parent": "P1",
+  "parent_rev": 1,
+  "issued_by": "L2:1",
+  "authority": ["player", "L2:1"],
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [
+    {"id": "defender-out", "text": "守军撤出 B20.25", "source": "parent",
+     "condition": {"count": "units", "where": {"side": "Allied", "hex": "B20.25"}, "op": "==", "value": 0,
+                   "requires": [["hexes", "B20.25", "control"]]}},
+    {"id": "route-open", "text": "通路各格无敌军，保持到移动结束", "source": "parent", "mode": "hold",
+     "hold": {"until": {"turn": 1, "sop": 8}},
+     "condition": {"count": "units",
+                   "where": {"side": "Allied", "hex": {"op": "in", "value": ["B20.25", "B20.26", "B21.26"]}},
+                   "op": "==", "value": 0,
+                   "requires": [["hexes", "B20.25", "control"], ["hexes", "B20.26", "control"],
+                                ["hexes", "B21.26", "control"]]}},
+    {"id": "air-kept", "text": "只用一架飞机", "required": false,
+     "condition": {"event": {"type": "air_mission", "task": "T1B"}, "op": "<=", "value": 1}}
+  ],
+  "fail_when": [
+    {"id": "reserve-touched", "text": "动用了禁止动用的 2T", "source": "parent",
+     "condition": {"resource": "T", "holder": "D1-reserve", "op": "<", "value": 2}}
+  ],
+  "reopen": {"watch": ["route-open"], "until": {"turn": 1, "sop": 8}, "max": 1},
+  "bind": {"item": "bridge", "invalidate": ["L2:1"]},
+  "note": "虚构示例，沿用 memory-design/example 的 T1B"
+}

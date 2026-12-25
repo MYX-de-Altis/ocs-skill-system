@@ -1,0 +1,12 @@
+{
+  "token": "f5ff8a29b8f48bf5",
+  "recommend": "met",
+  "verdict": "met",
+  "by": "player",
+  "for": [
+    {
+      "ref": "fact:units/e/steps",
+      "note": "守军只剩 2 步"
+    }
+  ]
+}

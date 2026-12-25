@@ -1,0 +1,35 @@
+{
+  "id": "P1",
+  "kind": "turn",
+  "level": "M2",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "T1 移动结束前打开通路",
+  "links": [
+    "S1"
+  ],
+  "data": {
+    "strategy_ids": [
+      "S1"
+    ],
+    "turn": 1,
+    "deadline": {
+      "sop": 8,
+      "point": "end"
+    },
+    "success": [
+      "桥头可通行",
+      "D1 后续预留仍可用"
+    ],
+    "budget_T": 4,
+    "reservation_ids": [
+      "H1",
+      "H2"
+    ],
+    "baseline": "DEMO:start"
+  }
+}

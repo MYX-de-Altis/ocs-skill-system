@@ -1,0 +1,18 @@
+[
+ {
+  "step": "14-MODEL",
+  "grounds": "first",
+  "outcome": "rejected",
+  "reasons": [
+   {
+    "id": "defect:mp",
+    "text": "南路 MP 不够"
+   }
+  ],
+  "candidate": "bed6ecb55a9a9bd9",
+  "params": {
+   "via": "south"
+  },
+  "note": "checked_by:tool:check:L1"
+ }
+]

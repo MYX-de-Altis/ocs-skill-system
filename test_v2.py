@@ -6,6 +6,23 @@ from test_system import S, cli
 sys.path.insert(0,str(S))
 import play
 
+class BundledTools(unittest.TestCase):
+    def test_documented_tool_paths(self):
+        import re
+        h = S / 'tools' / 'ocs-decision-harness'
+        for doc in S.parents[1].glob('ocs-*/**/*.md'):
+            if S in doc.parents:
+                continue
+            for ref in re.findall(r'\bH/([a-zA-Z0-9_./-]+)', doc.read_text('utf8')):
+                self.assertTrue((h / ref).exists(), '{} refers to missing {}'.format(doc, ref))
+
+    def test_summary_example(self):
+        model = S / 'tools' / 'ocs-decision-harness' / 'model'
+        ex = model / 'examples'
+        result = cli(model / 'cli.py', 'summary', ex / 'request-L1-followup.json',
+                     '--attempts', ex / 'attempts.json', '--check', ex / 'summary-ok.json')
+        self.assertTrue(result['ok'], result)
+
 class Bundle(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()

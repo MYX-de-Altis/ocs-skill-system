@@ -1,0 +1,82 @@
+{
+  "id": "demo-rules",
+  "version": "1",
+  "covers": [
+    "move"
+  ],
+  "rules": [
+    {
+      "id": "actor",
+      "cite": "示例：行动方",
+      "text": "动作须由当前环节的行动方作出",
+      "require": {
+        "fact": [
+          "action",
+          "side"
+        ],
+        "op": "==",
+        "value": {
+          "ref": [
+            "values",
+            "segment_actor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mp",
+      "cite": "示例：移动力",
+      "applies": {
+        "type": "move"
+      },
+      "text": "花费不超过可用移动力",
+      "require": {
+        "fact": [
+          "action",
+          "mp_cost"
+        ],
+        "op": "<=",
+        "value": {
+          "ref": [
+            "units",
+            {
+              "ref": [
+                "action",
+                "unit"
+              ]
+            },
+            "mp_left"
+          ]
+        }
+      }
+    },
+    {
+      "id": "arrive",
+      "cite": "示例：落点",
+      "applies": {
+        "type": "move"
+      },
+      "on": "after",
+      "text": "移动后单位在声明的终点",
+      "require": {
+        "fact": [
+          "units",
+          {
+            "ref": [
+              "action",
+              "unit"
+            ]
+          },
+          "hex"
+        ],
+        "op": "==",
+        "value": {
+          "ref": [
+            "action",
+            "to"
+          ]
+        }
+      }
+    }
+  ]
+}

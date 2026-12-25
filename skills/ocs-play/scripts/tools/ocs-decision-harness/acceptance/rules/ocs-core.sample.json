@@ -1,0 +1,34 @@
+{
+  "id": "ocs-core-sample",
+  "version": "0.1",
+  "note": "规则集写法示例，只含与模组无关的三条通用不变量，出处未逐条核对规则书。covers 为空：用它核不出问题时结论是 undetermined，不是 legal。各游戏的规则集另建文件，核对过出处并确认某类动作已覆盖全后才把该类型写进 covers。",
+  "covers": [],
+  "rules": [
+    {
+      "id": "actor",
+      "cite": "OCS 4.3 行动序列（待核对条款号）",
+      "text": "动作须由当前环节的行动方作出",
+      "require": {"fact": ["action", "side"], "op": "==", "value": {"ref": ["values", "segment_actor"]}}
+    },
+    {
+      "id": "mp-within-allowance",
+      "cite": "OCS 4.3 地面移动（待核对条款号）",
+      "applies": {"type": "move"},
+      "text": "本次移动的花费不超过单位剩余移动力",
+      "require": {
+        "fact": ["action", "mp_cost"], "op": "<=",
+        "value": {"ref": ["units", {"ref": ["action", "unit"]}, "mp_left"]}
+      }
+    },
+    {
+      "id": "pay-from-stock",
+      "cite": "OCS 4.3 补给（待核对条款号）",
+      "applies": {"type": "pay"},
+      "text": "支付前，支付方的该项库存不少于支付数",
+      "require": {
+        "fact": ["resources", {"ref": ["action", "payer"]}, {"ref": ["action", "resource"]}], "op": ">=",
+        "value": {"ref": ["action", "amount"]}
+      }
+    }
+  ]
+}

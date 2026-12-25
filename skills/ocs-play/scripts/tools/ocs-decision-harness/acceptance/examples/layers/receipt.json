@@ -1,0 +1,10 @@
+{
+  "status": "confirmed",
+  "start": "demo-s2",
+  "snapshot": "demo-s3",
+  "batch_sha": "0123456789abcdef",
+  "events": [
+    "T1.015"
+  ],
+  "by": "tool:test-replay"
+}

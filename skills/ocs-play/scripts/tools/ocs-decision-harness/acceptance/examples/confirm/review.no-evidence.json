@@ -1,0 +1,16 @@
+{
+  "token": "f5ff8a29b8f48bf5",
+  "recommend": "unmet",
+  "for": [
+    {
+      "ref": "proposal:L1",
+      "note": "方案说明里写了敌军已崩溃"
+    },
+    {
+      "ref": "fact:units/e/morale",
+      "note": "士气低"
+    }
+  ],
+  "against": [],
+  "unknowns": []
+}
