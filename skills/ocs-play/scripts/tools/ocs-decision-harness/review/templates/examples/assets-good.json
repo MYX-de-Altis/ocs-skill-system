@@ -1,0 +1,39 @@
+{
+  "scope": "D1 方向，T1 移动与突袭",
+  "as_of": "T1/8",
+  "assets": [
+    {
+      "id": "U1",
+      "type": "装甲营",
+      "assigned_to": "D1",
+      "holder_source": "memory:D1",
+      "planned_use": "突袭桥头",
+      "actual_use": "完成突袭并占领桥头",
+      "effect": "decisive",
+      "evidence": [
+        "receipt:12-EXECUTE",
+        "event:T1.010"
+      ]
+    },
+    {
+      "id": "H2",
+      "type": "预留 2T",
+      "assigned_to": "D1",
+      "holder_source": "memory:H2",
+      "planned_use": "后续推进",
+      "actual_use": "整回合未动用",
+      "effect": "idle",
+      "evidence": [
+        "memory:H2"
+      ],
+      "alternative": {
+        "use": "本回合拨 1T 给 D2 的炮击",
+        "known_then": [
+          "fact:route",
+          "memory:P1"
+        ]
+      }
+    }
+  ],
+  "summary": "主攻资产用在了决定点上；预留补给本回合闲置，是否错配取决于下回合是否按计划动用"
+}

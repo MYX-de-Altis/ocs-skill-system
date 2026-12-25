@@ -1,0 +1,51 @@
+{
+ "schema": "ocs-perception/transport/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "VMOD buildFile.xml 中 Rail/Sea Cap 图的 Zone 定义，底图 images/Rail-Sea-Cap.png，容量标志的 Change Sector 图层图片名",
+  "method": "Zone 的名称和矩形取自 buildFile；标志图层按图片名顺序对应图组和加值",
+  "verified": "本机 7.1+7.2 初设与 T1 存档读出的各标志落格与图层一致；容量点数的规则含义（OCS 13.3a 每点运 1 SP 或 1 RE）未经对局验收"
+ },
+ "notes": [
+  "上排 1–10 为容量点数，下排 0T–3T 为不足一点的零头（1 点 = 4T）",
+  "同一方每个图组一枚标志。图层名带 +10、+20 时在落格点数上加相应数值",
+  "铁路线、多线铁路、铁路终点的连通范围未数字化，只读出各图上的 Railhead 标志位置"
+ ],
+ "track": {
+  "map": "Rail/Sea Cap",
+  "zones": [
+   {"name": "1 RE", "points": 1, "box": [22, 87, 94, 160]},
+   {"name": "2 RE", "points": 2, "box": [94, 87, 169, 160]},
+   {"name": "3 RE", "points": 3, "box": [169, 87, 243, 160]},
+   {"name": "4 RE", "points": 4, "box": [243, 87, 317, 160]},
+   {"name": "5 RE", "points": 5, "box": [317, 87, 391, 160]},
+   {"name": "6 RE", "points": 6, "box": [391, 87, 465, 160]},
+   {"name": "7 RE", "points": 7, "box": [465, 87, 538, 160]},
+   {"name": "8 RE", "points": 8, "box": [538, 87, 615, 160]},
+   {"name": "9 RE", "points": 9, "box": [615, 87, 688, 160]},
+   {"name": "10 RE", "points": 10, "box": [688, 87, 763, 160]},
+   {"name": "0 T", "points": 0, "box": [20, 180, 94, 254]},
+   {"name": "1T", "points": 0.25, "box": [94, 180, 169, 254]},
+   {"name": "2T", "points": 0.5, "box": [169, 180, 242, 254]},
+   {"name": "3T", "points": 0.75, "box": [242, 180, 317, 254]}
+  ],
+  "markers": {
+   "Axis Rail Cap": {"side": "Axis", "kind": "rail", "layer": "Change Sector",
+    "levels": [["GBII", 0], ["EatG", 0], ["CB", 0]]},
+   "Soviet Rail Cap": {"side": "Allied", "kind": "rail", "layer": "Change Sector",
+    "levels": [["GBII", 0], ["GBII", 10], ["GBII", 20], ["EatG", 0], ["EatG", 10], ["CB", 0]]},
+   "Axis Sea Cap": {"side": "Axis", "kind": "sea", "layer": null, "levels": [["Black Sea", 0]]},
+   "Soviet Sea Cap": {"side": "Allied", "kind": "sea", "layer": "Change Sector",
+    "levels": [["Black Sea", 0], ["Caspian Sea", 0]]}
+  }
+ },
+ "vehicles": {
+  "name": "(Truck|Wagon|truck)$",
+  "points_state": "transport_points",
+  "load_state": "T",
+  "t_per_point": 4,
+  "note": "多点车辆的 T 为整枚载货量。超过 8 点的延补队没有可读载货量"
+ },
+ "railhead_name": "^Railhead ",
+ "rules": ["ocs:13.2", "ocs:13.3a"]
+}

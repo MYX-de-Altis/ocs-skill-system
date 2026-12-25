@@ -1,0 +1,25 @@
+{
+ "schema": "ocs-perception/calendar/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "模组自带的到达表图（Axis OOA / Soviet OOA 各月份图）上的算子，由存档直接读出",
+  "method": "按图名解析阵营和月份。算子在表内的具体到达日期、入场位置和条件印在底图上，未数字化",
+  "verified": "本机 7.1+7.2 初设：轴心 17 张、苏军 21 张到达表均能解析出年月"
+ },
+ "notes": [
+  "到达表只说明该月份区间内计划到达，属于预测资料，不计入当前可用兵力",
+  "撤回、换装、补充表（CB Axis Repl Table 等）和补给到达表（CB Axis/Soviet Supply Tables）只有图像，未数字化",
+  "场外框（Offboard Boxes）里的算子含空军基地、预备等多种用途，只列数量，不判定可否入场"
+ ],
+ "arrival_maps": [
+  {"pattern": "^(Axis|Soviet) OOA (.+) (\\d{4})$", "side": {"Axis": "Axis", "Soviet": "Allied"}}
+ ],
+ "months": {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6, "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12},
+ "holding": {
+  "offboard": {"Axis": ["Axis Offboard Boxes"], "Allied": ["Allied Offboard Boxes", "Soviet South Edge Box", "Soviet Front Reserve Box"]},
+  "setup": {"Axis": ["Axis Set Up"], "Allied": ["Allied Set Up"]},
+  "dead": {"Axis": ["Axis Dead Pile"], "Allied": ["Allied Dead Pile"]}
+ },
+ "withdrawals": null,
+ "supply_arrivals": null
+}

@@ -1,0 +1,94 @@
+{
+ "schema": "ocs-perception/weather/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "VMOD 内图表 images/CB Weather Table.jpg、images/CB Movement TEC.jpg，回合与天气记录板 images/CB Turn Track.jpg（733×910）",
+  "method": "天气表逐行人工转录；记录板各格的像素范围按底图估计",
+  "verified": "Dry 格、Air Ops 格、October、日期 1 四处与本机 7.1+7.2 初设及 T1 存档中标志的实际位置相符；其余格和点只按底图估计，verified 为 false"
+ },
+ "regions": {
+  "north": "GBII 与 EatG 各图（含 Case Blue 与 EatG 的重叠区）",
+  "south": "Case Blue 各图"
+ },
+ "states": {
+  "dry": {"label": "Dry", "column": "normal", "frozen": [], "ice_pak": [], "effects": []},
+  "lt_mud": {"label": "Lt Mud", "column": "lt_mud", "frozen": [], "ice_pak": [], "effects": ["1941 年首个 Lt Mud 回合适用 2.3a 征用马车"]},
+  "mud": {"label": "Mud", "column": "mud", "frozen": [], "ice_pak": [], "effects": ["1941 年首个 Mud 回合适用 2.3a 征用马车"]},
+  "lt_freeze": {"label": "Lt Freeze", "column": "normal", "frozen": [], "ice_pak": ["volga_class_river"],
+   "effects": ["2.3b 德军卡车损耗、2.3c 德军冻伤（1941 年各一次）"]},
+  "mod_freeze": {"label": "Mod Freeze", "column": "normal", "frozen": ["minor_river", "kerch_strait", "swamp", "small_lake"], "ice_pak": ["volga_class_river"],
+   "effects": ["2.3b、2.3c 同上"]},
+  "deep_freeze": {"label": "Deep Freeze", "column": "normal", "frozen": ["minor_river", "major_river", "volga_class_river", "kerch_strait", "swamp", "small_lake", "lake"], "ice_pak": [],
+   "effects": ["航空基地整备减半", "2.3b、2.3c 同上"]}
+ },
+ "flight": {
+  "normal": "所有阶段都可执行航空行动",
+  "limited": "只在本方常规移动阶段可执行航空行动，航空整备照常"
+ },
+ "south_of_north": {"dry": "dry", "lt_mud": "dry", "mud": "lt_mud", "lt_freeze": "lt_mud", "mod_freeze": "lt_freeze", "deep_freeze": "mod_freeze"},
+ "turn_days": [1, 5, 8, 12, 15, 19, 22, 26, 29],
+ "table": {
+  "columns": ["dry", "lt_mud", "mud", "lt_freeze", "mod_freeze", "deep_freeze"],
+  "note": "一枚骰。columns 为北区结果，南区按 south_of_north 换算。每行给各列的骰点范围，null 表示不出现；flight_limited 以内为 Limited，其余为 Normal",
+  "rows": [
+   {"month": 1, "days": [1, 8], "dice": [null, null, null, null, null, [1, 6]], "flight_limited": [1, 3]},
+   {"month": 1, "days": [12, 19], "dice": [null, null, null, null, [1, 2], [3, 6]], "flight_limited": [1, 3]},
+   {"month": 1, "days": [22, 29], "dice": [null, null, null, [1, 2], [3, 4], [5, 6]], "flight_limited": [1, 3]},
+   {"month": 2, "days": [1, 8], "dice": [null, null, null, [1, 2], [3, 5], [6, 6]], "flight_limited": [1, 3]},
+   {"month": 2, "days": [12, 19], "dice": [null, null, null, [1, 3], [4, 6], null], "flight_limited": [1, 4]},
+   {"month": 2, "days": [22, 26], "dice": [null, null, null, [1, 5], [6, 6], null], "flight_limited": [1, 4]},
+   {"month": 3, "days": [1, 8], "dice": [null, null, null, [1, 6], null, null], "flight_limited": [1, 3]},
+   {"month": 3, "days": [12, 19], "dice": [null, [1, 1], [2, 3], [4, 6], null, null], "flight_limited": [1, 3]},
+   {"month": 3, "days": [22, 29], "dice": [null, [1, 3], [4, 5], [6, 6], null, null], "flight_limited": [1, 3]},
+   {"month": 4, "days": [1, 8], "dice": [null, [1, 4], [5, 6], null, null, null], "flight_limited": [1, 2]},
+   {"month": 4, "days": [12, 19], "dice": [[1, 1], [2, 4], [5, 6], null, null, null], "flight_limited": [1, 2]},
+   {"month": 4, "days": [22, 29], "dice": [[1, 3], [4, 6], null, null, null, null], "flight_limited": [1, 2]},
+   {"month": 5, "days": [1, 29], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 6, "days": [1, 29], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 7, "days": [1, 29], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 8, "days": [1, 29], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 9, "days": [1, 29], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 10, "days": [1, 8], "dice": [[1, 6], null, null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 10, "days": [12, 19], "dice": [[1, 4], [5, 6], null, null, null, null], "flight_limited": [1, 1]},
+   {"month": 10, "days": [22, 29], "dice": [[1, 2], [3, 5], [6, 6], null, null, null], "flight_limited": [1, 2]},
+   {"month": 11, "days": [1, 8], "dice": [null, [1, 3], [4, 4], [5, 6], null, null], "flight_limited": [1, 3]},
+   {"month": 11, "days": [12, 15], "dice": [null, [1, 2], [3, 3], [4, 6], null, null], "flight_limited": [1, 3]},
+   {"month": 11, "days": [19, 29], "dice": [null, null, null, [1, 4], [5, 5], [6, 6]], "flight_limited": [1, 4]},
+   {"month": 12, "days": [1, 8], "dice": [null, null, null, [1, 2], [3, 4], [5, 6]], "flight_limited": [1, 4]},
+   {"month": 12, "days": [12, 19], "dice": [null, null, null, [1, 1], [2, 3], [4, 6]], "flight_limited": [1, 4]},
+   {"month": 12, "days": [22, 29], "dice": [null, null, null, null, null, [1, 6]], "flight_limited": [1, 4]}
+  ]
+ },
+ "track": {
+  "map": "Turn/Weather",
+  "ground_markers": {"Ground North": "north", "Ground South": "south"},
+  "flight_markers": {"Flight North": "north", "Flight South": "south"},
+  "flight_layer": {"label": "Limited Flight", "values": {"1": "normal", "2": "limited"}},
+  "ground_boxes": [
+   {"state": "dry", "box": [0, 640, 108, 756], "verified": true},
+   {"state": "lt_mud", "box": [108, 640, 216, 756], "verified": false},
+   {"state": "mud", "box": [216, 640, 326, 756], "verified": false},
+   {"state": "lt_freeze", "box": [224, 760, 333, 878], "verified": false},
+   {"state": "mod_freeze", "box": [333, 760, 441, 878], "verified": false},
+   {"state": "deep_freeze", "box": [441, 760, 550, 878], "verified": false}
+  ],
+  "month_marker": "Month",
+  "month_points": [
+   {"month": 1, "at": [350, 22], "verified": false}, {"month": 2, "at": [497, 60], "verified": false},
+   {"month": 3, "at": [602, 165], "verified": false}, {"month": 4, "at": [627, 305], "verified": false},
+   {"month": 5, "at": [590, 455], "verified": false}, {"month": 6, "at": [500, 560], "verified": false},
+   {"month": 7, "at": [350, 600], "verified": false}, {"month": 8, "at": [200, 557], "verified": false},
+   {"month": 9, "at": [95, 455], "verified": false}, {"month": 10, "at": [70, 305], "verified": true},
+   {"month": 11, "at": [95, 160], "verified": false}, {"month": 12, "at": [200, 60], "verified": false}
+  ],
+  "turn_marker": "Turn",
+  "turn_points": [
+   {"day": 1, "at": [350, 125], "verified": true}, {"day": 5, "at": [470, 165], "verified": false},
+   {"day": 8, "at": [530, 282], "verified": false}, {"day": 12, "at": [505, 405], "verified": false},
+   {"day": 15, "at": [415, 490], "verified": false}, {"day": 19, "at": [285, 490], "verified": false},
+   {"day": 22, "at": [185, 405], "verified": false}, {"day": 26, "at": [165, 290], "verified": false},
+   {"day": 29, "at": [228, 165], "verified": false}
+  ],
+  "max_point_distance": 70
+ }
+}

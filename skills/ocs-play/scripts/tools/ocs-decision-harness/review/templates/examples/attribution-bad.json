@@ -1,0 +1,17 @@
+{
+  "target": "bridge",
+  "level": "L1",
+  "result": "failed",
+  "causes": [
+    {
+      "type": "planning",
+      "claim": "这次突袭失败，说明从正面过桥的方案是错的",
+      "weight": 1,
+      "evidence": [
+        "event:T1.R1=3"
+      ],
+      "counterfactual": "应该绕行"
+    }
+  ],
+  "undetermined": []
+}

@@ -1,0 +1,267 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 目标验收条件 v1",
+  "description": "一个目标的验收说明。与模组无关：格号、单位、资源名都只是事实快照里的键。",
+  "type": "object",
+  "required": ["id", "level", "rev", "title", "criteria"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "level": {"enum": ["L4", "ORG", "L3", "L2", "L1", "L0"]},
+    "rev": {"type": "integer", "minimum": 1},
+    "title": {"type": "string", "minLength": 1},
+    "parent": {"type": "string", "minLength": 1, "description": "上级目标的 id"},
+    "parent_rev": {"type": "integer", "minimum": 1, "description": "继承条件时上级目标的版本"},
+    "issued_by": {"type": "string", "minLength": 1, "description": "谁定的验收条件，如 player、L2:1"},
+    "authority": {
+      "type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true,
+      "description": "谁可以取消、重开或改版。缺省为 player 和 issued_by"
+    },
+    "initial": {"enum": ["draft", "active"], "description": "缺省 active"},
+    "window": {
+      "type": "object",
+      "properties": {"from": {"$ref": "#/definitions/point"}, "deadline": {"$ref": "#/definitions/point"}},
+      "additionalProperties": false
+    },
+    "criteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/criterion"}},
+    "fail_when": {"type": "array", "items": {"$ref": "#/definitions/clause"}, "description": "任一成立即失败"},
+    "outcomes": {
+      "type": "array",
+      "description": "按顺序取第一个成立的结局，如各级胜利。主要给 L4 用",
+      "items": {
+        "type": "object", "required": ["name", "condition"], "additionalProperties": false,
+        "properties": {"name": {"type": "string", "minLength": 1}, "condition": {"$ref": "#/definitions/condition"}}
+      }
+    },
+    "reopen": {
+      "type": "object", "required": ["watch"], "additionalProperties": false,
+      "description": "达成之后哪些条件丢失要重新打开目标",
+      "properties": {
+        "watch": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+        "until": {"$ref": "#/definitions/point"},
+        "max": {"type": "integer", "minimum": 0, "description": "程序自动重开的次数上限，缺省 1"}
+      }
+    },
+    "delegates": {
+      "type": "array",
+      "description": "上级给下级目标指定的验收条件。下级必须原样带上，只能加不能减",
+      "items": {
+        "type": "object", "required": ["to"], "additionalProperties": false,
+        "properties": {
+          "to": {"type": "string", "minLength": 1},
+          "criteria": {"type": "array", "items": {"$ref": "#/definitions/criterion"}},
+          "fail_when": {"type": "array", "items": {"$ref": "#/definitions/clause"}},
+          "deadline": {"$ref": "#/definitions/point"}
+        }
+      }
+    },
+    "bind": {
+      "type": "object", "additionalProperties": false,
+      "description": "与调度器的对应关系",
+      "properties": {
+        "item": {"type": "string", "minLength": 1, "description": "调度器事项 id"},
+        "plan": {"type": "string", "minLength": 1, "description": "调度器计划键，如 L2:1"},
+        "invalidate": {
+          "type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true,
+          "description": "目标失败、过期、部分达成、重开或条件丢失时要重评的计划键"
+        }
+      }
+    },
+    "note": {"type": "string"}
+  },
+  "definitions": {
+    "point": {
+      "type": "object", "required": ["turn", "sop"], "additionalProperties": false,
+      "description": "时点。sop 是时序表里的节点序号。期限缺省取 end，快照时钟缺省取 start",
+      "properties": {
+        "turn": {"type": "integer", "minimum": 0},
+        "sop": {"type": "integer", "minimum": 0},
+        "point": {"enum": ["start", "end"]}
+      }
+    },
+    "path": {
+      "type": "array", "minItems": 1,
+      "description": "事实路径。元素可以是 {\"ref\": 路径}，取另一项事实的值作键",
+      "items": {
+        "oneOf": [
+          {"type": "string"}, {"type": "integer"},
+          {"type": "object", "required": ["ref"], "additionalProperties": false,
+           "properties": {"ref": {"$ref": "#/definitions/path"}}}
+        ]
+      }
+    },
+    "op": {"enum": ["==", "!=", "<", "<=", ">", ">=", "in", "not_in", "contains", "exists", "absent"]},
+    "count_op": {"enum": ["==", "!=", "<", "<=", ">", ">="]},
+    "where": {
+      "type": "object",
+      "description": "字段名 → 字面值，或 {op, value}。字段名用 / 分隔可取嵌套字段"
+    },
+    "clause": {
+      "type": "object", "required": ["id", "condition"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "text": {"type": "string"},
+        "source": {"enum": ["own", "parent"]},
+        "condition": {"$ref": "#/definitions/condition"}
+      }
+    },
+    "criterion": {
+      "type": "object", "required": ["id", "condition"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "text": {"type": "string"},
+        "required": {"type": "boolean", "description": "缺省 true。非必需项只计入进度"},
+        "weight": {"type": "number", "exclusiveMinimum": 0, "description": "缺省 1"},
+        "source": {"enum": ["own", "parent"], "description": "parent 表示上级指定，下级不得改动"},
+        "milestone": {"type": "boolean", "description": "阶段里程碑，L3 用"},
+        "mode": {
+          "enum": ["instant", "hold", "at"],
+          "description": "instant 期限前任一次成立即可；hold 须保持到 hold.until；at 在指定时点复查一次"
+        },
+        "latch": {"type": "boolean", "description": "instant 成立后是否锁定，缺省 true"},
+        "hold": {
+          "type": "object", "required": ["until"], "additionalProperties": false,
+          "properties": {"until": {"$ref": "#/definitions/point"}}
+        },
+        "at": {"$ref": "#/definitions/point"},
+        "by": {"$ref": "#/definitions/point", "description": "本项自己的期限"},
+        "condition": {"$ref": "#/definitions/condition"}
+      }
+    },
+    "condition": {
+      "description": "各写法都可带 id、text、requires。requires 列出必须看得到的事实：看不到时本条件记 unknown，count 则视为清单不完整",
+      "oneOf": [
+        {
+          "type": "object", "required": ["all"], "additionalProperties": false,
+          "properties": {
+            "all": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/condition"}},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["any"], "additionalProperties": false,
+          "properties": {
+            "any": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/condition"}},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["at_least", "of"], "additionalProperties": false,
+          "properties": {
+            "at_least": {"type": "integer", "minimum": 1},
+            "of": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/condition"}},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["not"], "additionalProperties": false,
+          "properties": {
+            "not": {"$ref": "#/definitions/condition"},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["fact", "op"], "additionalProperties": false,
+          "description": "任意事实与字面值或另一项事实比较。exists、absent 不带 value",
+          "properties": {
+            "fact": {"$ref": "#/definitions/path"},
+            "op": {"$ref": "#/definitions/op"},
+            "value": {},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["control", "by"], "additionalProperties": false,
+          "description": "某格的控制方",
+          "properties": {
+            "control": {"type": "string", "minLength": 1},
+            "by": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["unit", "at"], "additionalProperties": false,
+          "description": "某单位在某格或某几格之一",
+          "properties": {
+            "unit": {"type": "string", "minLength": 1},
+            "at": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["unit", "field", "op"], "additionalProperties": false,
+          "description": "某单位的某个字段，如 steps、mode、supply",
+          "properties": {
+            "unit": {"type": "string", "minLength": 1},
+            "field": {"type": "string", "minLength": 1},
+            "op": {"$ref": "#/definitions/op"},
+            "value": {},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["resource", "holder", "op", "value"], "additionalProperties": false,
+          "description": "某持有者的某种资源数量",
+          "properties": {
+            "resource": {"type": "string", "minLength": 1},
+            "holder": {"type": "string", "minLength": 1},
+            "op": {"$ref": "#/definitions/op"},
+            "value": {},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["event"], "additionalProperties": false,
+          "description": "符合条件的事件数量，缺省至少 1 次",
+          "properties": {
+            "event": {"$ref": "#/definitions/where"},
+            "op": {"$ref": "#/definitions/count_op"},
+            "value": {"type": "integer", "minimum": 0},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["count"], "additionalProperties": false,
+          "description": "某一节里符合条件的条目数。清单不完整时只给得出下界",
+          "properties": {
+            "count": {"type": "string", "minLength": 1},
+            "where": {"$ref": "#/definitions/where"},
+            "op": {"$ref": "#/definitions/count_op"},
+            "value": {"type": "integer", "minimum": 0},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["goal", "is"], "additionalProperties": false,
+          "description": "另一个目标的验收状态。由验收器填入，不取自事实提供方",
+          "properties": {
+            "goal": {"type": "string", "minLength": 1},
+            "is": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "requires": {"type": "array", "items": {"$ref": "#/definitions/path"}}
+          }
+        },
+        {
+          "type": "object", "required": ["informal"], "additionalProperties": false,
+          "description": "程序无法判定的条件。始终 unknown，交 ask 指定的人确认",
+          "properties": {
+            "informal": {"type": "string", "minLength": 1},
+            "ask": {"type": "string", "minLength": 1},
+            "id": {"type": "string"}, "text": {"type": "string"}
+          }
+        }
+      ]
+    }
+  }
+}

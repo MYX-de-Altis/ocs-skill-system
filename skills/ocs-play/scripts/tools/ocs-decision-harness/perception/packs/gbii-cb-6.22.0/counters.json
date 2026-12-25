@@ -1,0 +1,428 @@
+{
+ "schema": "ocs-perception/counters/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "vassal/sector.json 的 types 与 counters（B20.25 桥头案例）",
+  "method": "按本地 VMOD 算子图像人工标定正反面数值；VMOD 与存档本身不含印刷数值",
+  "verified": "vassal/test_resolve.py 与 vassal/P0.md 的原生回放验收；perception/test_perception.py 核对两处数值一致"
+ },
+ "fields": {
+  "kind": "ground、hq、gun、air",
+  "steps": "满编步数",
+  "re": "满编 RE",
+  "combat / move": "该面的 [战力, AR, MA, 移动类型, HQ 投送距离(仅 hq)]",
+  "class": "战斗地形类别下标：0 其他、1 装甲、2 机械化",
+  "at": "反坦克等级",
+  "capable": "false 表示不能攻击且不施加 ZOC",
+  "fire / air_ar": "[完好, 受损] 两面的射击值和空战值",
+  "radius": "航程（格）",
+  "throw_type": "HQ 投送所用移动类型"
+ },
+ "lineage": {
+  "setup_sha": "f67a29273bf6dd6065424abea47811e1171cd0614f7f0cb2b6b5504f418a0b79",
+  "note": "counters 里的 id 是 VASSAL 算子 ID，只在 GBII 7.1+7.2 初设及其后续存档中有效；换剧本须重新登记"
+ },
+ "types": {
+  "ID": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 4,
+   "re": 4,
+   "combat": [
+    20,
+    4,
+    3,
+    "leg"
+   ],
+   "move": [
+    10,
+    4,
+    5,
+    "leg"
+   ]
+  },
+  "RD": {
+   "kind": "ground",
+   "side": "Allied",
+   "steps": 2,
+   "re": 2,
+   "combat": [
+    12,
+    2,
+    2,
+    "leg"
+   ],
+   "move": [
+    6,
+    2,
+    4,
+    "leg"
+   ]
+  },
+  "AG": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    5,
+    5,
+    8,
+    "track"
+   ],
+   "move": [
+    2,
+    5,
+    16,
+    "track"
+   ],
+   "class": 2,
+   "at": 2
+  },
+  "PJ": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    3,
+    3,
+    6,
+    "track"
+   ],
+   "move": [
+    1,
+    3,
+    13,
+    "track"
+   ],
+   "class": 2,
+   "at": 2
+  },
+  "Werfer": {
+   "kind": "gun",
+   "side": "Axis",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    1,
+    2,
+    3,
+    "truck"
+   ],
+   "move": [
+    1,
+    2,
+    16,
+    "truck"
+   ],
+   "fire": 16,
+   "range": 3,
+   "capable": false
+  },
+  "Mot": {
+   "kind": "ground",
+   "side": "Allied",
+   "steps": 2,
+   "re": 2,
+   "combat": [
+    12,
+    0,
+    4,
+    "truck"
+   ],
+   "move": [
+    6,
+    0,
+    10,
+    "truck"
+   ],
+   "class": 2,
+   "at": 1
+  },
+  "Corps": {
+   "kind": "hq",
+   "side": "Axis",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    1,
+    0,
+    0,
+    "truck",
+    8
+   ],
+   "move": [
+    1,
+    0,
+    10,
+    "truck",
+    5
+   ],
+   "throw_type": "truck",
+   "capable": false
+  },
+  "Army": {
+   "kind": "hq",
+   "side": "Allied",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    1,
+    0,
+    0,
+    "truck",
+    10
+   ],
+   "move": [
+    1,
+    0,
+    10,
+    "truck",
+    7
+   ],
+   "throw_type": "truck",
+   "capable": false
+  },
+  "Police": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 1,
+   "re": 1,
+   "combat": [
+    3,
+    3,
+    2,
+    "leg"
+   ],
+   "move": [
+    2,
+    3,
+    4,
+    "leg"
+   ]
+  },
+  "Sec": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 2,
+   "re": 2,
+   "combat": [
+    6,
+    3,
+    2,
+    "leg"
+   ],
+   "move": [
+    3,
+    3,
+    4,
+    "leg"
+   ]
+  },
+  "RR": {
+   "kind": "ground",
+   "side": "Axis",
+   "steps": 1,
+   "re": 0.5,
+   "combat": [
+    1,
+    2,
+    5,
+    "leg"
+   ],
+   "move": [
+    0,
+    2,
+    9,
+    "truck"
+   ],
+   "capable": false
+  },
+  "Ju": {
+   "kind": "air",
+   "side": "Axis",
+   "nation": "Ge",
+   "fire": [
+    12,
+    6
+   ],
+   "air_ar": [
+    1,
+    1
+   ],
+   "radius": 49,
+   "passive": true
+  },
+  "Bf": {
+   "kind": "air",
+   "side": "Axis",
+   "nation": "Ge",
+   "fire": [
+    1,
+    0
+   ],
+   "air_ar": [
+    4,
+    3
+   ],
+   "radius": 44,
+   "fighter": true
+  }
+ },
+ "counters": {
+  "ID162": {
+   "id": "1705647110738",
+   "name": "Ge 162 ID",
+   "type": "ID"
+  },
+  "ID86": {
+   "id": "1705647110603",
+   "name": "Ge 86 ID",
+   "type": "ID"
+  },
+  "ID8": {
+   "id": "1705647108830",
+   "name": "Ge 8 ID",
+   "type": "ID"
+  },
+  "ID255": {
+   "id": "1705647107768",
+   "name": "Ge 255 ID",
+   "type": "ID"
+  },
+  "RD144": {
+   "id": "1705647108004",
+   "name": "Sv 144 RD",
+   "type": "RD"
+  },
+  "RD108": {
+   "id": "1705647108017",
+   "name": "Sv 108 RD",
+   "type": "RD"
+  },
+  "RD229": {
+   "id": "1705647106252",
+   "name": "Sv 229 RD",
+   "type": "RD"
+  },
+  "RD152": {
+   "id": "1705647107114",
+   "name": "Sv 152 RD",
+   "type": "RD"
+  },
+  "RD50": {
+   "id": "1705647107127",
+   "name": "Sv 50 RD",
+   "type": "RD"
+  },
+  "HQ27": {
+   "id": "1705647108832",
+   "name": "Ge 27 Corps",
+   "type": "Corps"
+  },
+  "HQ8": {
+   "id": "1705647108833",
+   "name": "Ge 8 Corps",
+   "type": "Corps"
+  },
+  "Ju1": {
+   "id": "1705647112426",
+   "name": "Ge Ju.87b",
+   "type": "Ju"
+  },
+  "Ju2": {
+   "id": "1705647112427",
+   "name": "Ge Ju.87b",
+   "type": "Ju"
+  },
+  "Ju3": {
+   "id": "1705647112428",
+   "name": "Ge Ju.87b",
+   "type": "Ju"
+  },
+  "Ju4": {
+   "id": "1705647112429",
+   "name": "Ge Ju.87b",
+   "type": "Ju"
+  },
+  "Ju5": {
+   "id": "1705647112430",
+   "name": "Ge Ju.87b",
+   "type": "Ju"
+  },
+  "Bf": {
+   "id": "1705647112382",
+   "name": "Ge Bf.109f",
+   "type": "Bf"
+  },
+  "AG": {
+   "id": "1705647108831",
+   "name": "Ge 184 AG Bn",
+   "type": "AG"
+  },
+  "PJ": {
+   "id": "1705647107767",
+   "name": "Ge 561 PJ Bn",
+   "type": "PJ"
+  },
+  "Werfer": {
+   "id": "1705647108817",
+   "name": "Ge 3+5 Werfer Bn",
+   "type": "Werfer"
+  },
+  "Mot": {
+   "id": "1705647109892",
+   "name": "Sv 101 RD (mot)",
+   "type": "Mot"
+  },
+  "HQ20": {
+   "id": "1705647109893",
+   "name": "Sv 20 Army",
+   "type": "Army"
+  },
+  "pol": {
+   "id": "1705647107299",
+   "name": "Ge 31 Police Rgt",
+   "type": "Police"
+  },
+  "div": {
+   "id": "1705647107301",
+   "name": "Ge 203 Sec Div",
+   "type": "Sec"
+  },
+  "bde": {
+   "id": "1705647107300",
+   "name": "Ge 202 Sec Bde",
+   "type": "Police"
+  },
+  "rr": {
+   "id": "1705647107289",
+   "name": "Ge II/1 RR Bn",
+   "type": "RR"
+  }
+ },
+ "by_name": {
+  "Ge Ju.87b": "Ju",
+  "Ge Bf.109f": "Bf"
+ },
+ "by_name_note": "同名机型印刷数值相同，可按名称匹配；地面单位数值随番号不同，只接受 counters 里逐枚登记的",
+ "estimates": {
+  "basis": "directions/README.md 的规模估算：师 3、旅团 1、营 ½。属于估算，不是印刷值",
+  "re_by_name": [
+   [
+    "( Div| RD| ID)( \\(.*\\))?$|RD ?\\(mot\\)$",
+    3
+   ],
+   [
+    " (Bde|Rgt)$| Rgt ",
+    1
+   ],
+   [
+    " Bn$",
+    0.5
+   ]
+  ],
+  "hq_by_name": " (Corps|Army|Pz Grp|Op Grp|Cav Grp)$"
+ }
+}

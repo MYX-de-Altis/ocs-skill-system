@@ -1,0 +1,232 @@
+{
+  "catalog": "planning",
+  "note": "方向台（directions/）与计算工具（analysis_tools/）。",
+  "defaults": {
+    "version": "1.0",
+    "status": "available",
+    "dice": "none",
+    "writes": [],
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "model",
+        "scheduler",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "analysis.calculate",
+      "group": "analysis",
+      "title": "CRT 与射击表计算",
+      "summary": "原计算器口径：给定战力、AR、地形等固定输入，算赔率、列和战果分布。本进程调用，不读存档，不消耗骰。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/combat.py",
+        "doc": "analysis_tools/README.md",
+        "owner": "03"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "enum": [
+                        "crt",
+                        "barrage",
+                        "air_barrage"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "enum": [
+                          "crt",
+                          "barrage",
+                          "air_barrage"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "table": "crt",
+            "mode": "overrun",
+            "att": 10,
+            "def": 24,
+            "ar_a": 4,
+            "ar_d": 2,
+            "terrain": "close",
+            "hedgehog": 1
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "与桥头三组分布、原空袭函数、手算值和 bridge/freeze.json 的指纹比对",
+        "command": "python -B analysis_tools/test_probability.py -v"
+      },
+      "limits": [
+        "战力倍数、参与资格、移列由调用方核实后给出",
+        "模组专规和特例须另行核定",
+        "结果不能提交为正式骰"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "analysis_tools",
+        "function": "calculate",
+        "pass": "input"
+      }
+    },
+    {
+      "name": "analysis.evaluate",
+      "group": "analysis",
+      "title": "事件战果概率",
+      "summary": "对一件已确定参加者、支付方式和条件的事件（regular、overrun、hip_shoot、bombing、barrage、flak、air_combat、trainbusting、port、airbase、dice_tree），穷举各骰面得到战果分布。带 pending 时返回 WAIT，不为未决事项猜权重。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/probability.py",
+        "doc": "analysis_tools/README.md",
+        "owner": "03"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "event"
+                  ],
+                  "properties": {
+                    "event": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "event"
+                    ],
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "event": "hip_shoot",
+            "aircraft": [
+              12
+            ],
+            "damaged": [
+              6
+            ],
+            "shift": 0,
+            "joint": true
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "五骰逐一穷举、桥头三组分布和独立手算值",
+        "command": "python -B analysis_tools/test_probability.py -v"
+      },
+      "limits": [
+        "不从存档推断国籍、射程、观察资格、敌方意愿或部队属性",
+        "概率是战果分布，不是任务成功率",
+        "评估止于分损、选项、退却和推进之前",
+        "模组专规和特例须另行核定"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "analysis_tools",
+        "function": "evaluate",
+        "pass": "input"
+      }
+    }
+  ]
+}

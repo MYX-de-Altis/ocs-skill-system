@@ -1,57 +1,46 @@
-"""Freeze a local allowlist into a portable Agent Skills distribution. No saves or indices."""
+"""Build an independent, deterministic, code-only OCS Skill System 2.0 release."""
 from pathlib import Path
-import hashlib, json, zipfile
+import hashlib, json, zipfile, os, tempfile, subprocess, sys
+from install import source,names
+base=Path(__file__).resolve().parent
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
 
-BASE = Path(__file__).resolve().parent
-ROOT = BASE.parent
-H = ROOT / 'ocs-decision-harness'
-DEST = BASE / 'skills/ocs-play/scripts/tools'
-FILES = {
-    '': 'engine.py audit.py report.py run.py offline.py dashboard.html MODEL.md',
-    'bridge': 'freeze.json scenario.json',
-    'loop': 'scheduler.py ledger.py reuse.py cli.py wire.py README.md',
-    'memory': 'store.py context.py batch.py rules.py cli.py README.md',
-    'embedding': '__init__.py ocs_vectors.py README.md',
-    'memory-design': 'profiles.csv sop.csv acceptance.csv record.schema.json',
-    'directions': 'l3.cjs plan.js L3.md',
-    'analysis_tools': '__init__.py combat.py probability.py ocs_crt_calculator.py examples.json README.md',
-    'vassal': 'actions.py board.py field_ops.py native.py NativeTurn.java resolve.py turn.py sector.json P0.md README.md',
-}
-def freeze():
-    paths = [H / d / f for d, names in FILES.items() for f in names.split()]
-    paths += [ROOT/'ocs-vassal-turn/scripts'/f for f in ('segment.py','ledger.py','VerifyGame.java')]
-    manifest = {}
-    for src in paths:
-        name = src.relative_to(ROOT).as_posix()
-        dst = DEST / name
-        dst.parent.mkdir(parents=True,exist_ok=True)
-        raw = src.read_bytes()
-        if name.endswith('/rules.py'):
-            raw = raw.replace(b'SHARE = HERE.parents[3]',b"SHARE = Path(os.environ.get('OCS_RULES_ROOT', HERE.parents[3]))")
-            raw = raw.replace(b"INDEX = HERE/'local'/'rules.json.gz'",b"INDEX = Path(os.environ.get('OCS_RULE_INDEX', HERE/'local'/'rules.json.gz'))")
-        if name.endswith('/run.py'):
-            raw = raw.replace(b"dest='op',required=True",b"dest='op'")
-        dst.write_bytes(raw)
-        manifest[name] = hashlib.sha256(raw).hexdigest()
-    (DEST/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
-    return manifest
+def build():
+    allowed={'.py','.js','.cjs','.json','.csv','.md','.html','.java'}
+    files={}
+    for name in names:
+        for p in (source/name).rglob('*'):
+            if not p.is_file() or '__pycache__' in p.parts:continue
+            if p.suffix not in allowed or p.is_symlink() or source not in p.resolve().parents:
+                raise ValueError('Unexpected release input '+str(p))
+            rel=p.relative_to(source).as_posix()
+            if any(x in rel.split('/') for x in ('private','run','local','index','notes','batches','local-test')):
+                raise ValueError('Private input '+rel)
+            files['.agents/skills/'+rel]=p.read_bytes()
+    prefix='.agents/skills/ocs-play/scripts/tools/'
+    manifest={k[len(prefix):]:digest(v) for k,v in files.items() if k.startswith(prefix) and k!=prefix+'manifest.json'}
+    payload=(json.dumps(manifest,indent=2,sort_keys=True)+'\n').encode()
+    (source/'ocs-play/scripts/tools/manifest.json').write_bytes(payload)
+    files[prefix+'manifest.json']=payload
+    for n in ('README.md','install.py','init.json','test_system.py','test_v2.py'):
+        files[n]=(base/n).read_bytes()
+    files['README.md']=files['README.md'].replace(b'](skills/',b'](.agents/skills/')
+    files['SHA256SUMS.txt']=''.join(digest(v)+'  '+k+'\n' for k,v in sorted(files.items())).encode()
+    dest=base/'ocs-skills-2.0.zip'
+    with tempfile.TemporaryDirectory(dir=str(base)) as tmp:
+        z=Path(tmp)/'release.zip'
+        with zipfile.ZipFile(str(z),'w') as archive:
+            for k,v in sorted(files.items()):
+                item=zipfile.ZipInfo(k)
+                item.compress_type=zipfile.ZIP_DEFLATED
+                archive.writestr(item,v)
+        with zipfile.ZipFile(str(z)) as archive:
+            if archive.testzip() is not None:raise ValueError('Bad archive')
+            archive.extractall(tmp)
+        subprocess.check_call([sys.executable,'-B','-m','unittest','test_system','test_v2'],
+             cwd=tmp,env=dict(os.environ,OCS_EMBED_DISABLE='1',PYTHONIOENCODING='utf8',PYTHONDONTWRITEBYTECODE='1'))
+        os.replace(str(z),str(dest))
+    print(dest.name,len(files),dest.stat().st_size,digest(dest.read_bytes()))
 
-if __name__=='__main__':
-    # A parallel checkout may be on an incompatible scheduler protocol.
-    # Subsequent builds always use the frozen, tested tool set.
-    lock=DEST/'manifest.json'
-    files=json.loads(lock.read_text('utf8')) if lock.exists() else freeze()
-    for p,expected in files.items():
-        if hashlib.sha256((DEST/p).read_bytes()).hexdigest()!=expected:
-            raise ValueError('Tool changed: '+p)
-    with zipfile.ZipFile(str(BASE/'ocs-skills.zip'),'w',zipfile.ZIP_DEFLATED) as z:
-        for f in sorted((BASE/'skills').rglob('*')):
-            if not f.is_file() or f.suffix not in ('.py','.md','.json','.csv','.java','.html','.js','.cjs'):
-                continue
-            if DEST in f.parents and f != DEST/'manifest.json' and f.relative_to(DEST).as_posix() not in files:
-                continue
-            z.write(str(f),'.agents/'+f.relative_to(BASE).as_posix())
-        for name in ('README.md','test_system.py','install.py'):
-            if (BASE/name).exists():
-                z.write(str(BASE/name),name)
-    print('tools',len(files),'zip',BASE/'ocs-skills.zip')
+if __name__=='__main__':build()

@@ -1,0 +1,25 @@
+{
+  "version": "ocs-segments/1",
+  "note": "各时序环节里可以发起的动作种类，供候选枚举筛选。键是时序表的 segment 列。按 OCS 4.3 标准时序整理，剧本变体或同时回合换一份文件。op 名称只是分类标签，具体参数和规则合法性由执行器与区域工具核对。",
+  "ops": {
+    "turn_open": [],
+    "weather": [],
+    "initiative": ["initiative_choice"],
+    "player_open": [],
+    "refit": ["refit", "air_base_transfer"],
+    "reinforcement": ["reinforce", "rebuild", "supply_arrival"],
+    "breakout": ["breakout"],
+    "movement": ["move", "overrun", "hip_shoot", "air_mission", "transport", "build", "mode_change", "reserve"],
+    "air_naval_barrage": ["air_barrage", "naval_barrage"],
+    "supply": ["supply"],
+    "reaction_move": ["reaction_move", "overrun", "hip_shoot", "air_mission"],
+    "reaction_fire": ["barrage", "air_barrage", "naval_barrage"],
+    "artillery": ["barrage", "air_barrage", "naval_barrage"],
+    "combat": ["combat"],
+    "exploit_move": ["exploit_move", "overrun", "hip_shoot", "air_mission"],
+    "exploit_fire": ["barrage", "air_barrage", "naval_barrage"],
+    "exploit_combat": ["combat"],
+    "cleanup": ["cleanup"],
+    "turn_end": []
+  }
+}

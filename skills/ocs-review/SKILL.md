@@ -7,7 +7,7 @@ description: 主持 OCS 冻结场景多轮离线推演、战术策略迭代、�
 
 用户提供 VSAV 作为起点时，按 [VSAV 脚本流程](../ocs-play/references/vsav.md) 选择本地可用引擎，按交接段离线试走与回放。已通过 MATCH 的批次直接读检查点，只有审计请求或出现不一致时才重复回放。不要打开 VASSAL GUI 或将内置桥头场景当作玩家局面。下方 practice.py 只处理已冻结的场景。
 
-读同级 ocs-play/SKILL.md，沿用 S、H、R。所有试算用独立新目录，模拟骰与正式骰隔离。保持同一宿主会话连续处理返回帧。不得将训练数据写入正式盘面或当成战例事实。
+读同级 ocs-play/SKILL.md，沿用 S、H、R。正式会话的 R 仅用于复盘。下方 practice.py 命令里的 R 必须替换为新的练习目录。所有试算用独立新目录，模拟骰与正式骰隔离。保持同一宿主会话连续处理返回帧。不得将训练数据写入正式盘面或当成战例事实。
 
 ## 宿主多轮决策
 
@@ -26,19 +26,19 @@ description: 主持 OCS 冻结场景多轮离线推演、战术策略迭代、�
 
 ## 真实复盘
 
-`python -B S/ocs.py review R` 读取本阵营账。区分动作发布、回放一致、规则合法、阶段目标满足和持续保持。列出计划与实际差、未决、偏差来源、影响层级、下次唤醒事件。一次坏骰不能否定方案。经验写到独立复盘文件，标明情境、事件引用、适用边界、反例和待检验的修改。下局只取适用且经验证的建议。
+`P tool R review` 读取本阵营账。区分动作发布、回放一致、规则合法、阶段目标满足和持续保持。列出计划与实际差、未决、偏差来源、影响层级、下次唤醒事件。一次坏骰不能否定方案。经验写到独立复盘文件，标明情境、事件引用、适用边界、反例和待检验的修改。下局只取适用且经验证的建议。
 
 ## 主循环对局的复盘
 
 对局由调度器（H/loop）推进时，用 H/review 的工具，命令和字段见 H/review/README.md。统计对调度器库和记忆库只读，结果只用于复盘，不写回对局，不作为当前决定的输入。
 
-1. 取数：`python -B H/review/cli.py --out R/stats.json stats RUN.sqlite --memory MEM.sqlite`。有运行计量或结果文件时加 `--usage`、`--outcomes`。先读各段的 missing，缺的数据照实写缺，不估算、不补数。
+1. 取数：`python -B H/review/cli.py --out R/stats.json stats R/run/loop.sqlite --memory R/memory.sqlite`。无记忆库时省去 --memory 参数。有运行计量或结果文件时加 `--usage`、`--outcomes`。先读各段的 missing，缺的数据照实写缺，不估算、不补数。
 2. 失败归因：对未达成或代价明显超出预计的目标，读 H/review/templates/attribution.md。先冻结决定当时可见的盘面、情报、预算和备选，再看结果。原因分 planning、intel、execution、random 四类，每条同时引用决定当时的依据和事后的对照，随机结果给事前概率。只有一个样本时不得只判规划错误。分不清的写进 undetermined。
 3. 资产配置：读 H/review/templates/assets.md。归属只认管理记录，不从地图位置推断。判闲置、浪费或错配时，必须给出当时已可见的依据和当时可行的替代用法。只评本方资产。
 4. 经验提取：读 H/review/templates/lesson.md。写成“在什么情况下倾向怎么做”，标明适用范围（通用、某游戏、某剧本）、适用前提、依赖的条款、边界、反例和样本引用。只能以 candidate 入库；至少两个支持样本且多于反例，才由玩家修订为 verified。随机结果占主因的那一次不作样本。
-5. 每份答复先过检查再采用：`python -B H/review/cli.py check attribution|assets|lesson 答复.json --run RUN.sqlite`。检查只看证据是否齐全，不替你判断结论。不通过就补证据或改为未能判定，不改写引用去凑。
+5. 每份答复先过检查再采用：`python -B H/review/cli.py check attribution|assets|lesson 答复.json --run R/run/loop.sqlite`。检查只看证据是否齐全，不替你判断结论。不通过就补证据或改为未能判定，不改写引用去凑。
 6. 入库与修订：`python -B H/review/cli.py lesson LESSONS.sqlite add|evidence|revise|conflict|overrule ... --by 谁 --reason 理由`。样本只能追加，旧版本保留。两条经验相反时登记 conflict，由玩家裁决。与规则条文或裁定冲突的用 overrule 标为失效。
 
 下局取经验用 `lesson LESSONS.sqlite search 情境.json`，情境里写清游戏、剧本、规则集版本、层级、标签、本局事实和当前时点。结果只是建议：与正式规则、玩家裁定、剧本规定、本局事实或长期指令不一致时一律以后者为准，并把这条经验报回复盘。不得用经验改规则结论、库存、盘面事实或已授权的批次。
 
-改过 harness 后，用 `regress` 跑固定局面回归，两个版本的结果用 `compare` 对比。有用例变坏时先查原因，不改期望值去凑通过。
+快速统计用 P tool R stats，按需指定 only。独立包从解压根目录运行 python -B -m unittest test_system test_v2 做离线自检。仅对可比的两份统计用 compare。缺失的指标不补数。

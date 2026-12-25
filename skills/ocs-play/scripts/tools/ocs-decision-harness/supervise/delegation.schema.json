@@ -1,0 +1,278 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ocs-delegation/1",
+  "title": "OCS 执行委托",
+  "description": "上级把一项任务交给执行层连续办理时的全部边界。规则和模组相关的内容都以数据出现：事实名、单位号、动作名由感知和执行器给出，本结构不解释它们的含义。",
+  "type": "object",
+  "required": ["schema", "id", "item", "level", "issuer", "assets", "limits", "scope"],
+  "additionalProperties": false,
+  "definitions": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 96},
+    "node": {
+      "type": "object",
+      "required": ["turn", "sop"],
+      "additionalProperties": false,
+      "properties": {"turn": {"type": "integer", "minimum": 1}, "sop": {"type": "integer", "minimum": 0}}
+    },
+    "owner": {
+      "description": "谁有权改变这项约束。取层级（L4、ORG、L3、L2、L1、L0）、计划键（如 L2:1）、issuer、self、player 或对手阵营名",
+      "type": "string", "minLength": 1
+    },
+    "verdict": {"enum": ["continue", "wait", "takeover", "escalate", "blocked"]},
+    "cond": {
+      "description": "条件。三值：成立、不成立、证据不足。事实缺失时为证据不足，不当作成立",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "fact": {"$ref": "#/definitions/name", "description": "调度器 facts 里的事实名"},
+        "metric": {"$ref": "#/definitions/name", "description": "本委托 progress 里的指标 id"},
+        "path": {"type": "string", "description": "监督输入里的点分路径，如 receipt.more、pending.choice、clock.sop"},
+        "event": {"type": "string", "description": "本次回执事件号，末尾 * 为前缀匹配"},
+        "op": {"enum": ["eq", "ne", "lt", "le", "gt", "ge", "in", "not_in", "truthy", "falsy", "exists", "missing"]},
+        "value": {},
+        "all": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/cond"}},
+        "any": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/cond"}},
+        "not": {"$ref": "#/definitions/cond"}
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name", "description": "执行器批次里引用该资产时使用的编号"},
+        "kind": {"type": "string", "description": "unit、air、transport、dump、hq 等，自由取值"},
+        "role": {"type": "string"},
+        "shared_with": {"type": "array", "items": {"type": "string"}, "description": "同时被哪些任务使用"},
+        "note": {"type": "string"}
+      }
+    },
+    "limit": {
+      "type": "object",
+      "required": ["id", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name", "description": "资源名，如 SP、fuel、air_sorties、steps_lost"},
+        "unit": {"type": "string"},
+        "max": {"type": "number", "minimum": 0, "description": "本委托最多可消耗"},
+        "reserve": {"type": "number", "minimum": 0, "description": "执行后至少留下的余量"},
+        "warn": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "用量占比达到该值时提示"},
+        "source": {
+          "description": "用量从哪里读。缺省读回执 spent 的累计。used 表示事实值就是已用量；pool 表示事实值是池内余额，已用量为 baseline 减当前值",
+          "type": "object",
+          "required": ["fact"],
+          "additionalProperties": false,
+          "properties": {
+            "fact": {"$ref": "#/definitions/name"},
+            "mode": {"enum": ["used", "pool"]},
+            "baseline": {"type": "number"}
+          }
+        },
+        "owner": {"$ref": "#/definitions/owner"},
+        "note": {"type": "string"}
+      }
+    },
+    "protect": {
+      "type": "object",
+      "required": ["id"],
+      "anyOf": [{"required": ["keep"]}, {"required": ["forbid"]}],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "keep": {"$ref": "#/definitions/cond", "description": "必须一直成立的条件"},
+        "forbid": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "units": {"type": "array", "items": {"type": "string"}},
+            "actions": {"type": "array", "items": {"type": "string"}},
+            "areas": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "owner": {"$ref": "#/definitions/owner"},
+        "on_breach": {"$ref": "#/definitions/verdict"}
+      }
+    },
+    "stop": {
+      "type": "object",
+      "required": ["id", "when", "verdict"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "phase": {"type": "array", "items": {"enum": ["before", "after"]}},
+        "when": {"$ref": "#/definitions/cond"},
+        "verdict": {"$ref": "#/definitions/verdict"},
+        "to": {"$ref": "#/definitions/owner"},
+        "wake": {"type": "object"},
+        "native": {"type": "boolean", "description": "调度器本身已处理，监督工具不再判"},
+        "basis": {"type": "string"}
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["id", "kind", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "kind": {"enum": ["up", "down", "reach"], "description": "up 越大越好，down 越小越好，reach 到达 target 即完成"},
+        "source": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "fact": {"$ref": "#/definitions/name"},
+            "count_events": {"type": "string", "description": "累计的回执事件号前缀"},
+            "cond": {"$ref": "#/definitions/cond"}
+          }
+        },
+        "target": {},
+        "min_step": {"type": "number", "minimum": 0, "description": "至少变化多少才算有进展"},
+        "expect": {
+          "type": "array",
+          "description": "第 after 次执行后应达到的值",
+          "items": {
+            "type": "object",
+            "required": ["after", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "after": {"type": "integer", "minimum": 1},
+              "value": {},
+              "severity": {"enum": ["info", "replan", "stop"]},
+              "covered_by": {"$ref": "#/definitions/name"}
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "required": ["id", "check"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "after": {"type": "integer", "minimum": 1, "description": "第几次执行之后开始检查。缺省每次执行后都查"},
+        "check": {"$ref": "#/definitions/cond"},
+        "severity": {"enum": ["info", "replan", "stop"], "description": "info 只记录；replan 交本层改打法；stop 交约束的主人"},
+        "covered_by": {"$ref": "#/definitions/name", "description": "已为这种偏差备好的预案 id"},
+        "owner": {"$ref": "#/definitions/owner"}
+      }
+    },
+    "premise": {
+      "type": "object",
+      "required": ["id", "check"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "check": {"$ref": "#/definitions/cond"},
+        "owner": {"$ref": "#/definitions/owner"},
+        "on_fail": {"$ref": "#/definitions/verdict"}
+      }
+    },
+    "contingency": {
+      "type": "object",
+      "required": ["id", "batch"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/definitions/name"},
+        "text": {"type": "string"},
+        "when": {"$ref": "#/definitions/cond", "description": "触发条件。缺省只由 covered_by 指到它"},
+        "requires": {"type": "array", "items": {"$ref": "#/definitions/cond"}, "description": "启用时必须仍然成立的条件"},
+        "batch": {"description": "可直接交执行器的批次"},
+        "priority": {"type": "integer"},
+        "max_uses": {"type": "integer", "minimum": 1}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "ocs-delegation/1"},
+    "id": {"$ref": "#/definitions/name"},
+    "item": {"$ref": "#/definitions/name", "description": "调度器里的事项 id"},
+    "lineage": {"$ref": "#/definitions/name", "description": "任务沿革。改号后不变"},
+    "level": {"enum": ["L1", "L0"], "description": "收回执行权后先回到的层，即本委托的制定层"},
+    "issuer": {"$ref": "#/definitions/owner", "description": "下达本任务的上级计划键，如 L2:1"},
+    "direction": {"type": "string"},
+    "objective": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "criteria": {"type": "array", "items": {"$ref": "#/definitions/cond"}, "description": "目标判据。只用于“已满足即停手”，正式验收由验收模块做"},
+        "ref": {"type": "string", "description": "验收模块里的目标编号"}
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"from": {"$ref": "#/definitions/node"}, "to": {"$ref": "#/definitions/node"}}
+    },
+    "assets": {"type": "array", "items": {"$ref": "#/definitions/asset"}, "description": "08.02 授权单位清单。批次只能动用清单内的资产"},
+    "limits": {"type": "array", "items": {"$ref": "#/definitions/limit"}, "description": "08.03 委托额度"},
+    "protect": {"type": "array", "items": {"$ref": "#/definitions/protect"}, "description": "08.04 保护条件"},
+    "scope": {
+      "description": "08.05 连续执行范围。范围内的后续批次不必回到模型",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {"type": "array", "items": {"type": "string"}, "description": "允许的动作名。缺省不限"},
+        "areas": {"type": "array", "items": {"type": "string"}, "description": "允许涉及的格或区域。缺省不限"},
+        "max_batches": {"type": "integer", "minimum": 1, "description": "最多连续执行几个批次"},
+        "unknown_action": {"enum": ["stop", "allow"], "description": "批次里认不出动作名时怎么办。缺省 stop"},
+        "fields": {
+          "description": "执行器批次的字段映射。换执行器时只改这里",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "actions": {"type": "array", "items": {"type": "string"}, "description": "批次是对象时，动作列表所在的键"},
+            "action": {"type": "array", "items": {"type": "string"}},
+            "units": {"type": "array", "items": {"type": "string"}},
+            "areas": {"type": "array", "items": {"type": "string"}},
+            "cost": {"type": "array", "items": {"type": "string"}},
+            "ignore": {"type": "array", "items": {"type": "string"}, "description": "比较两批是否实质相同时忽略的键"}
+          }
+        }
+      }
+    },
+    "stops": {
+      "description": "08.06 中止事件。use 取公共表里的 id，* 表示全部；extra 是本委托自带的",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use": {"type": "array", "items": {"type": "string"}},
+        "skip": {"type": "array", "items": {"type": "string"}},
+        "extra": {"type": "array", "items": {"$ref": "#/definitions/stop"}}
+      }
+    },
+    "progress": {"type": "array", "items": {"$ref": "#/definitions/metric"}, "description": "08.07 进度指标"},
+    "stall": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_idle": {"type": "integer", "minimum": 1, "description": "连续几次执行没有进展算停滞。缺省 2"},
+        "max_repeat": {"type": "integer", "minimum": 1, "description": "同一批次最多连续执行几次。缺省 1"}
+      }
+    },
+    "expect": {"type": "array", "items": {"$ref": "#/definitions/expect"}, "description": "执行后的预计状态"},
+    "premises": {"type": "array", "items": {"$ref": "#/definitions/premise"}, "description": "本委托成立的前提"},
+    "plans": {
+      "type": "object",
+      "description": "制定时所依据的上级计划版本，如 {\"L2:1\": 1}",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "contingencies": {"type": "array", "items": {"$ref": "#/definitions/contingency"}, "description": "已随委托一并核定的预案"},
+    "authority": {
+      "type": "object",
+      "description": "覆盖公共权限表：哪类约束由谁改。键见 authority.json",
+      "additionalProperties": {"$ref": "#/definitions/owner"}
+    },
+    "note": {"type": "string"}
+  }
+}

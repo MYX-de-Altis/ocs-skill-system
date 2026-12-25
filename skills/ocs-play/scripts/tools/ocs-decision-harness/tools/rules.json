@@ -1,0 +1,126 @@
+{
+  "version": "1.0",
+  "note": "工具注册的公共规则数据：副作用分级、写入范围、角色与层级、核验方法、错误码、默认策略。registry.py 按本文件校验每一份 ToolSpec，invoke.py 按本文件回报错误。",
+  "side_effects": [
+    {
+      "level": "read",
+      "title": "只读",
+      "rule": "只读取已有事实（存档、批次、记忆、决策账、规则索引），不改任何 harness 状态，不掷骰。",
+      "allowed_scopes": ["output", "cache"],
+      "allowed_dice": ["none"],
+      "min_permission": "none",
+      "auto_retry": true,
+      "policy": {"timeout_s": 120, "retries": 1}
+    },
+    {
+      "level": "compute",
+      "title": "计算",
+      "rule": "只对调用方给定的输入做确定性计算或穷举概率，不读盘面以外的状态，不消耗正式骰和库存。结果不能当作正式战果。",
+      "allowed_scopes": ["output", "cache"],
+      "allowed_dice": ["none", "enumerate"],
+      "min_permission": "none",
+      "auto_retry": true,
+      "policy": {"timeout_s": 60, "retries": 1}
+    },
+    {
+      "level": "simulate",
+      "title": "模拟",
+      "rule": "在副本、试算库或冻结案例上推演，可用给定的测试骰或本地随机数。产物只进调用方指定的新目录，不进入正式批次、记忆库正式记录或决策账。",
+      "allowed_scopes": ["output", "cache", "scratch"],
+      "allowed_dice": ["none", "enumerate", "test_fixed"],
+      "min_permission": "none",
+      "auto_retry": false,
+      "policy": {"timeout_s": 600, "retries": 0}
+    },
+    {
+      "level": "plan_write",
+      "title": "计划修改",
+      "rule": "修改 harness 自有状态：方向台方案、记忆库、调度器对局库与决策账、规则索引、本地服务。不产生正式批次，不掷正式骰。",
+      "allowed_scopes": ["output", "cache", "scratch", "plan", "memory", "ledger", "index", "service"],
+      "allowed_dice": ["none"],
+      "min_permission": "plan_only",
+      "auto_retry": false,
+      "policy": {"timeout_s": 180, "retries": 0}
+    },
+    {
+      "level": "execute",
+      "title": "正式执行",
+      "rule": "产生正式批次（新目录里的 turn.vsav、turn.vlog、checkpoint）或正式骰，推进对局。只在 permission 为 execute 且有玩家批准来源时可调用。调用入口绝不自动重试，失败后由原批次的 journal 和调度器 RECOVER 处理。",
+      "allowed_scopes": ["output", "cache", "scratch", "plan", "memory", "ledger", "index", "service", "batch"],
+      "allowed_dice": ["none", "enumerate", "test_fixed", "official"],
+      "min_permission": "execute",
+      "auto_retry": false,
+      "policy": {"timeout_s": 1800, "retries": 0}
+    }
+  ],
+  "write_scopes": {
+    "output": "调用方指定的新文件或新目录，只新建不覆盖",
+    "cache": "可随时重建的缓存（向量缓存、地图预览）",
+    "scratch": "临时目录或备料目录，不作为事实来源",
+    "plan": "方向台方案文件（每次生成新文件）",
+    "memory": "记忆库 SQLite",
+    "ledger": "调度器对局库与决策账 SQLite",
+    "index": "本地规则索引",
+    "service": "本机后台服务进程的启停",
+    "batch": "执行批次目录：输入存档的副本 turn.vsav、turn.vlog、request.json、checkpoint.json 及旁边的 .journal"
+  },
+  "forbidden_writes": [
+    "输入的 VSAV、对手交回的存档和任何官方存档：所有工具只读输入，结果一律写到新目录",
+    "VMOD 模组文件",
+    "main-loop-design.md、TODO.md、TODO.csv、harness-design-gaps.md"
+  ],
+  "dice": {
+    "none": "不涉及骰",
+    "enumerate": "按整数权数穷举各骰面，不产生也不消耗任何骰",
+    "test_fixed": "只用调用方给定的测试骰或本地随机数，结果不是正式骰",
+    "official": "录入原骰或调用本机随机源产生正式骰，随事件写入 VLOG"
+  },
+  "roles": {
+    "player": "玩家本人",
+    "model": "大模型会话，可直接请求调用",
+    "scheduler": "主循环调度器及其宿主（loop、wire、会话运行层）",
+    "executor": "执行器",
+    "reviewer": "独立验收与复盘",
+    "tool": "其他工具内部调用"
+  },
+  "levels": ["L4", "ORG", "L3", "L2", "L1", "L0", "choice"],
+  "permissions": ["none", "plan_only", "execute"],
+  "verification_methods": {
+    "native_replay": "在独立 VASSAL 实例里回放 VLOG，与末档逐件比对",
+    "fingerprint": "SHA-256 指纹、批次清单或版本号核对",
+    "unit_test": "有自动化测试，command 给出可复现命令",
+    "golden": "与固定样例或手算值比对",
+    "validator": "由校验器或 Schema 判定结构与约束",
+    "player_confirm": "只能由玩家确认",
+    "none": "目前没有核验手段，结果按报回内容采用"
+  },
+  "module_status": {
+    "verified": "有可复现的验收记录；登记在 * 上表示验收不依赖模组",
+    "declared": "逻辑不依赖模组数据，但没有在该模组上验收过",
+    "unsupported": "已知不能用"
+  },
+  "errors": [
+    {"code": "E_UNKNOWN_TOOL", "stage": "lookup", "retryable": false, "meaning": "目录里没有这个工具，或它登记为不可经入口调用"},
+    {"code": "E_ARGS", "stage": "validate", "retryable": false, "meaning": "参数不符合 ToolSpec 的 input.schema。detail.errors 逐条给出字段路径和原因"},
+    {"code": "E_PERMISSION", "stage": "permission", "retryable": false, "meaning": "调用方的角色、层级、对局权限或批准来源不满足工具权限表"},
+    {"code": "E_PHASE", "stage": "permission", "retryable": false, "meaning": "当前阶段不在工具登记的适用阶段内"},
+    {"code": "E_MODULE", "stage": "permission", "retryable": false, "meaning": "当前模组或规则版本不在工具的兼容表内"},
+    {"code": "E_UNAVAILABLE", "stage": "launch", "retryable": false, "meaning": "运行环境缺失：找不到解释器、脚本文件或依赖"},
+    {"code": "E_BUSY", "stage": "launch", "retryable": true, "meaning": "同一写入对象正被另一次调用占用，等待超时"},
+    {"code": "E_TIMEOUT", "stage": "run", "retryable": true, "meaning": "超过 policy.timeout_s，进程树已终止。带副作用的工具须先核对原批次再决定是否重做"},
+    {"code": "E_TOOL", "stage": "run", "retryable": false, "meaning": "工具自身报错（非零退出或抛出异常）。message 是工具给出的原因，detail 带退出码和 stderr 末段"},
+    {"code": "E_OUTPUT", "stage": "output", "retryable": false, "meaning": "工具输出不是约定格式，或不符合 output.schema"},
+    {"code": "E_INTERNAL", "stage": "internal", "retryable": false, "meaning": "调用入口自身的错误"}
+  ],
+  "retry": {
+    "default_retry_on": ["E_TIMEOUT"],
+    "backoff_s": 0.5,
+    "rule": "只有 policy.idempotent 为真且副作用级别允许 auto_retry 的工具才会自动重试，且只在 retry_on 所列错误码上重试。execute 级别的 retries 必须为 0。"
+  },
+  "concurrency": {
+    "parallel": "可任意并行",
+    "serial": "按 key 所列参数的取值互斥：同一对象同一时刻只有一次调用，其余等待 wait_s 秒后回报 E_BUSY",
+    "exclusive": "同名锁全局互斥，key 为固定锁名",
+    "default_wait_s": 15
+  }
+}

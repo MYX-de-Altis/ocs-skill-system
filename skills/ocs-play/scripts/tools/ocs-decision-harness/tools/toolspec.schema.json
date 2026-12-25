@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ocs-harness/toolspec/1",
+  "title": "ToolSpec",
+  "description": "OCS harness 一个可调用工具的登记项。目录文件里可用 defaults 省略公共字段，这里约束的是合并后的完整登记项。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "version", "title", "summary", "group", "status", "source", "side_effect", "writes", "dice",
+               "compat", "phases", "permissions", "input", "output", "verification", "limits", "policy", "invoke"],
+  "properties": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$", "description": "组.命令，全目录唯一"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$", "description": "登记项版本。输入输出或副作用变了就升"},
+    "title": {"type": "string", "minLength": 1},
+    "summary": {"type": "string", "minLength": 1, "description": "能力说明：做什么、不做什么"},
+    "group": {"type": "string", "minLength": 1},
+    "status": {"enum": ["available", "experimental", "external", "legacy"],
+               "description": "available 可用；experimental 绑定案例的试验；external 属于 harness 目录外的打包件；legacy 仅留作回归"},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "description": "实现文件，相对 harness 根目录"},
+        "doc": {"type": "string"},
+        "owner": {"type": "string", "description": "负责的 TODO 模块号"}
+      }
+    },
+    "side_effect": {"enum": ["read", "compute", "simulate", "plan_write", "execute"]},
+    "writes": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["scope", "target", "mode"],
+        "properties": {
+          "scope": {"enum": ["output", "cache", "scratch", "plan", "memory", "ledger", "index", "service", "batch"]},
+          "target": {"type": "string", "minLength": 1, "description": "param:参数名 表示写到该参数指向的位置；否则是固定位置的说明"},
+          "mode": {"enum": ["create_new", "append", "update", "replace"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "dice": {"enum": ["none", "enumerate", "test_fixed", "official"]},
+    "compat": {
+      "type": "object", "additionalProperties": false, "required": ["rules", "modules", "runtime"],
+      "properties": {
+        "rules": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "规则集 id，或 \"*\""},
+        "modules": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["module", "status"],
+            "properties": {
+              "module": {"type": "string", "description": "modules.json 里的 id，或 \"*\""},
+              "status": {"enum": ["verified", "declared", "unsupported"]},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "runtime": {"type": "array", "items": {"enum": ["python", "node", "powershell", "java", "vassal", "embedding_service", "ocs_vassal_turn", "jsonschema"]}}
+      }
+    },
+    "phases": {
+      "type": "object", "additionalProperties": false, "required": ["segments", "preconditions"],
+      "properties": {
+        "segments": {
+          "oneOf": [{"const": "*"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}],
+          "description": "时序表 segment 列的取值；\"*\" 表示任意阶段"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "text", "checked_by"],
+            "properties": {
+              "id": {"type": "string"},
+              "text": {"type": "string"},
+              "checked_by": {"enum": ["tool", "caller", "scheduler", "player"], "description": "由谁保证这一条成立"}
+            }
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object", "additionalProperties": false, "required": ["roles", "levels", "min_permission", "approval"],
+      "properties": {
+        "roles": {"type": "array", "minItems": 1, "items": {"enum": ["player", "model", "scheduler", "executor", "reviewer", "tool"]}},
+        "levels": {"oneOf": [{"const": "*"}, {"type": "array", "minItems": 1, "items": {"enum": ["L4", "ORG", "L3", "L2", "L1", "L0", "choice"]}}]},
+        "min_permission": {"enum": ["none", "plan_only", "execute"]},
+        "approval": {"enum": ["none", "player"], "description": "player 表示每次调用都要带玩家批准来源"}
+      }
+    },
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["schema"],
+      "properties": {
+        "schema": {"type": "object", "description": "参数的 JSON Schema，顶层必须是 object"},
+        "example": {"type": "object"}
+      }
+    },
+    "output": {
+      "type": "object", "additionalProperties": false, "required": ["format"],
+      "properties": {
+        "format": {"enum": ["json", "text", "html", "none"]},
+        "schema": {"type": "object"},
+        "note": {"type": "string"}
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false, "required": ["method", "detail"],
+      "properties": {
+        "method": {"enum": ["native_replay", "fingerprint", "unit_test", "golden", "validator", "player_confirm", "none"]},
+        "detail": {"type": "string"},
+        "command": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    },
+    "limits": {"type": "array", "items": {"type": "string"}, "description": "能力限制与例外"},
+    "uncovered": {"type": "array", "items": {"type": "string"}, "description": "未覆盖的规则或情形"},
+    "policy": {
+      "type": "object", "additionalProperties": false, "required": ["timeout_s", "retries", "idempotent", "concurrency"],
+      "properties": {
+        "timeout_s": {"type": "number", "minimum": 1},
+        "retries": {"type": "integer", "minimum": 0, "maximum": 5},
+        "retry_on": {"type": "array", "items": {"type": "string"}},
+        "idempotent": {"type": "boolean", "description": "同一参数重复调用不会多产生副作用"},
+        "concurrency": {
+          "type": "object", "additionalProperties": false, "required": ["mode"],
+          "properties": {
+            "mode": {"enum": ["parallel", "serial", "exclusive"]},
+            "key": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+            "wait_s": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "invoke": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "runtime", "script", "argv", "stdout"],
+          "properties": {
+            "kind": {"const": "cli"},
+            "runtime": {"enum": ["python", "node", "powershell"]},
+            "script": {"type": "string", "description": "相对 harness 根目录"},
+            "argv": {
+              "type": "array",
+              "description": "字符串是字面量，{参数名} 整体替换为必填参数；对象见 README 的 argv 写法",
+              "items": {
+                "oneOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object", "additionalProperties": false, "required": ["param"],
+                    "properties": {
+                      "param": {"type": "string"},
+                      "opt": {"type": "string", "description": "选项名。布尔参数只在为真时给出选项，数组逐项重复"},
+                      "json_file": {"type": "boolean", "description": "参数是对象时先写成临时 JSON 文件再传路径"}
+                    }
+                  }
+                ]
+              }
+            },
+            "stdin": {"type": "string", "description": "把该参数的值按 JSON 写到标准输入"},
+            "stdout": {"enum": ["json", "text"]}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "module", "function", "pass"],
+          "properties": {
+            "kind": {"const": "python"},
+            "sys_path": {"type": "string", "description": "加入 sys.path 的目录，相对 harness 根目录"},
+            "module": {"type": "string"},
+            "function": {"type": "string"},
+            "pass": {"type": "string", "description": "kwargs，或某个参数名（把它的值作为唯一实参；数组逐项调用）"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "how"],
+          "properties": {
+            "kind": {"const": "manual"},
+            "how": {"type": "string", "description": "不能经入口调用时写明怎么用"}
+          }
+        }
+      ]
+    },
+    "scheduler": {
+      "type": "object", "additionalProperties": false, "required": ["slot", "args"],
+      "description": "可登记为调度器核算工具时：占哪个槽位，以及怎样从调度器的 payload 取参数",
+      "properties": {
+        "slot": {"type": "string", "pattern": "^(receipt|check:(\\*|L4|ORG|L3|L2|L1|L0))$"},
+        "args": {"type": "object", "description": "参数名 → payload 里的路径，如 $.receipt.source；$ 表示整个 payload"}
+      }
+    }
+  }
+}

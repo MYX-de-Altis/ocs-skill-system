@@ -1,0 +1,46 @@
+{
+ "schema": "ocs-perception/pack/1",
+ "id": "gbii-cb-6.22.0",
+ "version": "1.0.0",
+ "title": "Case Blue & Guderian's Blitzkrieg II 6.22.0",
+ "module": {"name": "OCS - Case Blue & GB II", "version": "6.22.0"},
+ "ruleset": "OCS 4.3",
+ "adapter": "vassal_gbii",
+ "files": {
+  "rules": "rules.json",
+  "counters": "counters.json",
+  "terrain": "terrain.json",
+  "hexes": "hexes.json",
+  "weather": "weather.json",
+  "transport": "transport.json",
+  "calendar": "calendar.json",
+  "gaps": "gaps.json"
+ },
+ "sides": {
+  "Axis": {"owners": ["Axis"], "supply": "Axis Supply", "name": "^(Axis |Ge |Rum |Hun |Ital |Slv )| Axis( Small)?$| - Axis"},
+  "Allied": {"owners": ["Allies", "Allied"], "supply": "Allied Supply", "name": "^(Allied |Sv |Soviet )| Allied( Small)?$| - Allied"}
+ },
+ "clock": {"row_prefix": "TURNTurnTracker0\t0|", "nodes": 34},
+ "maps": {"main": "Main Map"},
+ "grid": {
+  "adapter": "gbii_abc",
+  "map": "Main Map",
+  "calibrated": {"x": [0, 8633], "y": [0, 10852]},
+  "note": "只有 GB West（A、B、C 三张）的格号已校准。GB East edge 和 Case Blue 四张图只给像素坐标"
+ },
+ "planning_cells": {"size": 100, "columns": 174, "note": "方向台责任区编号：floor(y/100)×174+floor(x/100)"},
+ "categories": [
+  {"category": "track", "name": "^(Month|Turn|Ground (North|South)|Flight (North|South)|(Axis|Soviet) (Rail|Sea) Cap)$"},
+  {"category": "supply", "name": "^(Axis|Allied) Supply$"},
+  {"category": "fort", "name": "^Hedgehog"},
+  {"category": "airbase", "name": "^Airbase"},
+  {"category": "port", "name": "^Port Damage"},
+  {"category": "railhead", "name": "^Railhead "},
+  {"category": "marker", "name": "^(DG |Exploit$|Small Exploit$|Step Loss|Fueled - |Low/Exhausted|Out of Supply|Trainbusting - |Strategic Movement|Interdiction |Hex Fill|Dashed Hex Outline|Solid Hex Outline)|( Reserve)$"},
+  {"category": "transport", "state": "transport_points"},
+  {"category": "transport", "name": "(Truck|Wagon|truck)$"},
+  {"category": "air", "state": "active"},
+  {"category": "ground", "state": "mode"},
+  {"category": "other"}
+ ]
+}

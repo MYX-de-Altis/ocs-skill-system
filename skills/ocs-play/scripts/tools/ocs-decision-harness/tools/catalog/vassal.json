@@ -1,0 +1,396 @@
+{
+  "catalog": "vassal",
+  "note": "回合执行器 vassal/turn.py 的全部子命令，以及分方交接回归脚本。",
+  "defaults": {
+    "version": "1.0",
+    "group": "vassal",
+    "status": "available",
+    "source": {
+      "path": "vassal/turn.py",
+      "doc": "vassal/README.md",
+      "owner": "07"
+    },
+    "dice": "none",
+    "writes": [],
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "gbii-cb-6.22.0",
+          "status": "verified",
+          "note": "VASSAL 3.7.12，无隐藏信息的存档"
+        }
+      ],
+      "runtime": [
+        "python",
+        "java",
+        "vassal",
+        "ocs_vassal_turn"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "model",
+        "scheduler",
+        "executor",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "turn.field",
+      "title": "区域盘面规则查询",
+      "summary": "按区域资料查询：时序与待决（next）、格（hex）、单位（unit）、路径与可达格（route）、补给（supply），以及对手回档的差异（compare）。只读，不替人接受回档。",
+      "side_effect": "read",
+      "source": {
+        "path": "vassal/turn.py",
+        "doc": "vassal/P0.md",
+        "owner": "04"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "input"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input": {
+              "description": "一项查询，或查询数组",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ],
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "next",
+                        "hex",
+                        "unit",
+                        "route",
+                        "supply",
+                        "compare"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "op"
+                    ],
+                    "properties": {
+                      "op": {
+                        "enum": [
+                          "next",
+                          "hex",
+                          "unit",
+                          "route",
+                          "supply",
+                          "compare"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "description": "区域资料，默认 vassal/sector.json"
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "source": "../../GB2/178_群档/7.1+2 2026 2nd ax N set.vsav",
+          "input": {
+            "op": "hex",
+            "hex": "B20.25"
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "results"
+          ]
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "test_resolve.py 的时序、盘面、断补、阻断用例",
+        "command": "python -B vassal/test_resolve.py -v"
+      },
+      "limits": [
+        "默认区域资料只覆盖 B20.25 桥头及其补给走廊，其他区域须用 profile 另备资料",
+        "印刷数值、地形、空域来自人工标定的区域资料，不从整幅地图自动识别",
+        "局部无路不能解释为全图无路",
+        "route 只算机动，不承诺费用可付"
+      ],
+      "uncovered": [
+        "跨库拼付、Low/Exhausted 内部库存、全铁路网和延补队认证"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "field",
+          "{source}",
+          "-",
+          {
+            "opt": "--profile",
+            "param": "profile"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn.calc",
+      "title": "CRT 与射击表计算（命令行）",
+      "summary": "原计算器口径：给定战力、AR、地形等固定输入，算赔率、列和战果分布。只读 JSON，不读存档，不消耗骰。与 analysis.calculate 是同一实现的命令行入口。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/combat.py",
+        "doc": "analysis_tools/README.md",
+        "owner": "03"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "enum": [
+                        "crt",
+                        "barrage",
+                        "air_barrage"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "enum": [
+                          "crt",
+                          "barrage",
+                          "air_barrage"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "table": "crt",
+            "mode": "overrun",
+            "att": 10,
+            "def": 24,
+            "ar_a": 4,
+            "ar_d": 2,
+            "terrain": "close",
+            "hedgehog": 1
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "与桥头三组分布、原空袭函数、手算值和 bridge/freeze.json 的指纹比对",
+        "command": "python -B analysis_tools/test_probability.py -v"
+      },
+      "limits": [
+        "战力倍数、参与资格、移列由调用方核实后给出",
+        "模组专规和特例须另行核定",
+        "结果不能提交为正式骰"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          "calc",
+          "-"
+        ]
+      }
+    },
+    {
+      "name": "turn.probability",
+      "title": "事件战果概率（命令行）",
+      "summary": "对一件已确定参加者、支付方式和条件的事件，穷举各骰面得到战果分布。带 pending 时返回 WAIT，不为未决事项猜权重。与 analysis.evaluate 是同一实现的命令行入口。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/probability.py",
+        "doc": "analysis_tools/README.md",
+        "owner": "03"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "event"
+                  ],
+                  "properties": {
+                    "event": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "event"
+                    ],
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "event": "hip_shoot",
+            "aircraft": [
+              12
+            ],
+            "damaged": [
+              6
+            ],
+            "shift": 0,
+            "joint": true
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "五骰逐一穷举、桥头三组分布和独立手算值",
+        "command": "python -B analysis_tools/test_probability.py -v"
+      },
+      "limits": [
+        "不从存档推断国籍、射程、观察资格、敌方意愿或部队属性",
+        "概率是战果分布，不是任务成功率",
+        "评估止于分损、选项、退却和推进之前",
+        "模组专规和特例须另行核定"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          "probability",
+          "-"
+        ]
+      }
+    }
+  ]
+}

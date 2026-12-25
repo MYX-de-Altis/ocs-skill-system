@@ -1,0 +1,143 @@
+{
+ "schema": "ocs-perception/terrain/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "VMOD 内图表 images/CB Movement TEC.jpg 与 images/CB Combat TEC.jpg（Case Blue & GB II 6.22.0）",
+  "method": "逐行人工转录。P 记为 null，All 记为 \"all\"，ne 记为 0，NA 的列不写",
+  "verified": "normal 列的 open、light_woods、secondary_road、minor_river 与 vassal/sector.json 已验收数值一致（perception/test_perception.py）；其余行只经转录核对，未经对局验收"
+ },
+ "notes": [
+  "列顺序为 track、truck、leg。河流为格边附加值，道路为沿路进入的费用",
+  "normal 指 Lt Mud 和 Mud 以外的所有天气。Draw、Throw、Extender 一律按 normal 计，有冰冻类型时用冰冻行",
+  "mud 列的履带值按阵营区分：德军用横线前的值，苏军用横线后的值。此处按 Axis、Allied 记",
+  "all 表示耗尽全部 MA：须从相邻格以完整 MA 起步",
+  "城市、村庄等未列出的地物对移动无影响，移动按所在地面计"
+ ],
+ "mobility": ["track", "truck", "leg"],
+ "movement": {
+  "open": {
+   "normal": {"track": 1, "truck": 1, "leg": 1},
+   "lt_mud": {"track": 3, "truck": 8, "leg": 2},
+   "mud": {"track": {"Axis": 8, "Allied": 3}, "truck": "all", "leg": 3}
+  },
+  "light_woods": {
+   "normal": {"track": 2, "truck": 3, "leg": 1},
+   "lt_mud": {"track": 6, "truck": "all", "leg": 2},
+   "mud": {"track": {"Axis": "all", "Allied": 6}, "truck": "all", "leg": 4}
+  },
+  "heavy_woods": {
+   "normal": {"track": 3, "truck": 4, "leg": 2},
+   "lt_mud": {"track": "all", "truck": "all", "leg": 2},
+   "mud": {"track": {"Axis": null, "Allied": "all"}, "truck": null, "leg": 4}
+  },
+  "hills": {
+   "normal": {"track": 1, "truck": 2, "leg": 1},
+   "lt_mud": {"track": 2, "truck": 6, "leg": 1},
+   "mud": {"track": {"Axis": 6, "Allied": 2}, "truck": "all", "leg": 2}
+  },
+  "rough": {
+   "normal": {"track": 3, "truck": 5, "leg": 2},
+   "lt_mud": {"track": 4, "truck": 6, "leg": 2},
+   "mud": {"track": {"Axis": "all", "Allied": 6}, "truck": "all", "leg": 3}
+  },
+  "mountain": {
+   "normal": {"track": null, "truck": null, "leg": "all"},
+   "lt_mud": {"track": null, "truck": null, "leg": "all"},
+   "mud": {"track": null, "truck": null, "leg": "all"}
+  },
+  "swamp": {
+   "normal": {"track": null, "truck": null, "leg": 3},
+   "lt_mud": {"track": null, "truck": null, "leg": 4},
+   "mud": {"track": null, "truck": null, "leg": 6}
+  },
+  "lake": {
+   "normal": {"track": null, "truck": null, "leg": null},
+   "lt_mud": {"track": null, "truck": null, "leg": null},
+   "mud": {"track": null, "truck": null, "leg": null}
+  },
+  "frozen_lake": {"normal": {"track": null, "truck": 1, "leg": 1}},
+  "frozen_kerch_strait": {"normal": {"track": null, "truck": 1, "leg": 1}},
+  "frozen_swamp": {"normal": {"track": 5, "truck": 6, "leg": 3}}
+ },
+ "roads": {
+  "secondary_road": {
+   "normal": {"track": 0.5, "truck": 0.5, "leg": 0.5},
+   "lt_mud": {"track": 1, "truck": 2, "leg": 1},
+   "mud": {"track": {"Axis": 3, "Allied": 1}, "truck": 4, "leg": 2}
+  },
+  "track": {
+   "normal": {"track": 1, "truck": 1, "leg": 1},
+   "lt_mud": {"track": 1, "truck": 4, "leg": 1},
+   "mud": {"track": {"Axis": 6, "Allied": 2}, "truck": 8, "leg": 2}
+  },
+  "railroad": {
+   "normal": {"track": 1, "truck": 1, "leg": 1},
+   "lt_mud": {"track": 1, "truck": 4, "leg": 1},
+   "mud": {"track": {"Axis": 6, "Allied": 2}, "truck": 8, "leg": 2}
+  }
+ },
+ "rivers": {
+  "minor_river": {
+   "normal": {"track": 3, "truck": 5, "leg": 1},
+   "lt_mud": {"track": 3, "truck": 5, "leg": 1},
+   "mud": {"track": 3, "truck": null, "leg": 1}
+  },
+  "major_river": {
+   "normal": {"track": null, "truck": null, "leg": "all"},
+   "lt_mud": {"track": null, "truck": null, "leg": "all"},
+   "mud": {"track": null, "truck": null, "leg": "all"}
+  },
+  "volga_class_river": {
+   "normal": {"track": null, "truck": null, "leg": null},
+   "lt_mud": {"track": null, "truck": null, "leg": null},
+   "mud": {"track": null, "truck": null, "leg": null}
+  },
+  "ice_pak_volga_class": {"normal": {"track": null, "truck": null, "leg": null}},
+  "frozen_volga_class_river": {"normal": {"track": null, "truck": null, "leg": "all"}},
+  "frozen_major_river": {"normal": {"track": 4, "truck": 6, "leg": 2}},
+  "frozen_minor_river": {"normal": {"track": 2, "truck": 3, "leg": 0}}
+ },
+ "frozen": {
+  "lake": "frozen_lake",
+  "kerch_strait": "frozen_kerch_strait",
+  "swamp": "frozen_swamp",
+  "minor_river": "frozen_minor_river",
+  "major_river": "frozen_major_river",
+  "volga_class_river": "frozen_volga_class_river"
+ },
+ "ice_pak": {"volga_class_river": "ice_pak_volga_class"},
+ "combat": {
+  "classes": ["other", "armor", "mech"],
+  "notes": [
+   "attack 为进攻方倍率，defend 为防守方倍率，下标同 classes。图表中带方括号的值只作用于进攻方，防守方为 1",
+   "null 表示禁止。禁止地形只有沿道路或浮桥才能进攻，此时倍率为 1/4（未在数据中展开）",
+   "road_only 列出图表标星号的类别：该倍率只在沿道路时适用",
+   "line 为 ot 的河流使用另一侧地形的战斗线"
+  ],
+  "hex": {
+   "open": {"line": "open", "attack": [1, 2, 2], "defend": [1, 1, 1]},
+   "light_woods": {"line": "close", "attack": [1, 1, 1], "defend": [1, 1, 1]},
+   "heavy_woods": {"line": "close", "attack": [1, 0.5, 1], "defend": [1, 0.5, 1]},
+   "hills": {"line": "close", "attack": [1, 1, 1], "defend": [1, 1, 1]},
+   "rough": {"line": "very close", "attack": [1, 0.5, 0.5], "defend": [1, 1, 1]},
+   "mountain": {"line": "extra close", "attack": [1, 0.3333333333333333, 0.5], "defend": [1, 0.3333333333333333, 1], "road_only": ["armor", "mech"]},
+   "swamp": {"line": "very close", "attack": [1, 0.5, 0.5], "defend": [1, 0.5, 0.5], "road_only": ["armor", "mech"]},
+   "major_city": {"line": "extra close", "attack": [1, 0.3333333333333333, 0.5], "defend": [1, 0.3333333333333333, 1]},
+   "minor_city": {"line": "very close", "attack": [1, 0.5, 0.5], "defend": [1, 0.5, 1]},
+   "village": {"line": "close", "attack": [1, 1, 1], "defend": [1, 1, 1]},
+   "lake": {"line": null, "attack": [null, null, null], "defend": [null, null, null]},
+   "frozen_lake": {"line": "open", "attack": [0.5, null, 0.5], "defend": [1, null, 1]},
+   "frozen_kerch_strait": {"line": "open", "attack": [0.5, null, 0.5], "defend": [1, null, 1]},
+   "frozen_swamp": {"line": "close", "attack": [1, 0.5, 0.5], "defend": [1, 0.5, 1]}
+  },
+  "edge": {
+   "minor_river": {"attack": [0.5, 0.5, 0.5]},
+   "major_river": {"attack": [0.5, 0.25, 0.3333333333333333], "road_only": ["armor"]},
+   "volga_class_river": {"attack": [null, null, null]},
+   "ice_pak_volga_class": {"attack": [null, null, null]},
+   "frozen_major_river": {"attack": [0.5, 0.5, 0.5]},
+   "frozen_minor_river": {"attack": [1, 0.5, 1]},
+   "frozen_volga_class_river": {"attack": [0.5, 0.25, 0.3333333333333333]}
+  }
+ }
+}

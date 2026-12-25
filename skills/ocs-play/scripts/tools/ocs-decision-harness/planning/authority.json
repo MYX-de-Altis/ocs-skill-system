@@ -1,0 +1,38 @@
+{
+  "version": "ocs-authority/1",
+  "note": "决策权限矩阵。change 是要改动的承诺种类，decider 是有权改它的最低一层。影响范围（threatens）只说明谁会受波及，不决定由谁裁决。剧本或玩家可替换本文件。",
+  "levels": ["L4", "ORG", "L3", "L2", "L1", "L0"],
+  "matrix": [
+    {"change": "player_constraint", "decider": "player", "may_change": "玩家红线、强制目标、硬约束、授权终点"},
+    {"change": "opponent_choice", "decider": "opponent", "may_change": "规则交给对手的选择，本方任何层级不得代答"},
+    {"change": "rule_ruling", "decider": "player", "may_change": "待裁规则与争议"},
+    {"change": "l4_combination", "decider": "L4", "may_change": "激活组合、主次、战略储备"},
+    {"change": "cross_direction", "decider": "ORG", "preauthorized": "L2", "may_change": "跨方向借调、主责、拆并、共享配额。已有预授权且在额度内时由 L2 按授权核查"},
+    {"change": "l3_commitment", "decider": "L3", "may_change": "阶段路线、里程碑、方向最低保留量"},
+    {"change": "l2_commitment", "decider": "L2", "may_change": "本回合目标、任务顺序、同方向任务之间的额度"},
+    {"change": "l1_method", "decider": "L1", "may_change": "原预算、时限和成功条件之内的打法"},
+    {"change": "l0_choice", "decider": "L0", "may_change": "已授权分支内的目标、路线、分损等下一步选择"}
+  ],
+  "auto": {
+    "note": "自动执行的边界。全部条件成立才自动执行；出现 stop 类原因立即停下交回，出现 decide 类原因交模型或有权层重新决策。",
+    "stop": {
+      "not_execute": "对局授权不是 execute，只出方案",
+      "pending": "存在未决事项，先由有权方答复",
+      "opponent_choice": "下一步需要对手作选择",
+      "snapshot_changed": "盘面指纹与计划依据不一致",
+      "result_unclear": "上一批结果未确认，先核原批次",
+      "not_delegated": "该类选择未委托给模型",
+      "beyond_stop": "超出授权终点",
+      "red_line": "触及玩家硬约束"
+    },
+    "decide": {
+      "no_branch": "没有命中已核准的预案分支",
+      "needs_choice": "需要在合法候选中取舍",
+      "unreserved_cost": "费用没有对应的预留余额",
+      "outside_window": "不在任务窗口内",
+      "task_not_ready": "任务的前置条件未满足或已失效",
+      "unknown_outcome": "该动作之后是未知结果，批次到此为止",
+      "over_loss_limit": "预计损耗上限超过委托范围"
+    }
+  }
+}

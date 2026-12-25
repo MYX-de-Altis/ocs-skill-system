@@ -183,6 +183,18 @@ def allowed(r,names):
     extra=set(r)-set(names.split())-{'id'}
     need(not extra,'Unsupported fields: '+str(sorted(extra)))
 
+def set_directions(s,plan):
+    if s.s['links'].get('plan'):
+        return
+    ids=plan.get('directions',s.s['directions'])
+    need(isinstance(ids,list) and ids and all(isinstance(x,str) and x for x in ids)
+         and len(set(ids))==len(ids),'Use unique direction IDs')
+    if ids!=s.s['directions']:
+        s.s['directions']=ids
+        for key in s.required():
+            if key.startswith(('L3:','L2:')):
+                s.invalidate(key,['directions_changed'])
+
 def propose(s,i,r):
     allowed(r,'proposal evidence children tasks escalate wait cache_review')
     r=scheduler.reuse.prepare(s,i,r)
@@ -241,6 +253,7 @@ def propose(s,i,r):
         q['candidate']=q['batch']
         need(not any(k.startswith('_') for t in tasks for k in t),'No private executor fields')
     else:need('tasks' not in r,'Only L0 may submit tasks')
+    if level=='ORG':set_directions(s,plan)
     s.s.setdefault('decisions',{})[i['focus']]=dict(proposal=plan,evidence=r['evidence'],id=i['id'])
     s.report(q)
 
@@ -263,6 +276,7 @@ def apply(s,op,r):
             if choice=='plan':
                 need(not s.s['links'].get('plan'),'Supply an updated board via board')
                 need(isinstance(r.get('publish'),dict) and r['publish'],'Provide the approved plan')
+                if i['key']=='ORG':set_directions(s,r['publish'])
                 s.s.setdefault('decisions',{})[i['key']]=dict(proposal=r['publish'],source=r['source'])
             elif choice=='unresolved':need(r.get('proceed') is True,'Need explicit waiver')
             elif choice=='ruling':need(r.get('decision') is not None,'Need actual actor decision')

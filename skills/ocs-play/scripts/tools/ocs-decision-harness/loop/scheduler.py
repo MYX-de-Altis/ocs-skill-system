@@ -198,6 +198,9 @@ class Scheduler:
         p = s['pending']
         if p:
             return self.choice(p)
+        actor = self.actor()
+        if actor and actor != s['side'] and self.node() not in s['yielded']:
+            return dict(kind='WAIT',to=actor,choice='segment',reason='等待对方行动或本方待决，不调用无关规划。')
         if self.node() not in s['surveyed']:
             return dict(kind='SURVEY', segment=self.row()['segment'], actor=self.actor(),
                         topics=self.row().get('rule_topics', ''), required_state=self.row().get('required_state', ''),
@@ -211,9 +214,6 @@ class Scheduler:
             s['asked'].append(held[0])
             return dict(kind='WAIT', to='player', choice='unresolved', key=held[0],
                         reason='该计划没有新依据可重算，也没有可复用的结论。请给新事实、改约束、追加预算或同意暂不制定')
-        actor = self.actor()
-        if actor and actor != s['side'] and self.node() not in s['yielded']:
-            return dict(kind='WAIT', to=actor, choice='segment', reason='对方环节。交出存档，等对方回档或提出待决')
         ours = actor in (None, s['side'])
         planned = self.settled(req, req)
         for item in self.agenda():

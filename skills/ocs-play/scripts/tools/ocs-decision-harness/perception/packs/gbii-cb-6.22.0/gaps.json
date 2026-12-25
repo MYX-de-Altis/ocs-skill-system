@@ -1,0 +1,25 @@
+{
+ "schema": "ocs-perception/gaps/1",
+ "version": "1.0.0",
+ "note": "人工维护的已知缺项。按数据量自动算出的覆盖率由 coverage 命令另行给出",
+ "gaps": [
+  {"id": "counters-printed", "area": "counters", "what": "绝大多数算子没有印刷数值（战力、AR、MA、步数、航程）。模组和存档只含图像",
+   "impact": "这些算子不能参与战力、移动、ZOC 和补给计算；计算结果的 gaps 会逐枚列出", "fill": "按算子图像在 counters.json 的 types 和 counters 里登记"},
+  {"id": "hexes-terrain", "area": "hexes", "what": "只有 B20.25 桥头走廊 15 格有地形和格边，全图其余格未数字化",
+   "impact": "路径、补给、局部战力、交通分析只在该区域内有效；区外一律回报未覆盖", "fill": "对照底图在 hexes.json 增补格、格边和道路"},
+  {"id": "grid-other-sheets", "area": "grid", "what": "GB East edge 与 Case Blue 四张图的格号未校准",
+   "impact": "这些图上的算子只有像素坐标，hex 为空，不能按格查询", "fill": "按 buildFile 的 HexGrid 参数为每个 Zone 增加坐标换算"},
+  {"id": "rail-network", "area": "transport", "what": "铁路线、单线和多线、铁路终点连通范围未数字化",
+   "impact": "只能读出铁路运力点数和 Railhead 标志位置，不能算可达站点和减半条件", "fill": "在 hexes.json 的格边里登记 railroad 并标注多线"},
+  {"id": "arrival-detail", "area": "calendar", "what": "到达表内的具体日期、入场地点和条件，撤回、补充、补给到达表未数字化",
+   "impact": "增援日历只精确到月份区间；撤回日历为空", "fill": "按图表在 calendar.json 增加逐项条目"},
+  {"id": "weather-track", "area": "weather", "what": "天气记录板除 Dry、Air Ops、October、日期 1 外的格位只按底图估计",
+   "impact": "标志落在未验证格位时，读数带 verified=false", "fill": "用标志位于该格的存档核对后把 verified 改为 true"},
+  {"id": "weather-special", "area": "weather", "what": "2.3a 征用马车、2.3b 卡车损耗、2.3c 冻伤和克里米亚天气表未建模",
+   "impact": "天气状态只影响移动费用和冰冻地物", "fill": "按专规补充"},
+  {"id": "hidden-info", "area": "visibility", "what": "回放执行器（vassal/board.py）不支持有遮蔽算子的存档",
+   "impact": "有遮蔽时只能用 read 命令读原始状态，规则计算全部不可用", "fill": "需模块 07 支持遮蔽存档"},
+  {"id": "tec-special", "area": "terrain", "what": "禁入地形沿道路或浮桥进攻的 1/4 倍率、带星号的仅限道路倍率、渡口和浮桥未展开",
+   "impact": "涉及这些地物的局部战力须人工复核", "fill": "在格边数据里登记 ferry、pontoon 并补充规则分支"}
+ ]
+}

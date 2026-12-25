@@ -1,0 +1,13 @@
+{
+  "task": "T1B",
+  "note": "演示：先 Hip Shoot，再 Overrun。事件参数取自 examples.json 第 1、4 项，属于示例，不是某一局的核实数据。成功判据是调用方的断言。",
+  "start": "strike",
+  "steps": [
+    {"id": "strike", "query": {"event": "hip_shoot", "aircraft": [12], "damaged": [6], "shift": 0},
+     "success": {"metric": "p_dg"}, "cost": {"air:D1": 1}, "on_success": "assault_dg", "on_fail": "assault_plain"},
+    {"id": "assault_dg", "query": {"event": "overrun", "att": 10, "def": 12, "ar_a": 4, "ar_d": 2, "terrain": "close", "hedgehog": 1},
+     "success": {"in": "effective_results", "match": "DL\\d"}, "cost": {"B13.30": 1}, "on_success": "done", "on_fail": "stop"},
+    {"id": "assault_plain", "query": {"event": "overrun", "att": 10, "def": 24, "ar_a": 4, "ar_d": 2, "terrain": "close", "hedgehog": 1},
+     "success": {"in": "effective_results", "match": "DL\\d"}, "cost": {"B13.30": 1}, "on_success": "done", "on_fail": "stop"}
+  ]
+}

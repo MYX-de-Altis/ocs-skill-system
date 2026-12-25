@@ -1,0 +1,240 @@
+{
+ "schema": "ocs-perception/hexes/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "vassal/sector.json 的 hexes、edges、trace、bases、airspace（B20.25 桥头及补给走廊）",
+  "method": "对照 VMOD 底图 Map-GBIIa.jpg 与 Terrain Key 人工标定",
+  "verified": "vassal/P0.md 固定骰与随机骰两组原生验收使用同一资料"
+ },
+ "fields": {
+  "terrain": "战斗地形（Combat TEC 的行）",
+  "ground": "移动地形（Movement TEC 的行）。城市、村庄对移动无影响，取所在地面",
+  "edges": "[格, 邻格, {river: 河流格边, road: 道路类型}]，双向相同"
+ },
+ "region": {
+  "name": "B20.25 桥头及补给走廊",
+  "weather_region": "north",
+  "complete": false,
+  "note": "只含 15 个可走格和列明的格边。未列出的格与格边一律未知，不能解释为不可通行或无敌情"
+ },
+ "hexes": {
+  "B12.23": {
+   "terrain": "major_city",
+   "ground": "open"
+  },
+  "B13.24": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B13.25": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B14.25": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B15.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B16.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B17.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B18.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B18.25": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B19.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B19.25": {
+   "terrain": "village",
+   "ground": "open"
+  },
+  "B20.25": {
+   "terrain": "light_woods",
+   "ground": "light_woods"
+  },
+  "B21.25": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B21.26": {
+   "terrain": "open",
+   "ground": "open"
+  },
+  "B22.25": {
+   "terrain": "open",
+   "ground": "open"
+  }
+ },
+ "edges": [
+  [
+   "B12.23",
+   "B13.24",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B13.24",
+   "B13.25",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B13.25",
+   "B14.25",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B14.25",
+   "B15.26",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B15.26",
+   "B16.26",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B16.26",
+   "B17.26",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B17.26",
+   "B18.25",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B18.25",
+   "B19.26",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B19.26",
+   "B19.25",
+   {
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B17.26",
+   "B18.26",
+   {}
+  ],
+  [
+   "B18.26",
+   "B19.26",
+   {}
+  ],
+  [
+   "B18.26",
+   "B18.25",
+   {}
+  ],
+  [
+   "B18.25",
+   "B19.25",
+   {}
+  ],
+  [
+   "B19.26",
+   "B20.25",
+   {
+    "river": "minor_river"
+   }
+  ],
+  [
+   "B19.25",
+   "B20.25",
+   {
+    "river": "minor_river",
+    "road": "secondary_road"
+   }
+  ],
+  [
+   "B20.25",
+   "B21.25",
+   {}
+  ],
+  [
+   "B21.25",
+   "B22.25",
+   {}
+  ],
+  [
+   "B20.25",
+   "B21.26",
+   {}
+  ],
+  [
+   "B21.26",
+   "B21.25",
+   {}
+  ]
+ ],
+ "trace": {
+  "Axis": [
+   "B12.23"
+  ],
+  "Allied": []
+ },
+ "bases": {
+  "B12.23": {
+   "side": "Axis",
+   "level": 2
+  }
+ },
+ "airspace": {
+  "B20.25": {
+   "patrol": [],
+   "aa": 0,
+   "level": 0
+  }
+ },
+ "noncombat": [
+  "1705647107285",
+  "1705647107287"
+ ],
+ "dead": {
+  "Axis": [
+   "Axis Dead Pile",
+   227,
+   555
+  ],
+  "Allied": [
+   "Allied Dead Pile",
+   60,
+   124
+  ]
+ },
+ "hip": [
+  "Ge"
+ ]
+}

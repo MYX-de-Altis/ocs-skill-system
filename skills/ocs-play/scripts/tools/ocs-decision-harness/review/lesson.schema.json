@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 复盘经验记录",
+  "description": "经验只是建议。记录里没有也不允许有规则正文、规则覆盖、库存或盘面事实字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "title", "statement", "scope", "applies", "boundaries", "counterexamples", "evidence", "status"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "kind": {"enum": ["tactical", "strategic", "harness"]},
+    "title": {"type": "string", "minLength": 1},
+    "statement": {"type": "string", "minLength": 1, "description": "经验本身，一两句话，写成“在什么情况下倾向怎么做”"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level"],
+      "properties": {
+        "level": {"enum": ["general", "game", "scenario"], "description": "general 通用于全部 OCS 游戏；game 限某一游戏；scenario 限某一剧本"},
+        "game": {"type": "string", "minLength": 1, "description": "游戏或模组名，不是对局名"},
+        "scenario": {"type": "string", "minLength": 1},
+        "module": {"type": "string", "minLength": 1, "description": "模组及版本，给出后只在相同模组下适用"},
+        "rules_version": {"type": "string", "minLength": 1, "description": "规则集版本，给出后只在相同版本下适用"},
+        "side": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"level": {"const": "game"}}}, "then": {"required": ["game"]}},
+        {"if": {"properties": {"level": {"const": "scenario"}}}, "then": {"required": ["game", "scenario"]}},
+        {"if": {"properties": {"level": {"const": "general"}}}, "then": {"not": {"anyOf": [{"required": ["game"]}, {"required": ["scenario"]}]}}}
+      ]
+    },
+    "applies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "levels": {"type": "array", "items": {"enum": ["L4", "ORG", "L3", "L2", "L1", "L0", "choice"]}, "uniqueItems": true},
+        "tags": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "segments": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "assumes": {"type": "object", "description": "适用前提：事实名到取值。与本局事实不符时该经验不适用"},
+        "rules": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "description": "经验所依赖的条款号。本局该条款被覆盖、未启用或有裁定时不适用"}
+      }
+    },
+    "boundaries": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "适用边界"},
+    "counterexamples": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "proposed_change": {"type": "string", "description": "待检验的修改"},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "match", "ref", "kind"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "match": {"type": "string", "minLength": 1, "description": "样本所在对局或实验的名称"},
+          "branch": {"type": "string", "minLength": 1},
+          "ref": {"type": "string", "minLength": 1, "description": "事件号、决策账问题键、journal 序号或实验文件"},
+          "kind": {"enum": ["support", "counter"]},
+          "point": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["turn", "sop"],
+            "properties": {"turn": {"type": "integer", "minimum": 0}, "sop": {"type": "integer", "minimum": 0}}
+          },
+          "source": {"enum": ["ledger", "journal", "memory", "receipt", "experiment", "player"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "status": {"enum": ["candidate", "verified", "disputed", "superseded", "retired", "overruled"]},
+    "verified_by": {"type": "string", "minLength": 1},
+    "superseded_by": {"type": "string", "minLength": 1},
+    "overruled_by": {"type": "string", "minLength": 1, "description": "推翻它的条款号、裁定或本局事实的出处"},
+    "conflicts_with": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "expires_on": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  }
+}

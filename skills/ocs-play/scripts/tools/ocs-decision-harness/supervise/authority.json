@@ -1,0 +1,23 @@
+{
+  "schema": "ocs-authority/1",
+  "version": 1,
+  "source": "main-loop-design.md 第 3 节“当前事件—决策归属”表和第 4 节“本层可以改什么”表。委托的 authority 字段可逐项覆盖。",
+  "update": "主循环设计调整决策归属时同步修改并把版本加一。",
+  "rank": ["L4", "ORG", "L3", "L2", "L1", "L0"],
+  "owners": {
+    "action": {"owner": "L0", "text": "选择下一步的目标、路线或分损，分支仍成立"},
+    "method": {"owner": "self", "text": "改变打法，原额度、时限、成功条件不变"},
+    "assets": {"owner": "issuer", "text": "动用清单外的单位或资产"},
+    "limits": {"owner": "issuer", "text": "超出额度，需挪用同方向另一任务的额度"},
+    "window": {"owner": "issuer", "text": "越过行动窗口或截止环节"},
+    "objective": {"owner": "issuer", "text": "改任务顺序或本回合目标"},
+    "protect": {"owner": "issuer", "text": "保护条件。条目自带 owner 时以条目为准"},
+    "premise": {"owner": "issuer", "text": "委托成立的前提。条目自带 owner 时以条目为准"},
+    "milestone": {"owner": "L3", "text": "回合内的替代案无法维持阶段里程碑"},
+    "cross_direction": {"owner": "ORG", "text": "跨方向借调、改主责、重分共享配额"},
+    "strategy": {"owner": "L4", "text": "多方向调配后仍无法维持激活组合"},
+    "red_line": {"owner": "player", "text": "玩家红线"},
+    "rule_ruling": {"owner": "player", "text": "待裁规则"},
+    "opponent_choice": {"owner": "opponent", "text": "规则要求对手作的选择，本方任何层级都不能代答"}
+  }
+}

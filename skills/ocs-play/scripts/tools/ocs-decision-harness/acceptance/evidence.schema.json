@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "验收证据记录 v1",
+  "description": "goal.step 每验收一次产生一条。id 由内容算出，同样的输入得到同一个 id，可按 id 去重。",
+  "type": "object",
+  "required": ["id", "schema", "goal", "goal_rev", "level", "at", "snapshot", "provider", "evaluator",
+               "independent", "inputs", "from", "to", "verdict", "criteria", "fail_when", "summary"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^ev-[0-9a-f]{16}$"},
+    "schema": {"const": "ocs-acceptance/evidence/1"},
+    "goal": {"type": "string", "minLength": 1},
+    "goal_rev": {"type": "integer", "minimum": 1},
+    "level": {"enum": ["L4", "ORG", "L3", "L2", "L1", "L0"]},
+    "at": {"type": "object", "required": ["turn", "sop"]},
+    "snapshot": {"type": "string", "minLength": 1, "description": "验收所依据的盘面指纹"},
+    "provider": {"type": "string", "pattern": "^(?!model)", "description": "事实来源"},
+    "evaluator": {"type": "object", "required": ["name", "version"]},
+    "independent": {"const": true, "description": "结论只来自验收说明和事实快照，未读模型自述"},
+    "inputs": {
+      "type": "object", "required": ["spec", "facts"],
+      "description": "验收说明和事实快照的指纹，用于事后复算",
+      "properties": {"spec": {"type": "string"}, "facts": {"type": "string"}}
+    },
+    "from": {"$ref": "#/definitions/state"},
+    "to": {"$ref": "#/definitions/state"},
+    "event": {"type": "string", "description": "发生状态转换时的事件名，见 lifecycle.json"},
+    "verdict": {"enum": ["met", "partial", "unmet", "unknown"], "description": "达成、部分达成、未达成、无法判定"},
+    "skipped": {"enum": ["terminal", "draft", "before_window"]},
+    "late": {"type": "boolean", "description": "最后一次核对晚于期限"},
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "required", "mode", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "text": {"type": "string"},
+          "required": {"type": "boolean"},
+          "mode": {"enum": ["instant", "hold", "at"]},
+          "source": {"enum": ["own", "parent"]},
+          "status": {"enum": ["pending", "met", "unmet", "unknown", "holding", "missed"]},
+          "result": {"$ref": "#/definitions/result"}
+        }
+      }
+    },
+    "fail_when": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "status", "result"],
+                "properties": {"result": {"$ref": "#/definitions/result"}}}
+    },
+    "confirmations": {
+      "type": "array",
+      "items": {"type": "object", "required": ["verdict", "by", "token"]}
+    },
+    "stale_confirmations": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "object", "required": ["note"]}},
+    "summary": {
+      "type": "object", "required": ["progress", "met", "open"],
+      "properties": {
+        "progress": {"type": "number", "minimum": 0, "maximum": 1},
+        "met": {"type": "array", "items": {"type": "string"}},
+        "open": {"type": "array", "items": {"type": "string"}},
+        "milestones": {"type": "array", "items": {"type": "object", "required": ["id", "status"]}},
+        "outcome": {"type": "object", "required": ["name", "provisional", "results"]}
+      }
+    },
+    "reopen": {
+      "type": "object", "required": ["reopen", "reason"],
+      "properties": {
+        "reopen": {"type": "boolean"},
+        "reason": {"enum": ["not_achieved", "no_rule", "intact", "unverified", "lost_after_window", "limit",
+                            "condition_lost"]}
+      }
+    },
+    "termination": {"$ref": "#/definitions/termination"},
+    "layers": {
+      "type": "object",
+      "description": "同一批次的技术、规则、效果三层结果。只存档，不参与目标判定",
+      "properties": {
+        "technical": {"type": "object", "required": ["layer", "status"],
+                      "properties": {"status": {"enum": ["pass", "fail", "unknown"]}}},
+        "rules": {"type": "object", "required": ["layer", "status"],
+                  "properties": {"status": {"enum": ["legal", "illegal", "undetermined"]}}},
+        "effect": {"type": "object", "required": ["layer", "status"],
+                   "properties": {"status": {"enum": ["achieved", "partial", "not_achieved", "violated", "unknown"]}}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "state": {"enum": ["draft", "active", "holding", "awaiting", "achieved", "partial", "failed", "expired",
+                       "cancelled"]},
+    "result": {
+      "type": "object", "required": ["kind", "status"],
+      "description": "条件的求值结果树。叶子带 evidence：读了哪项事实、值是什么、与什么比较",
+      "properties": {
+        "kind": {"enum": ["all", "any", "at_least", "not", "fact", "count", "informal"]},
+        "status": {"enum": ["met", "unmet", "unknown"]},
+        "children": {"type": "array", "items": {"$ref": "#/definitions/result"}},
+        "evidence": {"type": "object"}
+      }
+    },
+    "termination": {
+      "type": "object",
+      "description": "部分达成、失败、到期、取消时的终止记录",
+      "required": ["kind", "cause", "at", "met", "unmet", "unknown", "progress", "carry"],
+      "properties": {
+        "kind": {"enum": ["partial", "failed", "expired", "cancelled"]},
+        "cause": {"enum": ["fail_condition", "criterion_missed", "deadline", "cancel"]},
+        "at": {"type": "object", "required": ["turn", "sop"]},
+        "met": {"type": "array", "items": {"type": "string"}},
+        "unmet": {"type": "array", "items": {"type": "string"}},
+        "unknown": {"type": "array", "items": {"type": "string"}},
+        "progress": {"type": "number", "minimum": 0, "maximum": 1},
+        "carry": {"type": "array", "items": {"type": "string"}, "description": "未达成的必需项，留给上级决定是否延续"},
+        "late": {"type": "boolean"},
+        "by": {"type": "string", "description": "取消时：谁取消的"},
+        "reason": {"type": "string", "description": "取消时：原因"}
+      }
+    }
+  }
+}

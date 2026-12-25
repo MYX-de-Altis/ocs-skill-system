@@ -1,0 +1,29 @@
+{
+ "schema": "ocs-perception/rules/1",
+ "version": "1.0.0",
+ "source": {
+  "origin": "OCS v4.3 系列规则（本地规则索引，memory/cli.py search 可按条号复查）",
+  "method": "只收录计算要用到的数值参数，每项注明条号",
+  "verified": "条文原文已用 memory/cli.py search 逐条核对；专规是否另有修改未逐条核对"
+ },
+ "params": {
+  "stack_limit_re": {"value": 10, "ref": "ocs:4.8", "text": "一格最多 10 RE 战斗单位"},
+  "draw_mp": {"value": 5, "ref": "ocs:12.3a", "text": "直取须在补给堆 5 个卡车 MP 内，或到达其邻格（12.3c）"},
+  "patrol_radius": {"value": 10, "ref": "ocs:14.4c", "text": "有活动战斗机的基地向外 10 格为巡逻区"},
+  "t_per_sp": {"value": 4, "ref": "ocs:page5", "text": "1 SP 可拆成 4 枚 Token（规则第 5 页术语）"},
+  "reserve_move": {"value": 0.25, "ref": "ocs:5.7", "text": "预备模式在常规移动阶段可动 1/4 MA"},
+  "reserve_reaction": {"value": 0.5, "ref": "ocs:5.7b", "text": "反应阶段释放的预备以半数 MA 移动"},
+  "reserve_exploitation": {"value": 1, "ref": "ocs:5.7b", "text": "突破阶段释放的预备有完整 MA"},
+  "trainbusting": {"value": {"leg": 1, "truck": 1, "track": 1}, "ref": "ocs:14.8b", "text": "运输破坏区的额外 MP（取自 vassal/sector.json）"}
+ },
+ "zoc": {"ref": "ocs:4.5", "text": "敌 ZOC 中卡车移动须停止或突袭；ZOC 阻断补给路径；腿和履带移动不受影响"},
+ "legs": {
+  "note": "多段可达的预设。每项是各段可用 MA 的比例，按先后顺序",
+  "move": [1],
+  "move_exploit": [1, 1],
+  "two_turns": [1, 1],
+  "three_turns": [1, 1, 1],
+  "reserve_reaction": [0.5],
+  "reserve_then_turn": [0.5, 1]
+ }
+}

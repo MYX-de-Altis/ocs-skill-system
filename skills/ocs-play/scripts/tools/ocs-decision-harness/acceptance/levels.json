@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "order": ["L0", "L1", "L2", "L3", "ORG", "L4"],
+  "note": "各层目标的形状要求。可按对局替换：谁定 L4、哪一层必须有期限，都是数据。",
+  "levels": {
+    "L1": {"need_parent": true, "need_deadline": true, "parent_levels": ["L2"]},
+    "L2": {"need_parent": true, "need_deadline": true, "same_turn": true, "parent_levels": ["L3"]},
+    "L3": {"need_parent": true, "need_milestone": true, "parent_levels": ["L4", "ORG"]},
+    "L4": {"issuers": ["player"]}
+  }
+}

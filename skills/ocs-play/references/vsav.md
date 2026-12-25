@@ -34,7 +34,7 @@ $engine=$v.engine
 | CONTINUE | 此时未落子、未记正式骰。保留原草案，继续向其 tasks 追加。用相同指令 ID 和完整草案再送一次。空格无有效敌方影响时可继续，本适配器里 truck 遇有效 EZOC 停，leg 与 track 不受这一停车条件影响。 |
 | CHECKPOINT 有 remaining | 暂不发布。仅把 order.tasks 代入原提案，陆军前段带 `--finish` 提交。保留剩余意图，待交互、待决及骰点有结果后重审。不要直接重放原数组。 |
 | REVIEW | 影响下一动作的情况不明，保留上段，先查证。不得跳过不明事项。 |
-| 段末没有后续事项 | 在 `vsav.py trial` 或 `ocs.py submit` 后追加 `--finish` 并传同一 `--profile`。只收尾本段，不绕过权限、路径检查或回放。 |
+| 段末没有后续事项 | 在 `vsav.py trial` 或 `play.py send` 后追加 `--finish` ，正式推演沿用打包时绑定的区域。只收尾本段，不绕过权限、路径检查或回放。 |
 
 只检查空中航段时，可将 `{"profile":"区域文件路径","air_leg":{"operation":"transit","hex":"B20.25"}}` 作为 UTF-8 标准输入交给 `python -B H/vassal/staging.py`。只有已核定的 airspace 格内 no_check_transit 列出的 transit、transfer_leg 或无需另判的返航可继续；有 interaction、roll、uncertain 任一条件就核验。缺少空域资料要停下。航段判断不授予新任务资格，真正执行拦截、轰炸、防空等仍按结算链办理。
 

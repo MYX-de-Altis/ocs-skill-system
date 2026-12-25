@@ -1,0 +1,30 @@
+{
+  "schema": "ocs-progress-metrics/1",
+  "version": 1,
+  "source": "指标的三种方向和取值来源是监督工具的定义（supervise/detect.py 的 metrics）。下面的常用指标只是命名建议，事实名由感知模块或执行器回执的 facts 给出，本表不规定任何模组的数值。",
+  "update": "新增方向或来源要同时改 delegation.schema.json 和 detect.py 并补测试；只增加命名建议时改本表并把版本加一。",
+  "kinds": {
+    "up": "数值越大越好。变化量不小于 min_step 才算进展",
+    "down": "数值越小越好。变化量不小于 min_step 才算进展",
+    "reach": "取值等于 target 即完成。从未达到变为达到算进展"
+  },
+  "sources": {
+    "fact": "读调度器 facts 里的一个事实",
+    "count_events": "累计到目前为止本委托回执里以该前缀开头的事件数",
+    "cond": "一个条件，成立记 1，不成立记 0，证据不足记为未知"
+  },
+  "rules": [
+    "未知值不算进展，也不算退步，在回报里单列",
+    "指标只衡量执行是否在推进，不代替目标验收",
+    "一项委托至少应有一个能在每次执行后重新读取的指标，否则停滞只能靠盘面指纹和重复批次判断"
+  ],
+  "suggested": [
+    {"id": "distance_to_objective", "kind": "down", "fact": "dist:<任务>", "text": "先头到目标格的移动点或格数"},
+    {"id": "route_open", "kind": "reach", "fact": "route:<任务>", "target": "open", "text": "通路是否开放"},
+    {"id": "objective_held", "kind": "reach", "fact": "held:<格>", "target": true, "text": "目标格是否由本方占据"},
+    {"id": "units_in_position", "kind": "up", "fact": "arrived:<任务>", "text": "已到位的单位数"},
+    {"id": "enemy_blocking", "kind": "down", "fact": "blockers:<任务>", "text": "仍阻断路线的敌方单位数"},
+    {"id": "enemy_steps_removed", "kind": "up", "fact": "kills:<任务>", "text": "已消除的敌方步数"},
+    {"id": "actions_done", "kind": "up", "count_events": "T", "text": "已入账的正式事件数"}
+  ]
+}

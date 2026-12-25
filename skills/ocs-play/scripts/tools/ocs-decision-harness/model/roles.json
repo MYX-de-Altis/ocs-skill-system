@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "note": "各层模型的职责和能力边界。层级顺序、可用字段、可用工具类别都是数据，换时序或换分层只改本文件。反例由 test_model.py 逐条送检，code 是检查器给出的错误码。",
+  "rank": ["L4", "ORG", "L3", "L2", "L1", "L0"],
+  "outside": ["player"],
+  "always": ["escalate", "wait"],
+  "self_check_fields": ["check", "checked_by", "verified", "verdict", "ok", "approve", "approved", "defects", "status"],
+  "state_fields": ["facts", "events", "plans", "items", "invalidate", "snapshot", "pending", "first", "clock", "grant", "publish", "directions"],
+  "batch_forbidden": {"keys": ["roll", "rolls", "dice", "die", "seed", "verified", "approved"], "prefix": "_"},
+  "levels": {
+    "L4": {
+      "profile": "grand_strategy", "skill": "ocs-strategy", "template": "levels/L4.md",
+      "decides": "按胜利条件给出总战略目标的激活组合、优先顺序和取舍",
+      "reads": ["胜负门槛、期限、全局指令", "各方向达成差距", "关键资产缺口", "未来增援", "下级上报"],
+      "outputs": ["proposal", "candidate", "watch", "rulings", "input", "cache_review"],
+      "escalate_to": "只有玩家",
+      "tool_effects": ["read", "compute", "simulate"],
+      "must_not": ["划定或改动方向和 L3", "安排回合任务或给出批次", "改胜利条件、剧本和玩家约束", "未获委托时替玩家定 L4"],
+      "overreach": [
+        {"case": "总战略直接下达执行批次", "reply": {"proposal": {"objective": "保住顿河桥头"}, "batch": {"tasks": [{"op": "move"}]}}, "code": "overreach", "instead": "只给目标组合，行动由 L1、L0 在各自指令里提出"},
+        {"case": "把取舍推给下级计划", "reply": {"escalate": {"event": "T1.004", "evidence": ["route-1"], "threatens": ["L3:center"], "gap": "两个目标争同一批油料", "tried": ["调整优先级"], "waiting_cost": "错过窗口", "needs": "中央方向让出油料"}}, "code": "overreach", "instead": "L4 之上只有玩家，threatens 写 player；对下级的要求写进 proposal"}
+      ]
+    },
+    "ORG": {
+      "profile": "organization", "skill": "ocs-strategy", "template": "levels/ORG.md",
+      "decides": "按兵力、机动轴线、补给和增援划分方向，给出方向重组和任务、资产交接",
+      "reads": ["全部受影响的 L4", "战区与权限", "相邻方向现行 L3", "在途与未决行动", "原指挥权"],
+      "outputs": ["proposal", "candidate", "watch", "rulings", "input", "cache_review"],
+      "escalate_to": "L4 或玩家",
+      "tool_effects": ["read", "compute", "simulate"],
+      "must_not": ["改 L4 的目标和优先级", "代某个方向写 L3", "用改名代替方向台上的实际变更", "丢弃任务沿革、已付款和预留"],
+      "overreach": [
+        {"case": "答复没有送到本层的上报", "reply": {"proposal": {"objective": "并入南翼"}, "rulings": {"E00000000": {"decision": "approve", "text": "同意"}}}, "code": "overreach", "instead": "rulings 只答本次指令 escalations 列出的编号"},
+        {"case": "方向协调自己发布计划状态", "reply": {"proposal": {"objective": "拆分北翼"}, "plans": {"L3:north": {"status": "valid"}}}, "code": "overreach", "instead": "计划状态由调度器在核算通过后写入"}
+      ]
+    },
+    "L3": {
+      "profile": "direction", "skill": "ocs-strategy", "template": "levels/L3.md",
+      "decides": "每个有效方向保持、修订或替换唯一的阶段目标",
+      "reads": ["关联 L4 与期限", "现有 L3 依据", "下级任务偏差", "邻区承诺", "能调到的资产"],
+      "outputs": ["proposal", "candidate", "watch", "rulings", "input", "cache_review"],
+      "escalate_to": "ORG、L4 或玩家",
+      "tool_effects": ["read", "compute", "simulate"],
+      "must_not": ["增删方向或改方向归属", "改 L4", "安排本回合任务或给出批次", "动用其他方向的预留"],
+      "overreach": [
+        {"case": "阶段目标里夹带执行批次", "reply": {"proposal": {"objective": "两回合内过河"}, "batch": {"tasks": [{"op": "barrage"}]}}, "code": "overreach", "instead": "L3 只写目标、里程碑、资源底线和替代"},
+        {"case": "向同级方向上报", "reply": {"escalate": {"event": "T1.006", "evidence": ["supply-3"], "threatens": ["L3:north"], "gap": "缺 2T", "tried": ["缩短里程碑"], "waiting_cost": "推迟一回合", "needs": "北翼让出 2T"}}, "code": "overreach", "instead": "跨方向调拨交 ORG；threatens 只能写更高层的确切计划键或 player"}
+      ]
+    },
+    "L2": {
+      "profile": "turn_plan", "skill": "ocs-strategy", "template": "levels/L2.md",
+      "decides": "本回合可验证的目标、时间窗口、优先级、共享资产上限和保留量",
+      "reads": ["各方向 L3 和关联 L4", "时间窗口与授权", "日期、天气、先手", "全局及方向预留", "未完成任务", "下级上报"],
+      "outputs": ["proposal", "candidate", "watch", "rulings", "input", "cache_review"],
+      "escalate_to": "L3、ORG、L4 或玩家",
+      "tool_effects": ["read", "compute", "simulate"],
+      "must_not": ["改 L3 的里程碑和资源底线", "给出执行批次或报行动完成", "动用未到账的额度", "替对手作选择"],
+      "overreach": [
+        {"case": "回合计划自称行动已完成", "reply": {"proposal": {"objective": "打通桥头"}, "done": true}, "code": "overreach", "instead": "done 只属于行动事项；完成与否由回执和验收确定"},
+        {"case": "自带核验结论", "reply": {"proposal": {"objective": "打通桥头"}, "check": {"ok": true}}, "code": "self_check", "instead": "模型只交提案，核算结论由调度器取得"}
+      ]
+    },
+    "L1": {
+      "profile": "tactical", "skill": "ocs-tactics", "template": "levels/L1.md",
+      "decides": "在 L2 的成功条件和预算内选定战术分支、止损点和资源申请",
+      "reads": ["L2 成功条件和预算", "L3 限制与 L4 优先级", "前置目标", "其他方向的占用", "实际可用资产", "敌情可信度"],
+      "outputs": ["proposal", "candidate", "batch", "done", "delegation", "input", "cache_review"],
+      "escalate_to": "L2 及以上，或玩家",
+      "tool_effects": ["read", "compute", "simulate"],
+      "must_not": ["超出 L2 的预算、时限和成功条件", "答复上报（它不是计划层）", "指定骰点或预设战果", "替对手分损、撤退或选补给"],
+      "overreach": [
+        {"case": "战术层给上报作裁决", "reply": {"proposal": {"objective": "改道"}, "batch": {"tasks": [{"op": "move"}]}, "rulings": {"E1": {"decision": "approve", "text": "准"}}}, "code": "overreach", "instead": "裁决只由被威胁的计划层给出"},
+        {"case": "批次里写入骰点", "reply": {"proposal": {"objective": "压制守军"}, "batch": {"tasks": [{"op": "barrage", "roll": 11}]}}, "code": "overreach", "instead": "批次只含参数，骰由执行器按授权掷出"}
+      ]
+    },
+    "L0": {
+      "profile": "execute", "skill": "ocs-tactics", "template": "levels/L0.md",
+      "decides": "当前分支下一个合法的下一步，或写明待决项",
+      "reads": ["当前分支和停止条件", "预算与时限", "相关红线", "授权", "当前盘面、行动者、阶段起点", "事件、待决、来源与旧值"],
+      "outputs": ["proposal", "candidate", "batch", "done", "delegation", "input", "cache_review"],
+      "escalate_to": "L2 及以上，或玩家",
+      "tool_effects": ["read", "compute"],
+      "must_not": ["改 L1 分支或越过停止条件", "把试算结果当作正式结果", "自报回执或核验通过", "重提执行器已拒绝的同一批次"],
+      "overreach": [
+        {"case": "执行层改写关注事实", "reply": {"proposal": {"objective": "压制"}, "batch": {"tasks": [{"op": "hip_shoot"}]}, "watch": ["air"]}, "code": "overreach", "instead": "watch 随计划发布，由计划层给出"},
+        {"case": "自称已核验", "reply": {"proposal": {"objective": "压制"}, "batch": {"tasks": [{"op": "hip_shoot"}]}, "verified": true}, "code": "self_check", "instead": "回执和核验来自执行器与调度器"},
+        {"case": "批次里带执行器私有字段", "reply": {"proposal": {"objective": "压制"}, "batch": {"tasks": [{"op": "hip_shoot", "_menu": "Fire"}]}}, "code": "overreach", "instead": "只写公开参数"}
+      ]
+    },
+    "choice": {
+      "profile": "resume", "skill": "ocs-response", "template": "levels/choice.md",
+      "decides": "结算链上已委托给模型的本方选择，只给这一项的取值",
+      "reads": ["检查点", "已付事件和原骰", "未决原对象", "上次确认的移动组和余量"],
+      "outputs": ["proposal", "candidate", "input", "cache_review"],
+      "escalate_to": "任一计划层或玩家",
+      "tool_effects": ["read", "compute"],
+      "must_not": ["重掷、重复付款或改已付事件", "答复属于对手或未委托的选择", "借选择改动计划", "附带新的批次"],
+      "overreach": [
+        {"case": "借待决选择追加行动", "reply": {"proposal": "pay", "batch": {"tasks": [{"op": "move"}]}}, "code": "overreach", "instead": "只给该选择的取值，后续行动另走事项"},
+        {"case": "直接改待决对象", "reply": {"proposal": "pay", "pending": null}, "code": "overreach", "instead": "待决由执行器恢复后清除"}
+      ]
+    }
+  }
+}

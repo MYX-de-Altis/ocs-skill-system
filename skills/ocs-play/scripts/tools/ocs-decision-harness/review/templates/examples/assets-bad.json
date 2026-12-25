@@ -1,0 +1,21 @@
+{
+  "scope": "D1 方向",
+  "as_of": "T1/8",
+  "assets": [
+    {
+      "id": "U7",
+      "type": "步兵团",
+      "assigned_to": "D2",
+      "holder_source": "map_position",
+      "planned_use": "守侧翼",
+      "actual_use": "没有参战",
+      "effect": "wasted",
+      "evidence": [
+        "看地图它一直在后方"
+      ],
+      "alternative": {
+        "use": "早知道对方不会来就该调去主攻"
+      }
+    }
+  ]
+}

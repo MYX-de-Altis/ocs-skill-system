@@ -1,0 +1,48 @@
+{
+  "id": "bridge-suppress-first",
+  "kind": "tactical",
+  "title": "突袭桥头前先压制守军",
+  "statement": "对有工事的桥头，先用空袭或炮击使守军陷入混乱再突袭，比直接突袭更可能在同一阶段打开通路。",
+  "scope": {
+    "level": "general"
+  },
+  "applies": {
+    "levels": [
+      "L1"
+    ],
+    "tags": [
+      "overrun",
+      "bridge",
+      "air"
+    ],
+    "assumes": {
+      "air": 1
+    },
+    "rules": [
+      "ocs:8.1",
+      "ocs:14.7"
+    ]
+  },
+  "boundaries": [
+    "仅在本阶段仍有可用空中或炮兵点数时适用",
+    "守军已混乱或无工事时不必先压制"
+  ],
+  "counterexamples": [],
+  "proposed_change": "下次遇到同类桥头，记录压制与不压制两种做法的结果各至少两例后再确认",
+  "evidence": [
+    {
+      "id": "s1",
+      "match": "REG",
+      "branch": "main",
+      "ref": "ledger:3f2a9c1e0b7d4a55#1",
+      "kind": "support",
+      "point": {
+        "turn": 1,
+        "sop": 7
+      },
+      "source": "ledger",
+      "note": "空袭后突袭成功，骰 8"
+    }
+  ],
+  "status": "candidate"
+}

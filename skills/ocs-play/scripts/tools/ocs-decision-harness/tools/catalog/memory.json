@@ -1,0 +1,341 @@
+{
+  "catalog": "memory",
+  "note": "记忆管理器与本地规则索引 memory/cli.py 的全部子命令。",
+  "defaults": {
+    "version": "1.0",
+    "group": "memory",
+    "status": "available",
+    "source": {
+      "path": "memory/cli.py",
+      "doc": "memory/README.md",
+      "owner": "共享"
+    },
+    "dice": "none",
+    "writes": [],
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "gbii-cb-6.22.0",
+          "status": "verified",
+          "note": "阵营固定为 Axis、Allied；批次同步只支持无隐藏的 GBII+CB 6.22 联图"
+        }
+      ],
+      "runtime": [
+        "python",
+        "jsonschema"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "model",
+        "scheduler",
+        "executor",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "verification": {
+      "method": "unit_test",
+      "detail": "记忆库验收用例",
+      "command": "python -B memory/test_memory.py -v"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "memory.search",
+      "title": "规则检索",
+      "summary": "在本地规则索引里按关键词或语义检索条文，返回命中片段、过期提示和各来源的覆盖情况。",
+      "side_effect": "read",
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "专规须已收入索引"
+          }
+        ]
+      },
+      "writes": [
+        {
+          "scope": "cache",
+          "target": "embedding/local 的向量缓存",
+          "mode": "append",
+          "note": "只在语义检索时"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "semantic": {
+              "enum": [
+                "auto",
+                "only",
+                "hybrid",
+                "off"
+              ]
+            },
+            "index": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "query": "overrun",
+          "limit": 3,
+          "semantic": "off"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "matches",
+            "stale",
+            "coverage"
+          ]
+        }
+      },
+      "limits": [
+        "语义检索需要本机向量服务，服务未启动时退回词法",
+        "命中片段是线索，结论仍要读原条文"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "memory/cli.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--index",
+            "param": "index"
+          },
+          "search",
+          "{query}",
+          {
+            "opt": "--source",
+            "param": "source"
+          },
+          {
+            "opt": "--limit",
+            "param": "limit"
+          },
+          {
+            "opt": "--length",
+            "param": "length"
+          },
+          {
+            "opt": "--semantic",
+            "param": "semantic"
+          }
+        ]
+      }
+    },
+    {
+      "name": "memory.recall",
+      "title": "记忆检索",
+      "summary": "在记忆库当前有效的记录里按语义找相关条目。",
+      "side_effect": "read",
+      "writes": [
+        {
+          "scope": "cache",
+          "target": "embedding/local 的向量缓存",
+          "mode": "append"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "query"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "kind": {
+              "type": "string"
+            },
+            "level": {
+              "type": "string"
+            },
+            "at": {
+              "type": "integer",
+              "description": "只读指定版本"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "space",
+            "viewer",
+            "seq",
+            "matches"
+          ]
+        }
+      },
+      "limits": [
+        "只返回当前视角可见的记录"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "memory/cli.py",
+        "stdout": "json",
+        "argv": [
+          "recall",
+          "{db}",
+          "{query}",
+          {
+            "opt": "--limit",
+            "param": "limit"
+          },
+          {
+            "opt": "--kind",
+            "param": "kind"
+          },
+          {
+            "opt": "--level",
+            "param": "level"
+          },
+          {
+            "opt": "--at",
+            "param": "at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "memory.rules",
+      "title": "按主题取本局适用规则",
+      "summary": "按主题、阶段和本局选规取出适用条文和规则卡，并列出缺口。",
+      "side_effect": "read",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "topic"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "topic": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "tag": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "depth": {
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            },
+            "at": {
+              "type": "integer"
+            },
+            "index": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "limits": [
+        "须使用建库时绑定的规则索引",
+        "专规的主题映射只是待核线索"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "memory/cli.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--index",
+            "param": "index"
+          },
+          "rules",
+          "{db}",
+          {
+            "opt": "--topic",
+            "param": "topic"
+          },
+          {
+            "opt": "--tag",
+            "param": "tag"
+          },
+          {
+            "opt": "--depth",
+            "param": "depth"
+          },
+          {
+            "opt": "--at",
+            "param": "at"
+          }
+        ]
+      }
+    }
+  ]
+}

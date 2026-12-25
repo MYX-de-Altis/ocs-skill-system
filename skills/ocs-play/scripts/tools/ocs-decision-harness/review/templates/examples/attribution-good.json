@@ -1,0 +1,33 @@
+{
+  "target": "bridge",
+  "level": "L1",
+  "result": "failed",
+  "samples": 1,
+  "causes": [
+    {
+      "type": "random",
+      "claim": "突袭掷出 3，按当时的比值和修正这一档的事前概率约为 0.28",
+      "p": 0.28,
+      "weight": 0.6,
+      "evidence": [
+        "ledger:3f2a9c1e0b7d4a55#1",
+        "event:T1.R1=3"
+      ],
+      "counterfactual": "同一方案掷 6 以上即可打开桥头，方案本身的预计成功率 0.7 与核算一致"
+    },
+    {
+      "type": "intel",
+      "claim": "决定时判断侧翼无增援，实际对方在反应阶段调来一个营",
+      "weight": 0.3,
+      "evidence": [
+        "memory:INT1",
+        "event:T1.012"
+      ],
+      "counterfactual": "若当时已观察到该营，应先压制再突袭"
+    }
+  ],
+  "undetermined": [
+    "空中支援未到位是执行问题还是天气结果，回执里没有记录，无法判定"
+  ],
+  "next_wake": "对方下一次移动后重新观察侧翼"
+}

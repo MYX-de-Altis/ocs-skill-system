@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "监督状态回报协议",
+  "description": "verdict 是监督工具交给调度器的结论；report 是调度器 supervision() 给玩家和上层的现状。两者都把“停下”分成四类，不混用。",
+  "definitions": {
+    "state": {
+      "description": "takeover 执行权已收回，由 holder 重新决定；wait 等某个已知条件，条件到了自动恢复，不需要重新决定；blocked 无法继续，也没有可等的条件，需要外部修复或新依据；escalate 须由更高一层或有权方改约束",
+      "enum": ["takeover", "wait", "blocked", "escalate"]
+    },
+    "wake": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facts": {"type": "array", "items": {"type": "string"}, "description": "这些事实的值变化时唤醒"},
+        "events": {"type": "array", "items": {"type": "string"}, "description": "出现这些事件时唤醒，末尾 * 为前缀匹配"},
+        "after": {"type": "object", "required": ["turn"], "properties": {"turn": {"type": "integer"}, "sop": {"type": "integer"}}},
+        "pending": {"const": true, "description": "当前待决事项落实后唤醒"}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["kind", "id", "verdict", "category", "to", "text", "detail"],
+      "properties": {
+        "kind": {"enum": ["stop", "scope", "asset", "protect", "budget", "premise", "deviation", "stall", "objective", "dedup"]},
+        "id": {"type": "string"},
+        "verdict": {"enum": ["continue", "wait", "takeover", "escalate", "blocked"]},
+        "category": {"type": "string"},
+        "to": {"type": "string"},
+        "text": {"type": "string"},
+        "detail": {"type": "object"},
+        "covered_by": {"type": "string"},
+        "wake": {"$ref": "#/definitions/wake"},
+        "unknown": {"const": true, "description": "证据不足"},
+        "fired": {"type": "array"}
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["phase", "status", "to", "reasons", "findings", "marks", "metrics", "budget", "fired", "watch", "unknown"],
+      "properties": {
+        "phase": {"enum": ["accept", "before", "after"]},
+        "status": {"enum": ["continue", "wait", "takeover", "escalate", "blocked"]},
+        "to": {"type": ["string", "null"], "description": "takeover 时为 self 或 player；escalate 时为上级的对象键；wait 时为所等的一方"},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "findings": {"type": "array", "items": {"$ref": "#/definitions/finding"}},
+        "marks": {"type": "array", "items": {"type": "string"}, "description": "起作用的发现，写成 kind:id"},
+        "deferred": {"type": "array", "items": {"type": "string"}, "description": "被等待或阻塞压住、恢复后还要处理的收回类发现"},
+        "metrics": {"type": "object"},
+        "budget": {"type": "array", "items": {"type": "object", "required": ["id", "state"]}},
+        "fired": {"type": "array", "description": "本次据以处置的中止事件及其取值指纹，调度器记下后同值不再触发"},
+        "watch": {"type": "array", "items": {"type": "string"}},
+        "unknown": {"type": "array", "items": {"type": "string"}},
+        "wake": {"$ref": "#/definitions/wake"},
+        "switch": {
+          "type": "object",
+          "required": ["contingency", "batch"],
+          "properties": {"contingency": {"type": "string"}, "batch": {}, "covers": {"type": "array"}}
+        },
+        "request": {
+          "type": "object",
+          "required": ["event", "evidence", "threatens", "gap", "tried", "waiting_cost", "needs"],
+          "description": "escalate 时必给。与模型上报的七项相同"
+        },
+        "level": {"type": "object"},
+        "contingencies": {"type": "array"},
+        "dedup": {"type": "object"},
+        "warnings": {"type": "array"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "escalate"}}}, "then": {"required": ["request"]}},
+        {"if": {"properties": {"status": {"const": "wait"}}}, "then": {"required": ["wake"]}}
+      ]
+    },
+    "report": {
+      "type": "object",
+      "required": ["state", "entries", "counts", "recalls"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {"enum": ["running", "takeover", "blocked", "escalate", "wait"], "description": "整体状态。有多类时按 takeover、blocked、escalate、wait 的顺序取第一类"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["state", "scope", "key", "holder", "reason", "resume"],
+            "additionalProperties": false,
+            "properties": {
+              "state": {"$ref": "#/definitions/state"},
+              "scope": {"enum": ["game", "batch", "confirm", "pending", "segment", "plan", "item"]},
+              "key": {"type": ["string", "null"]},
+              "holder": {"type": "string", "description": "现在该谁动：player、executor、对手阵营名、层级或上级对象键"},
+              "reason": {"type": "string"},
+              "resume": {"description": "怎样恢复。文字说明，或监督记下的唤醒条件"}
+            }
+          }
+        },
+        "counts": {"type": "object"},
+        "recalls": {"type": "object", "description": "本局累计：player 玩家接管次数，takeover、escalate、wait、blocked、switch 为监督处置次数"}
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "note": "模组与规则版本档案。工具的 compat.modules 引用这里的 id；\"*\" 表示不依赖模组数据。新模组在这里加一条档案，再到各工具的 compat.modules 里登记验收状态。name 和 version 取自 VMOD 内 moduledata 的同名字段，用 `python -B tools/cli.py module 路径.vmod` 读取。",
+  "rulesets": [
+    {"id": "OCS 4.3", "title": "Operational Combat Series v4.3 系列规则与图表", "source": "本地规则索引 memory/local/rules.json.gz（memory/cli.py build 生成）"}
+  ],
+  "modules": [
+    {
+      "id": "gbii-cb-6.22.0",
+      "title": "Case Blue & Guderian's Blitzkrieg II",
+      "name": "OCS - Case Blue & GB II",
+      "version": "6.22.0",
+      "rules": ["OCS 4.3"],
+      "facts": {"native_turn_track": true, "sides": ["Axis", "Allied"]},
+      "evidence": "vassal/P0.md、vassal/README.md 的原生回放验收；本机文件 CaseBlue GBII v6.22.0.vmod"
+    }
+  ]
+}

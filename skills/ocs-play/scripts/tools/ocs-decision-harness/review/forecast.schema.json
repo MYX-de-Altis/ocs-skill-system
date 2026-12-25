@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "预计与实际的记录字段",
+  "description": "forecast 写在模型提案 proposal.forecast 里，随提案通过核算进入决策账。outcome 作为事实 outcome:<目标> 由执行回执、节点末核对或独立验收报入。两者都是可选的；缺哪项，对应统计就为空。",
+  "definitions": {
+    "clock": {
+      "type": "object",
+      "required": ["turn", "sop"],
+      "properties": {"turn": {"type": "integer", "minimum": 0}, "sop": {"type": "integer", "minimum": 0}}
+    },
+    "loss": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "own": {"type": "number", "minimum": 0},
+        "enemy": {"type": "number", "minimum": 0},
+        "unit": {"type": "string", "description": "计量单位，默认 step。预计和实际须同单位"}
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "p_success": {"type": "number", "minimum": 0, "maximum": 1, "description": "目标在期限内达成的概率"},
+        "loss": {"$ref": "#/definitions/loss"},
+        "supply_T": {"type": "number", "minimum": 0, "description": "预计消耗的补给，单位 T"},
+        "finish": {"$ref": "#/definitions/clock", "description": "预计完成的时点"},
+        "basis": {"type": "array", "items": {"type": "string"}, "description": "预计的依据：战斗表试算、路径核算等的引用"}
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "success": {"type": "boolean", "description": "目标是否达成。应来自独立验收，不是执行方自述"},
+        "loss": {"$ref": "#/definitions/loss"},
+        "supply_T": {"type": "number", "minimum": 0},
+        "finished": {"$ref": "#/definitions/clock", "description": "不给时，事项取调度器里最后一次确认执行的时点"},
+        "rolls": {"type": "array", "items": {"type": "string"}, "description": "相关原骰的事件号"},
+        "events": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

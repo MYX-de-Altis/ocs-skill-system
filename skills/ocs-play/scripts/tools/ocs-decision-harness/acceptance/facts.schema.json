@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "验收用事实快照 v1",
+  "description": "验收器向战场感知层（模块 04）要的事实。只有 snapshot、provider、clock 必填，其余各节按条件引用到的提供。各节里的键和字段名由提供方决定，验收器只按路径取值。",
+  "type": "object",
+  "required": ["snapshot", "provider", "clock"],
+  "properties": {
+    "snapshot": {"type": "string", "minLength": 1, "description": "盘面指纹，与调度器的 snapshot 一致"},
+    "provider": {
+      "type": "string", "minLength": 1, "pattern": "^(?!model)",
+      "description": "事实来源，如 perception@0.1、player。不接受以 model 开头的来源"
+    },
+    "clock": {
+      "type": "object", "required": ["turn", "sop"],
+      "properties": {
+        "turn": {"type": "integer", "minimum": 0},
+        "sop": {"type": "integer", "minimum": 0},
+        "point": {"enum": ["start", "end"], "description": "缺省 start。节点末核对时给 end"}
+      }
+    },
+    "viewer": {"type": "string", "description": "快照的视角方。迷雾下看不到的内容列在 unknown"},
+    "hexes": {
+      "type": "object", "additionalProperties": {"type": "object"},
+      "description": "格号 → 字段。约定字段 control（控制方）；其余如 occupants、zoc、terrain 自定"
+    },
+    "units": {
+      "type": "object", "additionalProperties": {"type": "object"},
+      "description": "单位 id → 字段。约定字段 side、hex；其余如 steps、mode、supply、mp_left 自定。已消灭的单位保留条目并标 state"
+    },
+    "resources": {
+      "type": "object", "additionalProperties": {"type": "object"},
+      "description": "持有者 → 资源名 → 数量"
+    },
+    "events": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "minLength": 1}}},
+      "description": "已入账事件。约定字段 type、turn、sop；其余自定"
+    },
+    "values": {"type": "object", "description": "其他派生事实，如胜利分、通路是否开放"},
+    "complete": {
+      "type": "array", "items": {"type": "string"}, "uniqueItems": true,
+      "description": "对视角方而言已列全的节名。只有列全的节，没查到才算没有"
+    },
+    "unknown": {
+      "type": "array",
+      "items": {"type": "array", "minItems": 1, "items": {"type": ["string", "integer"]}},
+      "description": "视角方看不到的路径前缀，如 [\"hexes\",\"B21.26\"]"
+    }
+  }
+}

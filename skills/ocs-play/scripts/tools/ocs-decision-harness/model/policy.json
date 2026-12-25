@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "note": "一次决策内的资源上限、耗尽后的处理和失败重试。决策次数的预算归决策账，这里不重复设。数值按对局可换，用 --policy 指定另一份文件。",
+  "limits": {
+    "default": {"tool_rounds": 3, "tool_calls": 8, "requests": 6, "tokens": 120000, "seconds": 900, "context_chars": 60000, "summary_chars": 1200},
+    "L0": {"tool_rounds": 2, "tool_calls": 4, "requests": 4, "tokens": 60000},
+    "choice": {"tool_rounds": 1, "tool_calls": 2, "requests": 3, "tokens": 40000}
+  },
+  "exhaust": {
+    "tool_rounds": "final_only",
+    "tool_calls": "final_only",
+    "no_progress": "final_only",
+    "requests": "suspend",
+    "tokens": "suspend",
+    "seconds": "suspend"
+  },
+  "retry": {
+    "timeout": {"action": "resend", "max": 2, "wait_seconds": [5, 30]},
+    "interrupted": {"action": "resend", "max": 2, "wait_seconds": [0, 0]},
+    "malformed": {"action": "repair", "max": 2, "wait_seconds": [0, 0]},
+    "invalid": {"action": "repair", "max": 2, "wait_seconds": [0, 0]},
+    "overreach": {"action": "repair", "max": 1, "wait_seconds": [0]},
+    "stale": {"action": "rebuild", "max": 1, "wait_seconds": [0]}
+  },
+  "catalog": {
+    "note": "读工具目录时认的字段别名和副作用等级别名。模块 05 的目录字段不同时改这里，不改代码。",
+    "fields": {
+      "name": ["name", "id"],
+      "effect": ["effect", "side_effect", "grade"],
+      "levels": ["levels", "roles"],
+      "sop": ["sop", "phases"],
+      "permission": ["permission", "requires_permission"],
+      "callers": ["callers", "caller"],
+      "status": ["status"],
+      "modules": ["modules", "module"],
+      "summary": ["summary", "description"],
+      "args": ["args", "input_schema", "input"]
+    },
+    "effects": {
+      "read": ["read", "readonly", "只读"],
+      "compute": ["compute", "calc", "计算"],
+      "simulate": ["simulate", "trial", "模拟"],
+      "plan_write": ["plan_write", "plan", "计划修改"],
+      "execute": ["execute", "formal", "正式执行"]
+    },
+    "opponent_segment": ["read", "compute"]
+  }
+}

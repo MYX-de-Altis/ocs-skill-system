@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "states": {
+    "draft": "已拟定，未下达",
+    "active": "生效，尚未达成",
+    "holding": "条件已成立，正在保持期内",
+    "awaiting": "证据不足或须人工确认",
+    "achieved": "达成",
+    "partial": "部分达成后终止",
+    "failed": "失败",
+    "expired": "到期未达",
+    "cancelled": "已取消"
+  },
+  "terminal": ["achieved", "partial", "failed", "expired", "cancelled"],
+  "transitions": {
+    "draft": {"activate": ["active"], "cancel": ["cancelled"], "revise": ["draft"]},
+    "active": {
+      "met": ["achieved"], "hold_started": ["holding"], "insufficient": ["awaiting"],
+      "fail_condition": ["failed"], "criterion_missed": ["partial", "failed"],
+      "deadline": ["partial", "expired"], "cancel": ["cancelled"], "revise": ["active"]
+    },
+    "holding": {
+      "hold_complete": ["achieved"], "hold_broken": ["active"], "condition_lost": ["active"],
+      "insufficient": ["awaiting"], "fail_condition": ["failed"], "criterion_missed": ["partial", "failed"],
+      "deadline": ["partial", "expired"], "cancel": ["cancelled"], "revise": ["active"]
+    },
+    "awaiting": {
+      "met": ["achieved"], "hold_started": ["holding"], "resumed": ["active"],
+      "fail_condition": ["failed"], "criterion_missed": ["partial", "failed"],
+      "deadline": ["partial", "expired"], "cancel": ["cancelled"], "revise": ["active"]
+    },
+    "achieved": {"reopen": ["active"], "revise": ["active"]},
+    "partial": {"reopen": ["active"], "revise": ["active"]},
+    "failed": {"reopen": ["active"], "revise": ["active"]},
+    "expired": {"reopen": ["active"], "revise": ["active"]},
+    "cancelled": {}
+  },
+  "by_program": [
+    "met", "hold_started", "hold_complete", "hold_broken", "condition_lost", "insufficient", "resumed",
+    "fail_condition", "criterion_missed", "deadline", "reopen"
+  ],
+  "by_authority": ["activate", "cancel", "revise", "reopen"],
+  "verdict": {
+    "achieved": "met", "partial": "partial", "awaiting": "unknown",
+    "draft": "unmet", "active": "unmet", "holding": "unmet", "failed": "unmet", "expired": "unmet",
+    "cancelled": "unmet"
+  },
+  "scheduler_item": {
+    "achieved": "done", "partial": "failed", "failed": "failed", "expired": "failed", "cancelled": "dropped",
+    "active": "deferred", "holding": "deferred", "awaiting": "deferred", "draft": "deferred"
+  }
+}

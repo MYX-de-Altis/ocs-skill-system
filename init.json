@@ -1,0 +1,17 @@
+{
+  "game": "T1_branch",
+  "side": "Axis",
+  "permission": "plan_only",
+  "clock": {
+    "turn": 1,
+    "first": "Axis"
+  },
+  "directions": [
+    "center"
+  ],
+  "intent": "集中保护运输线，保留机动预备队。",
+  "authors": {
+    "L4": "model",
+    "ORG": "model"
+  }
+}
