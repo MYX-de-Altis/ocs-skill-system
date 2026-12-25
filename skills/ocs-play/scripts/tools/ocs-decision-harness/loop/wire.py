@@ -342,7 +342,7 @@ def submit_l3(sch, reply):
                   if not (folder / 'plan-l3-{}.json'.format(n)).exists())
     code, out, err = l3('submit', links['plan'], reply, target)
     if code != 0:
-        sch.report(dict(id=ins['id'], candidate=cand, check=dict(ok=False, defects=[err])))
+        sch.report(dict(id=ins['id'], candidate=cand, check=dict(ok=False, defects=[err])), host=True)
         return dict(accepted=False, defect=err, next=step(sch))
     old = links['plan']
     links['plan'] = str(target)
@@ -356,7 +356,7 @@ def submit_l3(sch, reply):
     live['plans'].get(ins['focus'], {}).pop('version', None)
     if ins['focus'] in live['invalidate']:
         live['invalidate'].remove(ins['focus'])
-    sch.report(dict(live, id=ins['id'], candidate=cand, check=dict(ok=True), proposal=dict(plan=str(target))))
+    sch.report(dict(live, id=ins['id'], candidate=cand, check=dict(ok=True), proposal=dict(plan=str(target))), host=True)
     return dict(accepted=True, plan=str(target), gaps=out.strip().splitlines()[:-1], memory=pushed, next=step(sch))
 
 

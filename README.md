@@ -1,12 +1,18 @@
-# OCS Skill System 2.0
+# OCS Skill System 2.1
 
 **English** | [简体中文](README.zh-CN.md)
 
-[**Download ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.1/ocs-skills-2.0.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.1) · [MIT License](LICENSE)
+[**Download ocs-skills-2.1.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.1.0/ocs-skills-2.1.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.1.0) · [MIT License](LICENSE)
 
 OCS Skill System helps a local agent harness plan and review turns in the Operational Combat Series (OCS). Start with a VASSAL save, set the side and permissions, and work from campaign objectives down to individual orders. The harness makes decisions with you. Local scripts read the board, check resources, estimate outcomes and keep the state needed to resume later.
 
-Choose `ocs-skills-2.0.zip` under **Assets**. GitHub's automatic source archives have a different directory layout. The release includes the OCS tools, so you can use your existing agent host without cloning another repository.
+Choose `ocs-skills-2.1.zip` under **Assets**. GitHub's automatic source archives have a different directory layout. The release includes the OCS tools, so you can use your existing agent host without cloning another repository.
+
+## Goal checks in 2.1
+
+Supply optional `goals` in the setup JSON or `data.acceptance.spec` in a visible campaign record. Use the child ID from `bind.item`. The scheduler checks the visible board before asking for a decision. At CLOSE it records evidence and invalidates affected plans. Use `play.py tool R acceptance` to inspect results. Missing observations require review. Goal validation uses Python's `jsonschema` package. See the [worked example](skills/ocs-play/references/setup.md).
+
+The build runs all 47 acceptance checks and the system regression suite against extracted runtime code. Test fixtures stay in the source repository.
 
 ## Choose your host
 
@@ -22,7 +28,7 @@ For Claude Code, check that `.claude/skills/ocs-play/SKILL.md` exists. Replace `
 
 Use a harness that can extract files, read project skills and run local Python commands. Attach the ZIP or give the harness its local path, then paste this prompt.
 
-> Extract ocs-skills-2.0.zip into a new, empty project directory. Preserve the hidden .agents directory. Read .agents/skills/ocs-play/SKILL.md and confirm that all five OCS skills are present. From .agents/skills/ocs-play/scripts, run `python -B play.py --help` and `python -B tools/ocs-decision-harness/tools/cli.py validate`. Report any missing dependencies and stop. Do not open a save or start a turn.
+> Extract ocs-skills-2.1.zip into a new, empty project directory. Preserve the hidden .agents directory. Read .agents/skills/ocs-play/SKILL.md and confirm that all five OCS skills are present. From .agents/skills/ocs-play/scripts, run `python -B play.py --help` and `python -B tools/ocs-decision-harness/tools/cli.py validate`. Report any missing dependencies and stop. Do not open a save or start a turn.
 
 To check the installation yourself, run these commands from the extracted project root.
 
@@ -41,11 +47,11 @@ For an existing project, extract the ZIP elsewhere and run `python -B install.py
 2. Keep `permission` set to `plan_only`. Choose a new private directory for this side and branch. It must not already exist. Store it outside the shared project.
 3. Give the harness the paths to your save, configuration and private directory. Replace the sample paths below with your own.
 
-> Use ocs-play 2.0 to initialize a planning session from D:/OCS/input/start.vsav and D:/OCS/input/my-game.json. Store it in D:/OCS/private/axis-T1. Report the side, turn, phase, permissions, warnings and unknowns. Stop after initialization.
+> Use ocs-play 2.1 to initialize a planning session from D:/OCS/input/start.vsav and D:/OCS/input/my-game.json. Store it in D:/OCS/private/axis-T1. Report the side, turn, phase, permissions, warnings and unknowns. Stop after initialization.
 
 Check the summary against the save. When ready, send this in the same session or a new one.
 
-> Use ocs-play 2.0 to begin or continue D:/OCS/private/axis-T1. Follow the stored permissions and stop at the approved endpoint, a player decision or an opponent handoff. Return the proposed orders and unresolved risks in English.
+> Use ocs-play 2.1 to begin or continue D:/OCS/private/axis-T1. Follow the stored permissions and stop at the approved endpoint, a player decision or an opponent handoff. Return the proposed orders and unresolved risks in English.
 
 ### Command-line equivalent
 
@@ -97,11 +103,11 @@ The source tree uses `skills/`. The release ZIP places those skills under `.agen
 
 ```sh
 python -B -m unittest test_system test_v2
-python -B skills/ocs-play/scripts/tools/ocs-decision-harness/acceptance/test_acceptance.py ConfirmTest -v
+python -B skills/ocs-play/scripts/tools/ocs-decision-harness/acceptance/test_acceptance.py -v
 python -B build.py
 ```
 
-The build tests a fresh extraction before replacing `ocs-skills-2.0.zip`. It prints the archive's SHA-256 digest. The release notes include the checksum for the published ZIP.
+The build tests a fresh extraction before replacing `ocs-skills-2.1.zip`. It prints the archive's SHA-256 digest. The release notes include the checksum for the published ZIP.
 
 ## License
 

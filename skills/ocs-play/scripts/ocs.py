@@ -50,7 +50,7 @@ def start(a):
     folder=a.folder
     cfg=read(a.config)
     need(not folder.exists(),'Use a fresh session directory')
-    need(not set(cfg).intersection({'links','sop','l3_round'}),'Use explicit link options')
+    need(not set(cfg).intersection({'links','sop','l3_round','tools','trust'}),'Use explicit link options')
     need(cfg.get('permission','plan_only')=='plan_only' or a.memory and not a.trial,
          'Execution requires a linked real memory')
     need(not a.trial or a.memory or a.plan,'Trial requires a separate linked plan or memory')
@@ -145,6 +145,14 @@ def resume_handback(s):
 
 def current(s):
     out=wire.step(s)
+    while out['instruction']['kind']=='TOOL' and s.s.get('goals'):
+        import adjudicate
+        ins=out['instruction']
+        if not adjudicate.bound(s.s,ins['item']):break
+        path=Path(s.path).resolve().parents[1]/'index'/(ins['snapshot']+'.sqlite')
+        if not path.is_file():break  # play.py indexes a newly published snapshot first
+        s.report(dict(adjudicate.adjudicate(s,ins),id=ins['id']))
+        out=wire.step(s)
     i=out['instruction']
     k=i['kind']
     out['scope']=dict(game=s.s['game'],side=s.s['side'],permission=s.s['permission'],
@@ -242,6 +250,12 @@ def propose(s,i,r):
             w=item.setdefault('sop',[i['clock']['sop']]*2)
             need(len(w)==2 and i['clock']['sop']<=w[0]<=w[1]<len(s.s['sop']),'Invalid window')
             item.update(level=child,kind='task',parent=i['focus'])
+            if s.s.get('goals'):
+                import adjudicate
+                spec=adjudicate.bound(s.s,item['id'])
+                if spec:
+                    need(spec['level']==child,'Acceptance level does not match child')
+                    item.update(needs='tool',tool='acceptance')
         q['items']=kids
     if level=='L1':
         need(kids,'Decompose into L0 or escalate/wait')
@@ -255,7 +269,7 @@ def propose(s,i,r):
     else:need('tasks' not in r,'Only L0 may submit tasks')
     if level=='ORG':set_directions(s,plan)
     s.s.setdefault('decisions',{})[i['focus']]=dict(proposal=plan,evidence=r['evidence'],id=i['id'])
-    s.report(q)
+    s.report(q,host=True)
 
 def apply(s,op,r):
     i=s.s['open']
@@ -287,6 +301,10 @@ def apply(s,op,r):
         need(k in ('SURVEY','CLOSE','TOOL'),'No survey/check requested')
         allowed(r,'basis facts invalidate events resolve assessment')
         need(r.get('basis'),'Supply actual tool observations')
+        if s.s.get('goals'):
+            import adjudicate
+            need(k!='TOOL' or not adjudicate.bound(s.s,i['item']),'Bound tool requires verified index')
+            r=adjudicate.close(s,i,r)
         need(not any(k.startswith(('memory.','board.','basis:','plan:','ruling:')) for k in r.get('facts',{})),
              'System facts can only be synchronized by their owning tool')
         need(not any(k.startswith(('plan:','answer:')) for k in r.get('events',[])),

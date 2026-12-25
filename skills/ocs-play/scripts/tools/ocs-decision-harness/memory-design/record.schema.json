@@ -287,6 +287,17 @@
               "type": "integer",
               "minimum": 0
             },
+            "acceptance": {
+              "type": "object",
+              "description": "验收说明及验收状态，格式见 acceptance/goal.schema.json。可选",
+              "properties": {
+                "goal": {"type": "string", "minLength": 1},
+                "rev": {"type": "integer", "minimum": 1},
+                "status": {"type": "string", "minLength": 1},
+                "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "spec": {"type": "object"}
+              }
+            },
             "success": {
               "type": "string",
               "minLength": 1
@@ -297,6 +308,26 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "due": {
+              "type": "string"
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "conditions": {
+              "type": "object",
+              "properties": {
+                "activate": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "pause": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "abandon": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "resume": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              },
+              "additionalProperties": false
             }
           },
           "required": [
@@ -404,9 +435,52 @@
                 "minLength": 1
               }
             },
+            "acceptance": {
+              "type": "object",
+              "description": "验收说明及验收状态，格式见 acceptance/goal.schema.json。可选",
+              "properties": {
+                "goal": {"type": "string", "minLength": 1},
+                "rev": {"type": "integer", "minimum": 1},
+                "status": {"type": "string", "minLength": 1},
+                "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "spec": {"type": "object"}
+              }
+            },
             "decision_doc": {
               "type": "string",
               "minLength": 1
+            },
+            "milestones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "string", "minLength": 1},
+                  "text": {"type": "string", "minLength": 1},
+                  "by": {"type": "string", "minLength": 1},
+                  "verify": {"type": "string", "minLength": 1},
+                  "required": {"type": "boolean"},
+                  "state": {"enum": ["open", "met", "missed", "void"]}
+                },
+                "required": ["id", "text", "by", "verify"],
+                "additionalProperties": false
+              }
+            },
+            "done_when": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "fail_when": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "void_when": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "floor": {
+              "type": "object",
+              "additionalProperties": {"type": "number", "minimum": 0}
             }
           },
           "required": [
@@ -479,9 +553,60 @@
                 "minLength": 1
               }
             },
+            "acceptance": {
+              "type": "object",
+              "description": "验收说明及验收状态，格式见 acceptance/goal.schema.json。可选",
+              "properties": {
+                "goal": {"type": "string", "minLength": 1},
+                "rev": {"type": "integer", "minimum": 1},
+                "status": {"type": "string", "minLength": 1},
+                "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "spec": {"type": "object"}
+              }
+            },
             "baseline": {
               "type": "string",
               "minLength": 1
+            },
+            "plan_scope": {
+              "enum": ["global", "direction"]
+            },
+            "direction": {
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "enum": ["must", "should", "may"]
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "window": {
+              "type": "object",
+              "properties": {
+                "from": {"type": "integer", "minimum": 0},
+                "to": {"type": "integer", "minimum": 0}
+              },
+              "required": ["from", "to"],
+              "additionalProperties": false
+            },
+            "budget": {
+              "type": "object",
+              "additionalProperties": {"type": "number", "minimum": 0}
+            },
+            "carry_policy": {
+              "enum": ["carry", "review", "drop"]
+            },
+            "carried_from": {
+              "type": "object",
+              "properties": {
+                "turn": {"type": "integer", "minimum": 0},
+                "id": {"type": "string", "minLength": 1},
+                "times": {"type": "integer", "minimum": 1},
+                "reason": {"type": "string"}
+              },
+              "required": ["turn", "id", "times"],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -548,9 +673,67 @@
               "type": "string",
               "minLength": 1
             },
+            "acceptance": {
+              "type": "object",
+              "description": "验收说明及验收状态，格式见 acceptance/goal.schema.json。可选",
+              "properties": {
+                "goal": {"type": "string", "minLength": 1},
+                "rev": {"type": "integer", "minimum": 1},
+                "status": {"type": "string", "minLength": 1},
+                "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                "spec": {"type": "object"}
+              }
+            },
             "next_if_failed": {
               "type": "string",
               "minLength": 1
+            },
+            "class": {
+              "enum": ["must", "should", "may"]
+            },
+            "window": {
+              "type": "object",
+              "properties": {
+                "from": {"type": "integer", "minimum": 0},
+                "to": {"type": "integer", "minimum": 0}
+              },
+              "required": ["from", "to"],
+              "additionalProperties": false
+            },
+            "hold_until": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "degrade_to": {
+              "type": "string",
+              "minLength": 1
+            },
+            "needs": {
+              "type": "object",
+              "additionalProperties": {"type": "number", "minimum": 0}
+            },
+            "assets": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "watch": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "relations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {"enum": ["after", "all", "any", "mutex", "alt", "parallel"]},
+                  "from": {"type": "string", "minLength": 1},
+                  "to": {"type": "string", "minLength": 1},
+                  "of": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                  "additive": {"type": "boolean"}
+                },
+                "required": ["type"],
+                "additionalProperties": false
+              }
             }
           },
           "required": [

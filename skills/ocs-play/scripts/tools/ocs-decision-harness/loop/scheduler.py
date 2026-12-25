@@ -7,6 +7,7 @@
 import csv
 import json
 import sqlite3
+import subprocess
 from pathlib import Path
 
 from ledger import Ledger, canon, digest, need
@@ -19,7 +20,12 @@ PROFILE = dict(L4='grand_strategy', ORG='organization', L3='direction', L2='turn
                L0='execute', choice='resume')
 AUTHORS = dict(L4='player', ORG='player', L3='model', L2='model', L1='model', L0='model')
 ESCALATION = ('event', 'evidence', 'threatens', 'gap', 'tried', 'waiting_cost', 'needs')
-OPEN_ITEM = ('ready', 'active', 'blocked')
+OPEN_ITEM = ('ready', 'active', 'blocked', 'awaiting_acceptance')
+ALLOW = dict(
+    VALIDATE={'status', 'reason', 'snapshot', 'pending', 'first', 'facts', 'directions', 'invalidate', 'events'},
+    SURVEY={'status', 'items', 'pending', 'first', 'facts', 'directions', 'invalidate', 'events'},
+    TOOL={'status', 'defects', 'facts', 'events', 'pending', 'invalidate'},
+    CLOSE={'status', 'resolve', 'items', 'facts', 'events', 'invalidate', 'pending'})
 
 
 def load_sop(path=None):
@@ -38,7 +44,8 @@ def level_of(key):
 
 
 class Scheduler:
-    def __init__(self, path):
+    def __init__(self, path, tools=None):
+        self.tools = dict(tools or {})
         self.path = str(path)
         self.db = sqlite3.connect(self.path)
         with self.db:
@@ -69,6 +76,7 @@ class Scheduler:
             defaults=cfg.get('defaults', {}), authors=authors, budget=cfg.get('budget', {}),
             stop=cfg.get('stop'), links=dict(cfg.get('links', {})),
             l3_round=bool(cfg.get('l3_round')), sop=sop, clock=clock, snapshot=cfg.get('snapshot'),
+            tools=cfg.get('tools', {}), trust=cfg.get('trust', []), goals=cfg.get('goals', {}),
             validated=False, pending=cfg.get('pending'), answer=None, frozen=None, stopped=None,
             directions=list(cfg.get('directions', [])), plans={}, items={}, facts=dict(cfg.get('facts', {})),
             surveyed=[], yielded=[], closed=[], settled=[], asked=[], open=None)
@@ -324,13 +332,20 @@ class Scheduler:
         return None
 
     # 报回结果 -------------------------------------------------------------
-    def report(self, r):
+    def report(self, r, host=False):
         s = self.s
         ins = s['open']
         need(ins, '没有等待中的指令，先取 next')
         need(r.get('id') == ins['id'], '结果与当前指令不符，当前是 ' + ins['id'])
         kind = ins['kind']
+        if kind in ALLOW:
+            # The host adds observations and the verified direction board outside the notification.
+            extra = set(r) - ALLOW[kind] - {'id','basis','assessment','plans'}
+            need(not extra, 'Unsupported notification fields: ' + str(sorted(extra)))
         if kind == 'MODEL':
+            if not host:
+                need(not set(r).intersection({'check','verified','facts','plans','items','snapshot','pending',
+                                              'directions','events','invalidate'}), 'Untrusted model state or verdict')
             r = reuse.prepare(self, ins, r)
         getattr(self, 'on_' + kind.lower())(ins, r)
         s['open'] = None
@@ -525,13 +540,39 @@ class Scheduler:
             out.append(d['id'] if isinstance(d, dict) and d.get('id') else 'defect:' + digest(d))
         return out
 
+    def check_model(self, ins, r):
+        level = ins['question']['level']
+        name = 'check:' + level
+        registered = self.s.get('tools', {})
+        tool = (self.tools.get(name) or registered.get(name)
+                or self.tools.get('check:*') or registered.get('check:*'))
+        if tool:
+            payload = dict(instruction=ins, report=r, snapshot=self.s['snapshot'])
+            if callable(tool):
+                result = tool(payload)
+            else:
+                need(isinstance(tool, list) and tool and all(isinstance(x, str) for x in tool),
+                     'Expected a trusted checker argument list')
+                p = subprocess.run(tool, input=canon(payload).encode('utf8'), stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, timeout=60)
+                need(p.returncode == 0, 'Checker failed: ' + p.stderr.decode('utf8','replace')[-500:])
+                result = json.loads(p.stdout.decode('utf-8-sig'))
+            need(isinstance(result,dict) and type(result.get('ok')) is bool and
+                 (result['ok'] or result.get('defects')), 'Checker must return ok or defects')
+            result.setdefault('by','tool:' + name)
+            return result
+        if level in self.s.get('trust',[]) and not r.get('done'):
+            return dict(ok=True,by='trusted-plan')
+        check = r.get('check')
+        need(isinstance(check, dict) and type(check.get('ok')) is bool, 'Missing independent check')
+        return check
+
     def on_model(self, ins, r):
         s, q = self.s, ins['question']
         target = q['target']
         obj = s['pending'] if target == 'pending' else s['plans'].get(target) or s['items'][target]
         base = dict(facts=q['facts'], evidence=q['evidence'], candidate=r.get('candidate'), affects=q['affects'],
                     level=q['level'], budget=q['budget'], watch=q['watch'], step=ins['id'])
-        self.apply(r)
         if 'escalate' in r:
             e = r['escalate']
             need(all(e.get(k) not in (None, '', []) for k in ESCALATION),
@@ -551,9 +592,11 @@ class Scheduler:
             if target != 'pending':
                 obj['status'] = 'hold' if target in s['plans'] else 'blocked'
             return
-        check = r.get('check')
-        need(isinstance(check, dict) and isinstance(check.get('ok'), bool), '模型提案须附工具核算结果 check.ok')
+        check = self.check_model(ins, r)
+        r['check'] = check
+        base['note'] = 'checked_by:' + check.get('by', check.get('scope', 'host'))
         if check['ok']:
+            self.apply(r)
             result = dict(proposal=r.get('proposal'), batch=r.get('batch'))
             reuse.remember(s, ins, result)
             self.ledger.record(q['ident'], 'accepted', result=result, **base)
@@ -562,7 +605,9 @@ class Scheduler:
             elif target in s['plans']:
                 self.publish(target, r)
             elif r.get('done'):
-                obj['status'] = 'done'
+                # L1 dispatch completes the decomposition, not the bound objective.
+                obj['status'] = ('awaiting_acceptance' if obj.get('tool')=='acceptance'
+                                 and r.get('items') else 'done')
             else:
                 need(r.get('batch') is not None, '行动提案须给出可交执行器的 batch，或报 done')
                 obj.update(batch=r['batch'], cleared=True, evidence=[])
@@ -629,7 +674,7 @@ class Scheduler:
             if r.get('more'):
                 item.update(cleared=False, batch=None, status='active')
             else:
-                item['status'] = 'done'
+                item['status'] = 'awaiting_acceptance' if item.get('tool')=='acceptance' else 'done'
 
     def on_recover(self, ins, r):
         s = self.s

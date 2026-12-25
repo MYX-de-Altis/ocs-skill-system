@@ -1,12 +1,18 @@
-# OCS Skill System 2.0
+# OCS Skill System 2.1
 
 [English](README.md) | **简体中文**
 
-[**下载 ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.1/ocs-skills-2.0.zip) · [发布说明](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.1) · [MIT 许可证](LICENSE)
+[**下载 ocs-skills-2.1.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.1.0/ocs-skills-2.1.zip) · [发布说明](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.1.0) · [MIT 许可证](LICENSE)
 
 OCS Skill System 帮助你在本地智能体环境（harness）中推演和复盘 OCS 系列兵棋。从 VASSAL 存档导入局面，选定阵营和权限后，就可以从战役目标逐层推演到具体命令。你和当前会话一起做决策，本地脚本负责读盘、核对资源、估算结果，并保存换聊天后续推所需的状态。
 
-在发布页的 **Assets** 下选择 `ocs-skills-2.0.zip`。GitHub 自动生成的源码压缩包使用开发目录结构。发布包已经内置 OCS 工具，可以直接交给你常用的智能体，无需另外克隆 harness 仓库。
+在发布页的 **Assets** 下选择 `ocs-skills-2.1.zip`。GitHub 自动生成的源码压缩包使用开发目录结构。发布包已经内置 OCS 工具，可以直接交给你常用的智能体，无需另外克隆 harness 仓库。
+
+## 2.1 目标验收
+
+可在初始化 JSON 里增加 goals，也可以从本方有效记忆的 data.acceptance.spec 导入。分派子任务时使用 bind.item 指定的 ID。工具先查当前可见盘面，达成后跳过模型，阶段结束时记录证据并唤醒需要重评的计划。用 `play.py tool R acceptance` 查询结果。缺少事实时保留待核状态。目标校验需要 Python 的 jsonschema 包，参见[初设示例](skills/ocs-play/references/setup.md)。
+
+构建脚本会对解压后的运行代码执行完整 47 项验收及系统回归。测试样例仅保存在源码仓库。
 
 ## 选择运行环境
 
@@ -22,7 +28,7 @@ OCS Skill System 帮助你在本地智能体环境（harness）中推演和复�
 
 选择能解压文件、读取项目技能和运行本地 Python 命令的 harness。上传 ZIP 或给出本地路径，然后粘贴下面这段话。
 
-> 将 ocs-skills-2.0.zip 解压到一个新的空项目目录，保留隐藏的 .agents 目录。读取 .agents/skills/ocs-play/SKILL.md，确认五项 OCS 技能齐全。在 .agents/skills/ocs-play/scripts 下运行 `python -B play.py --help` 和 `python -B tools/ocs-decision-harness/tools/cli.py validate`。报告缺少的依赖后停止，不打开存档，不开始推演。
+> 将 ocs-skills-2.1.zip 解压到一个新的空项目目录，保留隐藏的 .agents 目录。读取 .agents/skills/ocs-play/SKILL.md，确认五项 OCS 技能齐全。在 .agents/skills/ocs-play/scripts 下运行 `python -B play.py --help` 和 `python -B tools/ocs-decision-harness/tools/cli.py validate`。报告缺少的依赖后停止，不打开存档，不开始推演。
 
 也可以在解压后的项目根目录自行检查。
 
@@ -41,11 +47,11 @@ python -B .agents/skills/ocs-play/scripts/tools/ocs-decision-harness/tools/cli.p
 2. 保持 `permission` 为 `plan_only`。在共享项目以外为当前阵营和分支选一个尚不存在的私有目录。各方各建一份。
 3. 把存档、初设文件和私有目录的路径交给 harness。将下文的示例路径换成实际路径。
 
-> 使用 ocs-play 2.0，只初始化。存档为 D:/OCS/input/start.vsav，初设为 D:/OCS/input/my-game.json，打包到 D:/OCS/private/axis-T1。报告阵营、回合、阶段、权限、警告和未知项，然后停止。
+> 使用 ocs-play 2.1，只初始化。存档为 D:/OCS/input/start.vsav，初设为 D:/OCS/input/my-game.json，打包到 D:/OCS/private/axis-T1。报告阵营、回合、阶段、权限、警告和未知项，然后停止。
 
 核对摘要与存档。准备就绪后，可在原聊天或新聊天中发送下面的指令。
 
-> 使用 ocs-play 2.0，从 D:/OCS/private/axis-T1 开始或续推。遵守已设权限，持续到批准终点、需要玩家决定或等待对手交接时停止。用中文列出拟议命令和未解决的风险。
+> 使用 ocs-play 2.1，从 D:/OCS/private/axis-T1 开始或续推。遵守已设权限，持续到批准终点、需要玩家决定或等待对手交接时停止。用中文列出拟议命令和未解决的风险。
 
 ### 用命令行操作
 
@@ -97,11 +103,11 @@ python -B $play brief $run
 
 ```sh
 python -B -m unittest test_system test_v2
-python -B skills/ocs-play/scripts/tools/ocs-decision-harness/acceptance/test_acceptance.py ConfirmTest -v
+python -B skills/ocs-play/scripts/tools/ocs-decision-harness/acceptance/test_acceptance.py -v
 python -B build.py
 ```
 
-构建脚本会先在新目录解压并测试，成功后才替换 `ocs-skills-2.0.zip` 并输出 SHA-256 摘要。发布页列出了已上传安装包的校验值。
+构建脚本会先在新目录解压并测试，成功后才替换 `ocs-skills-2.1.zip` 并输出 SHA-256 摘要。发布页列出了已上传安装包的校验值。
 
 ## 许可证
 

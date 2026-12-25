@@ -2,6 +2,18 @@
 
 P 表示 `python -B S/play.py`，S 为本技能的 scripts 目录。R 取新建的己方私有绝对路径，路径有空格时加引号。不同阵营、分支和试走必须隔离。换聊天可以复用 R，运行后不要搬动目录。
 
+## 2.1 可选目标验收
+
+在初设 JSON 增加 goals 数组。以下示例要求在 T1 第 7 节点结束时确认指定单位的位置。替换示例 ID、时点、上级和目标格。目标校验使用 jsonschema 的 Draft 7 支持。
+
+```json
+{"goals":[{"id":"G","level":"L1","rev":1,"title":"桥头警戒","parent":"P","issued_by":"L2:1","window":{"deadline":{"turn":1,"sop":7}},"criteria":[{"id":"at","text":"守备部队已到位","condition":{"unit":"1","at":"B1.1"}}],"bind":{"item":"guard","invalidate":["L2:1"]}}]}
+```
+
+L2 的 children 中使用 id 为 guard 的 L1 任务。每个事项最多绑定一个目标。也可以从本方有效记忆的 data.acceptance.spec 导入。证据保存在 R/run/loop.sqlite，与调度状态一起提交。2.0 记忆包可续接。增加初设目标时，从已核实的存档新建独立包。
+
+`P tool R acceptance` 查询最新状态。传 `{"id":"G"}` 读取目标或 `{"evidence":"实际证据ID"}` 读取详情。自动验收只从己方可见的 VSAV 索引与时钟取证。不可见单位、未标定控制权、缺失事件和需要人工确认的判据必须核实。缺少证据不得自行判定成功。
+
 ## 一次收齐，先打包
 
 最小输入为 VSAV、UTF-8 初始化 JSON 和 R。长文只给文件位置。可一次提供多份 `--note`，以及 `--profile 区域.json`、`--plan 方向台导出.json`、`--index rules.json.gz`。初设可以只做规划。

@@ -1,4 +1,4 @@
-"""Build an independent, deterministic, code-only OCS Skill System 2.0 release."""
+"""Build an independent, deterministic, code-only OCS Skill System 2.1 release."""
 from pathlib import Path
 import hashlib, json, zipfile, os, tempfile, subprocess, sys
 from install import source,names
@@ -29,12 +29,12 @@ def build():
     fixtures=tuple(prefix+'ocs-decision-harness/'+p for p in
                    ('acceptance/examples/bridge/', 'acceptance/examples/layers/',
                     'memory-design/example/'))
-    files={k:v for k,v in files.items() if not k.startswith(fixtures)
-           and not Path(k).match('test_*.py')}
+    test_files={k:v for k,v in files.items() if k.startswith(fixtures) or Path(k).match('test_*.py')}
+    files={k:v for k,v in files.items() if k not in test_files}
     files[prefix+'manifest.json']=tool_manifest(files)
     for n in ('install.py','init.json','LICENSE'):
         files[n]=(base/n).read_bytes()
-    dest=base/'ocs-skills-2.0.zip'
+    dest=base/'ocs-skills-2.1.zip'
     with tempfile.TemporaryDirectory(dir=str(base)) as tmp:
         z=Path(tmp)/'release.zip'
         with zipfile.ZipFile(str(z),'w') as archive:
@@ -48,8 +48,22 @@ def build():
         # Run the source tests against the extracted release without shipping them.
         for name in ('test_system.py','test_v2.py'):
             (Path(tmp)/name).write_bytes((base/name).read_bytes())
-        subprocess.check_call([sys.executable,'-B','-m','unittest','test_system','test_v2'],
-             cwd=tmp,env=dict(os.environ,OCS_EMBED_DISABLE='1',PYTHONIOENCODING='utf8',PYTHONDONTWRITEBYTECODE='1'))
+        env=dict(os.environ,OCS_EMBED_DISABLE='1',PYTHONIOENCODING='utf8',PYTHONDONTWRITEBYTECODE='1')
+        subprocess.check_call([sys.executable,'-B','-m','unittest','test_system','test_v2'],cwd=tmp,env=env)
+        # Restore only fixtures and tests. All production modules must come from the ZIP.
+        for name,payload in test_files.items():
+            target=Path(tmp)/name
+            target.parent.mkdir(exist_ok=True,parents=True)
+            with target.open('xb') as out:out.write(payload)
+        harness=Path(tmp)/prefix/'ocs-decision-harness'
+        subprocess.check_call([sys.executable,'-B','-c',
+            'import unittest, test_acceptance; '
+            'suite=unittest.defaultTestLoader.loadTestsFromModule(test_acceptance); '
+            'result=unittest.TextTestRunner().run(suite); '
+            'raise SystemExit(0 if result.testsRun>=47 and result.wasSuccessful() and not result.skipped else 1)'],
+            cwd=str(harness/'acceptance'),env=env)
+        subprocess.check_call([sys.executable,'-B',str(harness/'tools/cli.py'),'validate'],
+                              cwd=tmp,env=env,stdout=subprocess.DEVNULL)
         os.replace(str(z),str(dest))
     print(dest.name,len(files),dest.stat().st_size,digest(dest.read_bytes()))
 

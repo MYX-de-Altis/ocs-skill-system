@@ -35,9 +35,9 @@ class Bundle(unittest.TestCase):
         self.n.write_text('secret'*10000,encoding='utf8')
         self.c=self.base/'init.json'
 
-    def prepare(self,side='Axis',count=2):
+    def prepare(self,side='Axis',count=2,goals=None):
         play.write(self.c,dict(game='tiny',side=side,clock=dict(turn=1,first='Axis'),
-            intent='guard',facts={'supply':8},authors={'L4':'model','ORG':'model'},stop={'turn':1,'sop':7}))
+            goals=goals or [],intent='guard',facts={'supply':8},authors={'L4':'model','ORG':'model'},stop={'turn':1,'sop':7}))
         snap=dict(source={'sha256':play.sha(self.v)},pack={},module={},clock={'phase':7},
             unknown={'masked':0},pieces=[dict(id=str(i),name='large-detail-'+str(i),side=side,
             category='ground',hex='B1.'+str(i),map='Main Map',visibility='visible') for i in range(count)])
@@ -105,6 +105,58 @@ class Bundle(unittest.TestCase):
         self.call('receive',self.base,fail=True)
         self.call('send',data=dict(id=out['instruction']['id'],source='bogus',decision='pass'),fail=True)
         self.assertEqual(out,self.call('next'))
+
+    def goal_case(self,target,bind=True):
+        spec=dict(id='G',level='L1',rev=1,title='Guard',parent='P',issued_by='L2:1',
+                  criteria=[dict(id='at',text='on station',condition={'unit':'1','at':target})],
+                  window=dict(deadline=dict(turn=1,sop=7)),bind=dict(item='guard',invalidate=['L2:1']))
+        sub=dict(id='sub',level='L0',rev=1,title='Verify station',parent='G',
+                 criteria=[dict(id='at',text='observed',condition={'unit':'1','at':'B1.1'})],
+                 bind=dict(item='verify'))
+        self.prepare(goals=[spec,sub])
+        i=self.call('begin')['instruction']
+        i=self.call('send',data=dict(id=i['id'],basis=['index']))['instruction']
+        for level in ('L4','ORG','L3','L2'):
+            self.assertEqual(i['level'],level)
+            r=dict(id=i['id'],proposal=dict(objective='guard',success='on station',deadline='T1'),evidence=['index'])
+            if level=='ORG':r['proposal']['directions']=['center']
+            if level=='L2' and bind:r['children']=[dict(id='guard',objective='stay on station')]
+            i=self.call('send',data=r)['instruction']
+        return i
+
+    def test_achieved_bypasses_model(self):
+        i=self.goal_case('B1.1')
+        self.assertEqual(i['kind'],'CLOSE')
+        result=self.call('tool','acceptance')['G']
+        self.assertEqual(result['status'],'achieved')
+        ev=self.call('tool','acceptance',data={'evidence':result['evidence']})
+        self.assertEqual(ev['id'],result['evidence'])
+        self.assertEqual(self.call('next')['instruction'],i)
+        self.call('send',data=dict(id=i['id'],basis=['fake'],facts={'accept:G':'failed'}),fail=True)
+        out=self.call('send',data=dict(id=i['id'],basis=['end'],resolve={}))
+        self.assertEqual(out['instruction']['kind'],'STOP')
+
+    def test_unmet_routes_to_model(self):
+        i=self.goal_case('B1.2')
+        self.assertEqual((i['kind'],i['level'],i['focus']),('MODEL','L1','guard'))
+        self.assertNotEqual(self.call('tool','acceptance')['G']['status'],'achieved')
+        self.call('send',data=dict(id=i['id'],check={'ok':True},done=True),fail=True)
+        self.assertEqual(self.call('next')['instruction'],i)
+        child=dict(id=i['id'],proposal=dict(objective='check',success='at',deadline='T1'),
+                   evidence=['index'],children=[dict(id='verify',objective='verify')])
+        close=self.call('send',data=child)['instruction']
+        self.assertEqual(close['unresolved'],['guard'])
+        self.call('send',data=dict(id=close['id'],basis=['fake'],resolve={'guard':'done'}),fail=True)
+        self.assertEqual(self.call('next')['instruction'],close)
+        out=self.call('send',data=dict(id=close['id'],basis=['end']))['instruction']
+        self.assertEqual(out['focus'],'L2:1')
+
+    def test_deadline_replans_parent(self):
+        i=self.goal_case('B1.2',bind=False)
+        self.assertEqual(i['kind'],'CLOSE')
+        new=self.call('send',data=dict(id=i['id'],basis=['end'],resolve={}))['instruction']
+        self.assertEqual((new['kind'],new['focus']),('MODEL','L2:1'))
+        self.assertTrue(any(e.startswith('accept:G:') for e in new['new_evidence']))
 
     def test_scoped_tools(self):
         self.prepare()

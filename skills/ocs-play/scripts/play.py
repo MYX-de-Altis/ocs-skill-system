@@ -1,4 +1,4 @@
-"""OCS 2.0. Local, host-driven, no autonomous model calls. Python 3.6+."""
+"""OCS 2.1. Local, host-driven, no autonomous model calls. Python 3.6+."""
 import argparse
 import hashlib
 import json
@@ -21,7 +21,7 @@ from model import core, summary
 os.environ.update(OCS_EMBED_DISABLE='1', PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
 for key in ('OCS_TOOL_CATALOGS','OCS_PYTHON'):
     os.environ.pop(key,None)
-VERSION='ocs-play/2'
+VERSION='ocs-play/2.1'
 def need(ok,msg):
     if not ok:
         raise ValueError(msg)
@@ -129,7 +129,9 @@ def pack(a):
     vsav=a.vsav.resolve()
     side=cfg['side']
     need(side in ('Axis','Allied') and cfg.get('game'),'Need game and side')
-    keys='game side directions clock authors permission delegated defaults stop budget facts semantic_cache scenario intent'
+    keys='game side directions clock authors permission delegated defaults stop budget facts semantic_cache scenario intent goals'
+    goals=cfg.pop('goals',[])
+    need(isinstance(goals,list),'goals must be a list')
     need(not set(cfg)-set(keys.split()),'Unsupported config fields: '+str(sorted(set(cfg)-set(keys.split()))))
     cfg['sides']=['Axis','Allied']
     mode=cfg.setdefault('permission','plan_only')
@@ -260,9 +262,20 @@ def pack(a):
                     s['origin']['vsav']=str(root/'start.vsav')
                     return dict(type='pack',snapshot=fp)
                 store.update(db,m['seq'],local_copy)
+            for rec in store.active(m).values():
+                acceptance=rec['data'].get('acceptance') or {}
+                if acceptance.get('spec') and rec.get('visibility') in (side,'public'):
+                    spec=acceptance['spec']
+                    need(acceptance.get('goal',spec['id'])==spec['id'] and
+                         acceptance.get('rev',spec['rev'])==spec['rev'],'Acceptance revision mismatch')
+                    if spec not in goals:goals.append(spec)
             settings['memory']=True
         if not settings.get('memory'):
             warnings.append('Planning only. No linked campaign ledger.')
+        if goals:
+            import adjudicate
+            cfg['goals']=adjudicate.validate(goals)
+            settings['goal_count']=len(goals)
         write(base/'config.json',cfg)
         write(base/'bundle.json',settings)
         write(base/'manifest.json',{str(p.relative_to(base).as_posix()):sha(p) for p in base.rglob('*') if p.is_file()})
@@ -290,7 +303,7 @@ def brief(root,cfg):
     st=state(root)
     fp=st['snapshot'] if st else cfg['initial']
     info=meta(root,fp)
-    return dict(version=VERSION,status='PAUSED' if (root/'paused').exists() else 'STARTED' if st else 'PACKED',
+    return dict(version=VERSION,goals=cfg.get('goal_count',0),status='PAUSED' if (root/'paused').exists() else 'STARTED' if st else 'PACKED',
                 game=cfg['game'],side=cfg['side'],mode=cfg['mode'],snapshot=fp,
                 clock=st['clock'] if st else cfg['clock'],pending=page(st['pending'] if st else cfg['pending'],0,640),
                 pieces=info['pieces'],main_map=info['by_map'].get('Main Map'),unknown=info['unknown'],
@@ -310,6 +323,7 @@ def catalog(st,cfg=None):
     result=['board','overview','note','intent','check','analysis.calculate','analysis.evaluate','estimate','air','strength']
     result.append('facts')
     if st:result+=['packet','plan','review','stats']
+    if st and st.get('goals'):result.append('acceptance')
     if cfg.get('index'):result.append('rules')
     if cfg.get('profile'):result.append('field')
     if cfg.get('memory'):result.append('recall')
@@ -326,6 +340,17 @@ def query(root,cfg,a):
     name=a.name
     q=read(a.input) if a.input else {}
     need(name in catalog(st,cfg),'Unavailable tool for current decision')
+    if name=='acceptance':
+        current=st.get('adjudications',{})
+        if 'evidence' in q:
+            need(current,'No adjudication yet')
+            with closing(sqlite3.connect((root/'run/loop.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+                row=db.execute('select body from acceptance_evidence where id=?',(q['evidence'],)).fetchone()
+                need(row,'Unknown evidence')
+                return json.loads(row[0])
+        if 'id' in q:
+            return dict(spec=st['goals'][q['id']],result=current.get(q['id']))
+        return {gid:current.get(gid,{'status':'unchecked'}) for gid in st['goals']}
     if name=='preview':
         t=read(root/'preview.json')['ticket']
         need(t['instruction']==st['open']['id'],'Use preview again')
@@ -423,6 +448,8 @@ def compact(root,cfg,out):
     fp=st['snapshot']
     if not (root/'index'/(fp+'.sqlite')).exists():
         snapshot_index(root,source(root,cfg,fp),cfg['side'])
+        if i['kind']=='TOOL' and st.get('goals'):
+            return run(root,cfg,'run')
     write(root/'current.json',out)
     kind=i['kind']
     response=dict(instruction={k:v for k,v in i.items() if k not in ('question','batch','frozen','cache_review')},
@@ -519,7 +546,7 @@ def main(a):
     a.root=root
     if a.op=='pack':return pack(a)
     cfg=read(root/'bundle.json')
-    need(cfg['schema']==VERSION,'Not an OCS 2.0 pack')
+    need(cfg['schema'] in (VERSION,'ocs-play/2'),'Not an OCS 2.x pack')
     bind(root,cfg)
     if a.op=='brief':return brief(root,cfg)
     if a.op=='tool':
