@@ -2,11 +2,21 @@
 
 [English](README.md) | **简体中文**
 
-[**下载 ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.0/ocs-skills-2.0.zip) · [发布说明](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.0)
+[**下载 ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.1/ocs-skills-2.0.zip) · [发布说明](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.1) · [MIT 许可证](LICENSE)
 
 OCS Skill System 帮助你在本地智能体环境（harness）中推演和复盘 OCS 系列兵棋。从 VASSAL 存档导入局面，选定阵营和权限后，就可以从战役目标逐层推演到具体命令。你和当前会话一起做决策，本地脚本负责读盘、核对资源、估算结果，并保存换聊天后续推所需的状态。
 
-**下载需要该私有仓库的读取权限。** 登录 GitHub 后，在发布页的 **Assets** 下选择 `ocs-skills-2.0.zip`。GitHub 自动生成的源码压缩包使用开发目录结构。
+在发布页的 **Assets** 下选择 `ocs-skills-2.0.zip`。GitHub 自动生成的源码压缩包使用开发目录结构。发布包已经内置 OCS 工具，可以直接交给你常用的智能体，无需另外克隆 harness 仓库。
+
+## 选择运行环境
+
+| 宿主 | 项目配置 | 启动方式 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | 打开解压后的项目，保留 `.agents/skills/` 目录。 | 在对话中指定 `$ocs-play`。 |
+| [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | 将 `.agents/skills/` 放在项目根目录，并启用技能注册与本地文件插件 `@deepseek-ai/dsh-skill` 和 `@deepseek-ai/dsh-skill-filesystem`。 | 请 DSH 使用 `ocs-play`。 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | 将 `.agents/skills/` 下五个 `ocs-*` 文件夹一起复制到项目的 `.claude/skills/` 下，保留同级目录结构。 | 输入 `/ocs-play`。 |
+
+使用 Claude Code 时，确认 `.claude/skills/ocs-play/SKILL.md` 存在。运行下文命令时，将路径里的 `.agents/skills/` 换成 `.claude/skills/`。包内安装脚本只会安装到 `.agents/skills/`。
 
 ## 直接把 ZIP 交给 harness
 
@@ -92,3 +102,7 @@ python -B build.py
 ```
 
 构建脚本会先在新目录解压并测试，成功后才替换 `ocs-skills-2.0.zip` 并输出 SHA-256 摘要。发布页列出了已上传安装包的校验值。
+
+## 许可证
+
+项目代码和配套文档采用 [MIT 许可证](LICENSE)。分发软件副本或其实质部分时，请保留版权和许可声明。第三方游戏、模组、规则书和商标的权利归各自权利人所有。

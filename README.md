@@ -2,11 +2,21 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[**Download ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.0/ocs-skills-2.0.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.0)
+[**Download ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.1/ocs-skills-2.0.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.1) · [MIT License](LICENSE)
 
 OCS Skill System helps a local agent harness plan and review turns in the Operational Combat Series (OCS). Start with a VASSAL save, set the side and permissions, and work from campaign objectives down to individual orders. The harness makes decisions with you. Local scripts read the board, check resources, estimate outcomes and keep the state needed to resume later.
 
-**The download requires read access to this private repository.** Sign in to GitHub and choose `ocs-skills-2.0.zip` under **Assets**. GitHub's automatic source archives have a different directory layout.
+Choose `ocs-skills-2.0.zip` under **Assets**. GitHub's automatic source archives have a different directory layout. The release includes the OCS tools, so you can use your existing agent host without cloning another repository.
+
+## Choose your host
+
+| Host | Project setup | Start |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | Open the extracted project. Keep `.agents/skills/` in place. | Ask for `$ocs-play`. |
+| [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | Put `.agents/skills/` at the project root and enable the skill registry and filesystem provider (`@deepseek-ai/dsh-skill` and `@deepseek-ai/dsh-skill-filesystem`). | Ask DSH to use `ocs-play`. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Copy all five `ocs-*` folders from `.agents/skills/` into `.claude/skills/` in your project. Keep the folders side by side. | Run `/ocs-play`. |
+
+For Claude Code, check that `.claude/skills/ocs-play/SKILL.md` exists. Replace `.agents/skills/` with `.claude/skills/` in the commands below when using that copy. The included installer targets `.agents/skills/` only.
 
 ## Give the ZIP to your harness
 
@@ -92,3 +102,7 @@ python -B build.py
 ```
 
 The build tests a fresh extraction before replacing `ocs-skills-2.0.zip`. It prints the archive's SHA-256 digest. The release notes include the checksum for the published ZIP.
+
+## License
+
+The project code and accompanying documentation are available under the [MIT License](LICENSE). Keep the copyright and permission notice when redistributing copies or substantial portions. Third-party games, modules, rulebooks and trademarks remain the property of their respective owners.

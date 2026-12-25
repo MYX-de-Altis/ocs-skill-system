@@ -32,7 +32,7 @@ def build():
     files={k:v for k,v in files.items() if not k.startswith(fixtures)
            and not Path(k).match('test_*.py')}
     files[prefix+'manifest.json']=tool_manifest(files)
-    for n in ('install.py','init.json'):
+    for n in ('install.py','init.json','LICENSE'):
         files[n]=(base/n).read_bytes()
     dest=base/'ocs-skills-2.0.zip'
     with tempfile.TemporaryDirectory(dir=str(base)) as tmp:
