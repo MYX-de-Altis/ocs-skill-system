@@ -19,14 +19,21 @@ def build():
                 raise ValueError('Private input '+rel)
             files['.agents/skills/'+rel]=p.read_bytes()
     prefix='.agents/skills/ocs-play/scripts/tools/'
-    manifest={k[len(prefix):]:digest(v) for k,v in files.items() if k.startswith(prefix) and k!=prefix+'manifest.json'}
-    payload=(json.dumps(manifest,indent=2,sort_keys=True)+'\n').encode()
-    (source/'ocs-play/scripts/tools/manifest.json').write_bytes(payload)
-    files[prefix+'manifest.json']=payload
-    for n in ('README.md','install.py','init.json','test_system.py','test_v2.py'):
+    def tool_manifest(entries):
+        hashes={k[len(prefix):]:digest(v) for k,v in entries.items()
+                if k.startswith(prefix) and k!=prefix+'manifest.json'}
+        return (json.dumps(hashes,indent=2,sort_keys=True)+'\n').encode()
+
+    # Keep the source checkout verifiable independently of the runtime ZIP.
+    (source/'ocs-play/scripts/tools/manifest.json').write_bytes(tool_manifest(files))
+    fixtures=tuple(prefix+'ocs-decision-harness/'+p for p in
+                   ('acceptance/examples/bridge/', 'acceptance/examples/layers/',
+                    'memory-design/example/'))
+    files={k:v for k,v in files.items() if not k.startswith(fixtures)
+           and not Path(k).match('test_*.py')}
+    files[prefix+'manifest.json']=tool_manifest(files)
+    for n in ('install.py','init.json'):
         files[n]=(base/n).read_bytes()
-    files['README.md']=files['README.md'].replace(b'](skills/',b'](.agents/skills/')
-    files['SHA256SUMS.txt']=''.join(digest(v)+'  '+k+'\n' for k,v in sorted(files.items())).encode()
     dest=base/'ocs-skills-2.0.zip'
     with tempfile.TemporaryDirectory(dir=str(base)) as tmp:
         z=Path(tmp)/'release.zip'
@@ -38,6 +45,9 @@ def build():
         with zipfile.ZipFile(str(z)) as archive:
             if archive.testzip() is not None:raise ValueError('Bad archive')
             archive.extractall(tmp)
+        # Run the source tests against the extracted release without shipping them.
+        for name in ('test_system.py','test_v2.py'):
+            (Path(tmp)/name).write_bytes((base/name).read_bytes())
         subprocess.check_call([sys.executable,'-B','-m','unittest','test_system','test_v2'],
              cwd=tmp,env=dict(os.environ,OCS_EMBED_DISABLE='1',PYTHONIOENCODING='utf8',PYTHONDONTWRITEBYTECODE='1'))
         os.replace(str(z),str(dest))

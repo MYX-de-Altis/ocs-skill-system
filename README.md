@@ -1,42 +1,88 @@
 # OCS Skill System 2.0
 
-新版独立分发。使用一套本地 Python 工具和五个同级技能，由当前聊天宿主组织多轮推演。完整盘面、说明、方向计划和己方记忆保留在磁盘。新聊天只需给出私有目录和开始或续推指令。
+[**Download ocs-skills-2.0.zip**](https://github.com/MYX-de-Altis/ocs-skill-system/releases/download/v2.0.0/ocs-skills-2.0.zip) · [Release notes](https://github.com/MYX-de-Altis/ocs-skill-system/releases/tag/v2.0.0)
 
-## 安装
+OCS Skill System helps a local agent harness plan and review turns in the Operational Combat Series (OCS). Start with a VASSAL save, set the side and permissions, and work from campaign objectives down to individual orders. The harness makes decisions with you. Local scripts read the board, check resources, estimate outcomes and keep the state needed to resume later.
 
-把 ZIP 解压到**新目录**，在支持项目技能的宿主中打开该目录。入口是 `.agents/skills/ocs-play/SKILL.md`。也可运行 `python -B install.py "已有的空项目目录"` 安装这五个技能。检测到同名不同内容会拒绝覆盖。若从源码目录直接运行，下方路径去掉 `.agents/`。其他宿主可加载同一组 SKILL.md 并提供终端、文件和审批能力。
+**The download requires read access to this private repository.** Sign in to GitHub and choose `ocs-skills-2.0.zip` under **Assets**. GitHub's automatic source archives have a different directory layout.
 
-基础规划需要 Python 3.6+。战役账需要 jsonschema，外接方向台需要 Node.js。正式落子需可信本地 VMOD、VASSAL 安装、Java 编译与运行环境、规则原件与本地索引、同局记忆或建账补丁，以及对应区域标定。包内不含玩家存档、模组、规则全文或私有账。默认离线，不代调外部模型。
+## Give the ZIP to your harness
 
-## 第一次只打包
+Use a harness that can extract files, read project skills and run local Python commands. Attach the ZIP or give the harness its local path, then paste this prompt.
 
-复制并修改同目录 init.json。示例为轴心方、仅规划、委托模型拟定 L4 与 ORG。请按真实情况填写，不能把示例当作执行授权。初设长文用文件路径，双方分开建包。示例在解压目录用 PowerShell 运行。
+> Extract ocs-skills-2.0.zip into a new, empty project directory. Preserve the hidden .agents directory. Read .agents/skills/ocs-play/SKILL.md and confirm that all five OCS skills are present. From .agents/skills/ocs-play/scripts, run `python -B play.py --help` and `python -B tools/ocs-decision-harness/tools/cli.py validate`. Report any missing dependencies and stop. Do not open a save or start a turn.
 
-```powershell
-$P = ".agents/skills/ocs-play/scripts/play.py"
-$R = "D:/OCS/private/axis-T1"
-python -B $P pack $R "D:/OCS/input/start.vsav" "./init.json" --note "D:/OCS/input/intent.txt"
-python -B $P brief $R
+To check the installation yourself, run these commands from the extracted project root.
+
+```sh
+python -B .agents/skills/ocs-play/scripts/play.py --help
+python -B .agents/skills/ocs-play/scripts/tools/ocs-decision-harness/tools/cli.py validate
 ```
 
-也可告诉宿主“用 $ocs-play 2.0，只初始化。盘面、初设和说明分别在这些路径，打包到 R，返回摘要后停止。”把 R 换成新的绝对路径。只打包不会进入战略循环、移子或掷骰。核对摘要里的时点、阵营、未知项与权限。需要改初设时用新目录，保留原包。
+Expect a list of commands and a JSON report with an empty `problems` array. Neither check needs a game save. If your harness discovers skills only at startup, open the extracted folder as a new project and start a fresh session. You can ask for replies in English. Most bundled skill instructions and examples are in Chinese.
 
-## 第二次开始或恢复
+For an existing project, extract the ZIP elsewhere and run `python -B install.py "/path/to/project"` from the extracted folder. The installer copies the five skills into `.agents/skills/` and stops if an installed copy differs. Keep the extracted `init.json` as a template. For an upgrade from 1.0, use a new project folder and keep existing sessions separate.
 
-在新聊天中输入“用 $ocs-play 2.0 从 D:/OCS/private/axis-T1 开始推演，遵守已设权限，持续到批准终点、需我审批或等待对方。”已经开始时改为“续推”。工具对应命令如下，每行按当前状态择一执行。
+## Plan your first turn
+
+1. Copy `init.json` to `my-game.json`. Set the game ID, side (`Axis` or `Allied`), turn, first player, directions and intent. The sample delegates campaign goals and direction planning to the harness. Remove `authors` to keep those decisions with the player.
+2. Keep `permission` set to `plan_only`. Choose a new private directory for this side and branch. It must not already exist. Store it outside the shared project.
+3. Give the harness the paths to your save, configuration and private directory. Replace the sample paths below with your own.
+
+> Use ocs-play 2.0 to initialize a planning session from D:/OCS/input/start.vsav and D:/OCS/input/my-game.json. Store it in D:/OCS/private/axis-T1. Report the side, turn, phase, permissions, warnings and unknowns. Stop after initialization.
+
+Check the summary against the save. When ready, send this in the same session or a new one.
+
+> Use ocs-play 2.0 to begin or continue D:/OCS/private/axis-T1. Follow the stored permissions and stop at the approved endpoint, a player decision or an opponent handoff. Return the proposed orders and unresolved risks in English.
+
+### Command-line equivalent
+
+From the extracted project root, initialize and inspect the session in PowerShell.
 
 ```powershell
-python -B $P begin $R
-python -B $P next $R
-python -B $P next $R --wait 300
-python -B $P receive $R "D:/OCS/inbox/verified-batch"
+$play = ".agents/skills/ocs-play/scripts/play.py"
+$run = "D:/OCS/private/axis-T1"
+python -B $play pack $run "D:/OCS/input/start.vsav" "D:/OCS/input/my-game.json"
+python -B $play brief $run
 ```
 
-begin 只用一次。每次 send、receive 或 commit 成功就返回下一指令。按当前 skill 继续。对方阶段只等与己方相关的询问，己方需要对方决定时冻结该链。等待由宿主发起，单次最多 12 小时，超时保留原 id。另一终端可以向同一个 R 执行 receive。没有后台服务、自动发送或跨聊天唤醒。只自动接回从当前快照出发、同一阶段的一批已验证结果。跨阶段、跳过多批和移轨不一致需单独对账。
+Use the status from `brief` to choose one command. Keep the private directory in place after the session starts.
 
-## 运行范围
+| Status | Command | When to use it |
+| --- | --- | --- |
+| `PACKED` | `python -B $play begin $run` | Start once after checking the setup. |
+| `STARTED` | `python -B $play next $run` | Retrieve the current instruction, including after reopening a chat. |
+| `PAUSED` | `python -B $play resume $run` | Resume only when the player lifts the pause. |
 
-- L4 总战略 → ORG 动态方向 → 各方向 L3 → L2 回合计划 → L1 战术分解 → L0 参数 → 预览、审批与执行。任务反馈按影响范围上报。每次只处理当前指令，重复分析受证据与预算约束。
-- 2.0 使用独立的宿主调度适配器，集成盘面读取、目标验收、规划、概率、资源与监督工具。它不要求另一个工程目录。只初始化时按文件处理，查询默认分页 3,200 字符。已有长对话的历史不会自动清除，可换新聊天开始。
-- 默认 plan_only 只提交参数方案。正式执行通过隔离脚本加载 VSAV，无需打开客户端。当前原生执行适配 Case Blue & GB II 6.22.0 已标定区域，盘面能读取不代表所有地形、算子和规则均可自动裁定。未覆盖时保留缺口。不能保证无人值守走完整场战役。
-- 参见 [初设与正式执行](skills/ocs-play/references/setup.md)、[主持协议](skills/ocs-play/SKILL.md) 和 [版本与核验](skills/ocs-play/references/vsav.md)。用 `python -B -m unittest test_system test_v2` 做离线自检。SHA256SUMS.txt 列出发布文件摘要。
+## What ships in the ZIP
+
+The archive includes the five skill directories, their local tools, operating instructions, templates, configuration, `init.json` and `install.py`. It works without a separate harness repository. The scripts do not call external models.
+
+| Skill | Responsibility |
+| --- | --- |
+| [ocs-play](skills/ocs-play/SKILL.md) | Import a position, manage turn state and enforce approval stops. |
+| [ocs-strategy](skills/ocs-strategy/SKILL.md) | Set objectives, organize directions and allocate resources. |
+| [ocs-tactics](skills/ocs-tactics/SKILL.md) | Compare actions, estimate costs and prepare orders. |
+| [ocs-response](skills/ocs-response/SKILL.md) | Handle pending decisions within the authority delegated to the side. |
+| [ocs-review](skills/ocs-review/SKILL.md) | Check outcomes, compare alternatives and review previous decisions. |
+
+## Requirements and limits
+
+- **Planning** uses Python 3.6 or newer. Use a supported Python version and a harness with local file and terminal access.
+- **Campaign memory, schema checks and the full test suite** require `jsonschema`. Install it into the same Python environment with `python -m pip install jsonschema`. The optional direction tools use a recent Node.js runtime.
+- **Live execution** requires explicit permission, a compatible Windows VASSAL installation, Java tooling, a trusted VMOD, local rules and index, campaign memory or setup data, and a matching sector profile. Native execution covers calibrated areas of Case Blue & GB II 6.22.0. A readable save can still contain unsupported terrain, units or rules.
+- **Private data** stays with each player. Supply your own saves, modules and rulebooks. Keep each side's notes and memory separate. There is no background listener or automatic transfer to another player.
+
+See the [setup guide](skills/ocs-play/references/setup.md) and [VASSAL verification guide](skills/ocs-play/references/vsav.md) for execution and handoff details.
+
+## Build and verify from source
+
+The source tree uses `skills/`. The release ZIP places those skills under `.agents/skills/` for discovery. From a source checkout, run the following commands.
+
+```sh
+python -B -m unittest test_system test_v2
+python -B skills/ocs-play/scripts/tools/ocs-decision-harness/acceptance/test_acceptance.py ConfirmTest -v
+python -B build.py
+```
+
+The build tests a fresh extraction before replacing `ocs-skills-2.0.zip`. It prints the archive's SHA-256 digest. The release notes include the checksum for the published ZIP.

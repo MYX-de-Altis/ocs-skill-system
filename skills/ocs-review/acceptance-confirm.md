@@ -66,4 +66,4 @@
 | `reply.vague.json`：`verdict` 写“差不多吧” | 不是明确裁决 | verdict 取 met、unmet、defer |
 | `reply.defer-no-wake.json` | 延期却没说什么时候再问 | defer 须写 wake |
 
-样例都在 `H/acceptance/examples/confirm/`，由 `python -B H/acceptance/test_acceptance.py ConfirmTest -v` 逐个验证。
+请示、答复和复核样例都在 `H/acceptance/examples/confirm/`。源码仓库的 README 提供开发者自检命令。
